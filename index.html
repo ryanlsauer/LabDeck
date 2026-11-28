@@ -3257,28 +3257,79 @@ body.g2-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}body.
 /* illustrations */
 .illo-wrap{display:flex;justify-content:center;margin-top:12px}.illo,.illo-wrap .illo{width:120px;height:120px}.illo-wrap .illo svg{width:100%;height:100%}
 /* sources */
-.lsrc{margin-top:16px;text-align:left;max-width:520px;width:100%;background:var(--surface);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}.lsrc summary{cursor:pointer;font-weight:700;font-size:.88rem}.lsrc p,.lsrc li{font-size:.85rem;color:var(--ink-2)}.lsrc ul{margin:6px 0;padding-left:18px}
+.lsrc2{margin-top:16px;text-align:left;max-width:520px;width:100%;background:var(--surface);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}.lsrc2 summary{cursor:pointer;font-weight:700;font-size:.88rem}.lsrc2 p,.lsrc2 li{font-size:.85rem;color:var(--ink-2)}.lsrc2 ul{margin:6px 0;padding-left:18px}
 /* share */
 .sh-opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}.sh-opt{display:grid;grid-template-columns:32px 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;border:0;border-radius:14px;padding:12px 14px;background:var(--surface-2);font:inherit;color:var(--ink);cursor:pointer}
 .sh-opt svg{grid-row:1/3;width:22px;height:22px;align-self:center;color:var(--violet-ink)}.sh-opt small{color:var(--ink-3)}.sh-opt[disabled]{opacity:.5;cursor:default}
-/* weekly challenge */
-.ch-banner{display:flex;align-items:center;gap:14px;width:100%;border:0;cursor:pointer;text-align:left;padding:14px 16px;margin-bottom:14px;border-radius:var(--r-cell);background:linear-gradient(120deg,#FFF3C4,#EDE6FF);color:var(--ink);font:inherit;box-shadow:var(--shadow)}
-.ch-banner>span:first-child{width:40px;height:40px;border-radius:12px;background:#F5B800;color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.ch-banner svg{width:22px;height:22px}.ch-banner div{flex:1;display:flex;flex-direction:column}.ch-banner small{color:var(--ink-2)}.ch-go{font-weight:700;color:var(--violet-ink)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ch-banner{background:linear-gradient(120deg,#3A3216,#2A2152)}}:root[data-theme="dark"] .ch-banner{background:linear-gradient(120deg,#3A3216,#2A2152)}
-.ch-board{max-width:560px;margin:0 auto}.ch-list{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:6px}.ch-list li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:var(--surface);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}.ch-list li span{font-weight:800;color:var(--violet-ink)}.ch-list li.me{box-shadow:0 0 0 2px var(--violet),var(--shadow)}.ch-list small{color:var(--ink-3)}
 /* onboarding */
 .ob{text-align:center}.ob-e{font-size:2.6rem}.ob-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.ob-opt{display:flex;flex-direction:column;gap:3px;text-align:left;border:0;border-radius:14px;padding:12px;background:var(--surface-2);font:inherit;color:var(--ink);cursor:pointer}.ob-opt small{color:var(--ink-3);font-size:.8rem}.ob-opt:hover{background:var(--violet-soft)}
 /* rotation mode */
 .benchcard{background:linear-gradient(120deg,color-mix(in srgb,#2F6FB5 14%,var(--surface)),var(--surface));border-radius:var(--r-hero,20px);box-shadow:var(--shadow);padding:16px 18px;margin:8px 0 12px}
-.bc-h{display:flex;gap:12px;align-items:center}.bc-h>span{width:40px;height:40px;border-radius:12px;background:#2F6FB5;color:#fff;display:flex;align-items:center;justify-content:center}.bc-h svg{width:22px;height:22px}.bc-h div{display:flex;flex-direction:column}.bc-h small{color:var(--ink-3)}
-.bc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bc-btns .btn{flex:1;min-width:130px;justify-content:center;min-height:44px}
+.bench-h{display:flex;gap:12px;align-items:center}.bench-h>span{width:40px;height:40px;border-radius:12px;background:#2F6FB5;color:#fff;display:flex;align-items:center;justify-content:center}.bench-h svg{width:22px;height:22px}.bench-h div{display:flex;flex-direction:column}.bench-h small{color:var(--ink-3)}
+.bench-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.bench-btns .btn{flex:1;min-width:130px;justify-content:center;min-height:44px}
 .br-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}.br-card{background:var(--surface);border-radius:var(--r-cell);box-shadow:var(--shadow);padding:4px 16px}.br-card summary{font-weight:800;font-size:1.05rem;padding:12px 0;cursor:pointer}
 .br-rows div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:.5px solid var(--line-2);font-size:1.05rem}.br-rows span{color:var(--ink-2)}.br-rows b{text-align:right}.br-note{font-size:.82rem;color:var(--ink-3);margin:4px 0 12px}
 /* about */
 .about{max-width:600px;margin:0 auto;text-align:center}.ab-logo svg{width:64px;height:64px}.about h2{margin:10px 0}.about p{line-height:1.6;color:var(--ink-2);text-align:left}
 .ab-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.ab-facts div{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:2px}.ab-facts span{font-size:.78rem;color:var(--ink-3)}
 @media (max-width:560px){.ab-facts{grid-template-columns:1fr}.ep-row{grid-template-columns:1fr auto}.ep-row .a3bar{grid-column:1/-1;grid-row:2}}
-label.search{flex:none!important;height:44px!important;min-height:0!important;align-self:stretch}.study .stage{align-content:start}
+
+/* ===================== v53.1 ===================== */
+/* search bars: full width as before; only the height is fixed so they never stretch tall */
+label.search{height:44px!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box}
+/* tiles inside a card: soft gray fill, no faint shadow, so they read clearly (light and dark) */
+.panel .a3stats .stat,.panel .stat,.ll-stats>div,.bp2,.panel.bcat .badges.sq .badge,.wr-stats>div{background:var(--surface-2)!important;box-shadow:none!important;border:0!important;border-radius:12px!important}
+.panel.bcat .badges.sq .badge.on,.bp2.got{background:color-mix(in srgb,var(--violet) 9%,var(--surface-2))!important}
+.badges.sq .badge.today{box-shadow:0 0 0 2px #F5B800!important}
+.badges.sq .badge.recent::before{content:attr(data-when)!important}
+/* one answer style everywhere: selected = purple outline; checked = green or red outline; explanation = soft green or red, no border */
+.opt{border:0!important;background:var(--surface)!important;box-shadow:var(--shadow)!important;color:var(--ink)!important;transition:box-shadow .12s}
+.opt.picked,.opt.sel{box-shadow:0 0 0 2px var(--violet),var(--shadow)!important;background:var(--surface)!important}
+.opt.right{box-shadow:0 0 0 2px #34C759,var(--shadow)!important;background:var(--surface)!important;color:var(--ink)!important}
+.opt.wrong{box-shadow:0 0 0 2px #E5484D,var(--shadow)!important;background:var(--surface)!important;color:var(--ink)!important}
+.opt.right .k,.opt.wrong .k{color:#fff!important}.opt.right .k{background:#34C759!important}.opt.wrong .k{background:#E5484D!important}
+.feedback{border:0!important;box-shadow:none!important;border-radius:12px!important;padding:12px 14px!important}
+.feedback.ok{background:color-mix(in srgb,#34C759 15%,var(--surface))!important;color:var(--ink)!important}
+.feedback.no{background:color-mix(in srgb,#E5484D 12%,var(--surface))!important;color:var(--ink)!important}
+.feedback.ok b:first-child,.feedback.ok strong:first-child{color:#248A3D!important}.feedback.no b:first-child,.feedback.no strong:first-child{color:#C8292F!important}
+/* profile studio grid: wider and on brand */
+.study.ps-wide .stage{max-width:min(1180px,calc(100vw - 48px))!important}
+.ps-gridwrap{border-radius:16px;box-shadow:var(--shadow);background:var(--surface);overflow:auto;max-height:70vh}
+.ps-grid{border-spacing:0;font-size:.88rem}.ps-grid th,.ps-grid td{padding:11px 14px;border-bottom:1px solid var(--line);min-width:120px}
+.ps-grid thead th{background:var(--violet-soft);color:var(--violet-ink);font-weight:800;font-size:.72rem;letter-spacing:.05em;border-bottom:0}
+.ps-grid thead th:first-child{border-top-left-radius:16px}.ps-grid thead th:last-child{border-top-right-radius:16px}
+.ps-grid tbody th{background:var(--surface);color:var(--ink);font-style:italic;box-shadow:inset -1px 0 0 var(--line);min-width:170px}
+.ps-grid tbody tr:hover td,.ps-grid tbody tr:hover th{background:color-mix(in srgb,var(--violet) 5%,var(--surface))}
+.ps-grid td.sig{background:color-mix(in srgb,#34C759 14%,var(--surface));color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 #34C759}
+.ps-grid thead th.hid,.ps-grid td.hid{background:color-mix(in srgb,var(--violet) 10%,var(--surface))}
+/* illustrations: clean and contained */
+.illo-wrap{display:flex;justify-content:center;margin:14px auto 0;width:96px;height:96px;overflow:hidden;border-radius:14px}
+.illo-wrap .illo,.illo-wrap svg{width:96px!important;height:96px!important;display:block}.illo-wrap .wbc-cell{transform:none!important}
+/* decks header: icon-only buttons on the right (desktop); import hidden on phones */
+.decks-head{display:flex;align-items:center;gap:6px}.decks-head>h2,.decks-head>h3,.decks-head>b{margin-right:auto}
+.decks-head .icon-only{width:34px;height:34px;padding:0!important;justify-content:center;border-radius:10px!important}.decks-head .icon-only span,.decks-head .icon-only>:not(svg){display:none}
+.decks-head .icon-only svg{width:18px;height:18px;margin:0}
+@media (max-width:899px){#impDeck{display:none!important}}
+/* your week + all-time numbers */
+.wk-nums{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.wk-nums h4{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3)}
+/* profile learn */
+.pl-steps{display:flex;gap:6px;justify-content:center;margin-bottom:14px}.pl-steps span{font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--surface-2);color:var(--ink-3)}.pl-steps span.on{background:var(--violet);color:#fff}.pl-steps span.done{background:var(--violet-soft);color:var(--violet-ink)}
+.pl-card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:18px 18px 8px;max-width:620px;margin:0 auto}
+.pl-name{font-size:1.45rem;font-weight:800;font-style:italic;margin-bottom:10px;letter-spacing:-.01em}
+.pl-row{display:grid;grid-template-columns:minmax(110px,32%) 1fr auto;gap:12px;align-items:baseline;padding:10px 12px;border-radius:12px;margin-bottom:6px;background:var(--surface-2)}
+.pl-row span{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:700}.pl-row b{font-weight:600}
+.pl-row.sig{background:color-mix(in srgb,#34C759 14%,var(--surface))}.pl-row em{font-style:normal;font-size:.68rem;font-weight:800;color:#248A3D;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.pl-note{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#F5B800 15%,var(--surface));font-size:.9rem}
+.pl-tip{text-align:center;color:var(--ink-3);font-size:.88rem;margin:12px auto;max-width:520px}.pl-lead{text-align:center;margin:0 auto 12px;max-width:560px}
+.pl-actions{display:flex;justify-content:space-between;align-items:center;max-width:620px;margin:0 auto}
+.pl-go{display:flex;margin:0 auto}.pl-actions .pl-go{margin:0}
+.pl-vs{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:8px;max-width:720px;margin:0 auto;overflow-x:auto}
+.pl-vh,.pl-vr{display:grid;grid-template-columns:minmax(100px,24%) 1fr 1fr;gap:10px;padding:10px 12px;border-radius:12px}
+.pl-vh b{font-style:italic;font-weight:800;font-size:.92rem}.pl-vr span{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);font-weight:700}.pl-vr b{font-weight:500;font-size:.9rem}
+.pl-vr.dif{background:color-mix(in srgb,#F5B800 15%,var(--surface))}.pl-vr.dif b{font-weight:700}
+@media (max-width:600px){.pl-row{grid-template-columns:1fr auto}.pl-row b{grid-column:1/-1}.pl-vh,.pl-vr{grid-template-columns:1fr 1fr}.pl-vr span,.pl-vh span{grid-column:1/-1}}
+.wk-nums .a3stats>*,.panel .a3stat{background:var(--surface-2)!important;box-shadow:none!important;border:0!important;border-radius:12px!important;padding:12px!important}
+.wk-nums .a3stats{gap:8px!important;background:transparent!important;box-shadow:none!important}
 </style></head><body><div id="app"></div><script>
 "use strict";
 /* ---------- utilities ---------- */
@@ -3366,7 +3417,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "53.0";
+const APP_VERSION = "53.1";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -4722,7 +4773,9 @@ function startLearn(deck, opts = {}) {
     else if (flipped && /^[1-4]$/.test(e.key)) grade(+e.key);
   };
   ST.reviewKey = ST.onKey;
-  const sessKey = !opts.queue && !opts.cram && !opts.browse && !opts.reverse ? (deck ? "d:" + deck.id : "all") : null; ST.sessKey = sessKey;
+  /* only a plain daily review or a plain deck session resumes; exams, practice sets and every special session start fresh */
+  const special = Object.keys(opts || {}).some(k => k !== "title" && opts[k] != null && opts[k] !== false);
+  const sessKey = special ? null : (deck ? "d:" + deck.id : "all"); ST.sessKey = sessKey;
   if (sessKey) { try { const sv = ((S.meta.sessions || {})[sessKey]); if (sv && sv.day === dayKey() && sv.items && sv.items.length) {
     const find = (did, key) => { const dk = S.decks[did]; return dk && !dk.hidden ? factsOf(dk).find(x => x.key === key) : null; };
     const restored = sv.items.map(([did, key, t]) => { const fx = find(did, key); if (!fx) return null; if (!t) return fx; const x = Object.create(fx); x._inst = t; x._base = fx; return x; }).filter(Boolean);
@@ -15980,7 +16033,7 @@ function startProfileStudio(pre) {
   openStudy("Profile studio"); setProg(0);
   const decks = profDecks(); let d = pre && S.decks[pre] && profsOf(S.decks[pre]).length >= 2 ? S.decks[pre] : decks[0];
   if (!d) { ST.stage.innerHTML = `<div class="empty"><p>Profile studio needs a deck with at least two profile cards.</p></div>`; return; }
-  const menu = () => { ST.right.innerHTML = ""; setProg(0); const P = profsOf(d);
+  const menu = () => { ST.psBack = null; ST.el.classList.remove("ps-wide"); ST.right.innerHTML = ""; setProg(0); const P = profsOf(d);
     ST.stage.innerHTML = `<div class="ps-top"><label class="ps-deck"><span>Deck</span><select class="input" id="psDeck">${decks.map(x => `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${esc(x.name)} · ${profsOf(x).length}</option>`).join("")}</select></label></div>
       <p class="ps-why">Profiles blend together when you learn them one fact at a time. These modes train you to see them whole and to tell them apart.</p>
       <div class="hubgrid">${[["grid", "list", "#7B4FE0", "The grid", "Every profile and field in one table. Study it, then fill it in from memory.", `${P.length} × ${(d.fields || []).length}`],
@@ -15988,11 +16041,11 @@ function startProfileStudio(pre) {
         ["diff", "compare", "#E5484D", "Spot the difference", "Your most similar pairs side by side. Find what actually differs.", "Most-confused pairs"],
         ["sig", "target", "#34C759", "Name it from its signature", "See only what’s unique to one profile, then name it.", "Key features"]].map(([k, ic, col, t, s, m]) => `<button class="a3row hubtile" data-ps="${k}"><span class="a3sym" style="background:${col}">${icon(ic)}</span><span class="a3rt"><b>${t}</b><small>${s}</small><span class="hub-meta">${m}</span></span></button>`).join("")}</div>`;
     $("#psDeck").onchange = e => { d = S.decks[e.target.value]; menu(); };
-    $$("[data-ps]").forEach(b => b.onclick = () => ({ grid: gridMode, build: buildMode, diff: diffMode, sig: sigMode })[b.dataset.ps]()); };
+    $$("[data-ps]").forEach(b => b.onclick = () => { ST.psBack = menu; ({ grid: gridMode, build: buildMode, diff: diffMode, sig: sigMode })[b.dataset.ps](); }); };
   const backRow = () => `<div class="row" style="justify-content:center;gap:8px;margin-top:14px"><button class="btn" id="psBack">All modes</button></div>`;
   const wireBack = () => { const b = $("#psBack"); if (b) b.onclick = menu; };
   /* ---- the grid ---- */
-  function gridMode() { const P = profsOf(d), F = d.fields || []; let hidden = null, picks = {};
+  function gridMode() { ST.el.classList.add("ps-wide"); const P = profsOf(d), F = d.fields || []; let hidden = null, picks = {};
     const draw = (checked) => { ST.stage.innerHTML = `<div class="ps-gridbar"><span class="small muted">${hidden == null ? "Study the table, then hide a column and fill it in." : `Fill in <b>${esc(F[hidden])}</b> for every profile.`}</span><div class="pickchips">${F.map((f, k) => `<button class="chipbtn sm ${hidden === k ? "on" : ""}" data-col="${k}">Hide ${esc(f)}</button>`).join("")}${hidden != null ? `<button class="chipbtn sm" data-col="-1">Show all</button>` : ""}</div></div>
       <div class="ps-gridwrap"><table class="ps-grid"><thead><tr><th></th>${F.map((f, k) => `<th class="${hidden === k ? "hid" : ""}">${esc(f)}</th>`).join("")}</tr></thead><tbody>${P.map((c, r) => { const sig = signature(d, c); return `<tr><th>${escG(c.name)}</th>${F.map((f, k) => { const v = pval(c, f); if (hidden === k) { const opts = [...new Set(P.map(o => pval(o, f)).filter(Boolean))]; const pick = picks[r]; const st = checked ? (pick != null && pick.toLowerCase() === v.toLowerCase() ? "ok" : "no") : ""; return `<td class="hid ${st}">${shortVal(v) && opts.length <= 6 ? `<select class="ps-sel" data-r="${r}" ${checked ? "disabled" : ""}><option value="">?</option>${opts.map(o => `<option ${pick === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>` : `<button class="ps-reveal" data-r="${r}">${checked || pick === "__shown" ? esc(v) : "Tap to reveal"}</button>`}${checked && st === "no" ? `<small>${esc(v)}</small>` : ""}</td>`; } return `<td class="${sig.includes(f) ? "sig" : ""}">${escG(v) || "—"}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>
       <p class="ps-legend"><span class="sig-dot"></span>Highlighted cells are unique to that profile in this deck, the details that tell it apart.</p>
@@ -16030,40 +16083,12 @@ function startProfileStudio(pre) {
 }
 PAGEHEAD.push(["Profile studio", "list", "#7B4FE0", "Study profile cards as whole profiles: compare them, rebuild them and learn what makes each one unique."]);
 navWrap("startProfileStudio");
-/* entry points: deck page for profile decks, and Practice */
-{ const rd = renderDeck; renderDeck = function (d, ...a) { const out = rd(d, ...a); try { if (profsOf(d).length >= 2 && (d.fields || []).length && !$("#psOpen")) { const anchor = $("#view .deck-head #deckLesson") || $("#view .deck-head"); anchor && anchor.insertAdjacentHTML(anchor.id === "deckLesson" ? "afterend" : "beforeend", `<button class="btn sm" id="psOpen">${icon("list")}Profile studio</button>`); $("#psOpen") && ($("#psOpen").onclick = () => startProfileStudio(d.id)); } } catch { } return out; }; }
+/* entry points: a pill in the deck’s Learn row, and Practice */
+{ const rd = renderDeck; renderDeck = function (d, ...a) { const out = rd(d, ...a); try { if (profsOf(d).length >= 2 && (d.fields || []).length && !$("#psOpen")) { const cmp = $('#view .toolpills [data-mode="compare"]'); if (cmp) { cmp.insertAdjacentHTML("afterend", `<button class="pill" id="psOpen">${icon("list")}Profile studio</button>`); $("#psOpen").onclick = () => startProfileStudio(d.id); } } } catch { } return out; }; }
 { const sm = startMixed; startMixed = function (skip) { const out = sm(skip); try { if (skip !== true && profDecks().length) { const sec = [...ST.stage.querySelectorAll(".hubsec")].find(s => /Identify/.test(s.textContent)); const g = sec && sec.querySelector(".hubgrid"); if (g && !g.querySelector('[data-m="pstudio"]')) { g.insertAdjacentHTML("afterbegin", `<button class="a3row hubtile" data-m="pstudio"><span class="a3sym">${icon("list")}</span><span class="a3rt"><b>Profile studio</b><small>Compare, rebuild and tell profiles apart</small><span class="hub-meta">${profDecks().length} profile decks</span></span></button>`); g.querySelector('[data-m="pstudio"]').onclick = () => startProfileStudio(); } } } catch { } return out; }; }
 /* ===================== v53 · daily habit features ===================== */
 Object.assign(ICONS, { pen: ICONS.pen || '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>', compare: ICONS.compare || '<rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/>', coffee: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/>' });
 const dueFacts = () => { const now = Date.now(), out = []; Object.values(S.decks).filter(d => !d.hidden).forEach(d => factsOf(d).forEach(f => { const s = (S.srs[d.id] || {})[f.key]; if (s && s.d <= now && !isSus(f)) out.push([f, now - s.d]); })); return out.sort((a, b) => b[1] - a[1]).map(x => x[0]); };
-
-/* ---------- 1. Morning rounds: two minutes, every morning ---------- */
-function startMorningRounds() {
-  openStudy("Morning rounds"); const cards = dueFacts().slice(0, 5);
-  const qs = shuffle(LESSONS.filter(l => lessonState(l).passed && (l.quiz || []).length).flatMap(l => { try { if (l.beats && !l._ready) prepBootLesson(l); } catch { } return (l.quiz || []).slice(0, 3).map(q => ({ q, l })); })).slice(0, 2);
-  let i = 0, right = 0; const steps = cards.length + qs.length;
-  if (!steps) { ST.stage.innerHTML = `<div class="results"><h2>Nothing due this morning</h2><p class="muted">No reviews waiting and no lessons to quiz yet. Start a lesson or learn a few new cards.</p><button class="btn primary" id="mrDone">Done</button></div>`; $("#mrDone").onclick = () => closeStudy(); return; }
-  const finish = () => { setProg(1); ST.right.innerHTML = ""; ST.stage.innerHTML = `<div class="results"><span class="mr-ic">${icon("coffee")}</span><h2>Rounds done</h2><p class="muted">${right} of ${steps} solid. ${cards.length ? "Your reviews just got lighter." : ""}</p><button class="btn primary" id="mrDone">Done</button></div>`; $("#mrDone").onclick = () => closeStudy(); S.meta.lastRounds = dayKey(); saveMeta(true); };
-  const card = () => { const f = cards[i]; let flipped = false; ST.right.innerHTML = `<span class="small muted">${i + 1}/${steps}</span>`; setProg(i / steps);
-    const draw = () => { ST.stage.innerHTML = `<div class="mr-card qcard"><div class="kicker">Review · ${esc(f.deck.name)}</div><div class="mr-face">${factFront(f)}</div>${flipped ? `<div class="mr-back">${factBack(f)}</div>` : ""}</div>${flipped ? `<div class="grades mr-grades"><button data-g="1">Again</button><button data-g="3">Good</button><button data-g="4">Easy</button></div>` : `<button class="btn primary" id="mrShow" style="width:100%;justify-content:center">Show answer</button>`}`;
-      if (!flipped) $("#mrShow").onclick = () => { flipped = true; draw(); };
-      else $$(".mr-grades [data-g]").forEach(b => b.onclick = () => { const g = +b.dataset.g; recordReview(f.deck.id, f.key, g, false); if (g > 1) right++; i++; step(); }); };
-    ST.onKey = e => { if (e.key === " " && !flipped) { e.preventDefault(); flipped = true; draw(); } else if (flipped && ["1", "3", "4"].includes(e.key)) $(`.mr-grades [data-g="${e.key}"]`)?.click(); };
-    draw(); };
-  const quiz = () => { const { q, l } = qs[i - cards.length]; ST.right.innerHTML = `<span class="small muted">${i + 1}/${steps}</span>`; setProg(i / steps); const opts = shuffle(q[1].slice()); let done = false;
-    ST.stage.innerHTML = `<div class="qcard"><div class="kicker">From “${esc(l.title)}”</div><div class="qtext">${escG(q[0])}</div></div><div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${k + 1}</span>${escG(o)}</button>`).join("")}</div><div id="mrFb" class="g2-fb"></div>`;
-    $$(".opt").forEach(b => b.onclick = () => { if (done) return; done = true; const ok = opts[+b.dataset.k] === q[1][q[2]]; if (ok) right++; b.classList.add(ok ? "right" : "wrong"); $$(".opt").forEach((x, k) => { if (opts[k] === q[1][q[2]]) x.classList.add("right"); }); $("#mrFb").innerHTML = `${ok ? `<span class="ok">✓ Right</span>` : `<span class="no">${escG(q[1][q[2]])}</span>`} <span class="muted">${escG(q[3] || "")}</span><div style="margin-top:10px"><button class="btn primary" id="mrNx">Continue</button></div>`; $("#mrNx").onclick = () => { i++; step(); }; }); };
-  const step = () => i >= steps ? finish() : i < cards.length ? card() : quiz();
-  step();
-}
-navWrap("startMorningRounds");
-
-/* ---------- 2. Exam plans: what it takes to be ready by exam day ---------- */
-function examPlan(e) { const days = Math.max(1, Math.ceil((new Date(e.date + "T12:00") - Date.now()) / DAY)); const ds = (e.decks && e.decks.length ? e.decks.map(id => S.decks[id]).filter(Boolean) : Object.values(S.decks).filter(d => !d.hidden));
-  let total = 0, seen = 0; ds.forEach(d => factsOf(d).forEach(f => { if (isSus(f)) return; total++; if ((S.srs[d.id] || {})[f.key]) seen++; })); const unseen = total - seen;
-  return { days, total, seen, unseen, perDay: Math.ceil(unseen / Math.max(1, days - 2)), pct: total ? Math.round(seen / total * 100) : 0 }; }
-function examPlansHtml() { const ex = (S.meta.exams || []).filter(e => e && e.date && new Date(e.date + "T23:59") >= Date.now()).sort((a, b) => a.date.localeCompare(b.date)); if (!ex.length) return "";
-  return `<section class="panel explan"><div class="fc-h"><h3 style="margin:0">Exam plans</h3><span class="fc-m">to see every card before exam day</span></div>${ex.slice(0, 3).map(e => { const p = examPlan(e); const npd = S.meta.settings.newPerDay || 20; return `<div class="ep-row"><div class="ep-t"><b>${esc(e.name)}</b><small>${plural(p.days, "day")} · ${p.pct}% of its cards started</small></div><i class="a3bar"><i style="width:${p.pct}%"></i></i><span class="ep-n ${p.perDay > npd ? "warn" : ""}">${p.unseen ? `${p.perDay} new/day` : "All started"}</span></div>${p.unseen && p.perDay > npd ? `<p class="ep-hint">That’s more than your ${npd} new cards a day. Raise the limit in Settings, or focus this exam’s decks.</p>` : ""}`; }).join("")}</section>`; }
 
 /* ---------- 3. Weekly report card ---------- */
 function weekReport() { const h = S.meta.history || {}, A = S.meta.revAcc || {}; const days = Array.from({ length: 7 }, (_, k) => dayKey(Date.now() - k * DAY));
@@ -16074,13 +16099,6 @@ function weekReport() { const h = S.meta.history || {}, A = S.meta.revAcc || {};
 function weekReportHtml(compact) { const w = weekReport(); if (!w.reviews) return ""; return `<section class="panel wrcard"><div class="fc-h"><h3 style="margin:0">Your week</h3><span class="fc-m">last 7 days</span></div><div class="wr-stats"><div><b>${w.reviews.toLocaleString()}</b><span>reviews</span></div><div><b>${w.studied}/7</b><span>days studied</span></div><div><b>${w.acc != null ? w.acc + "%" : "–"}</b><span>accuracy</span></div></div>
   ${w.strong ? `<p class="wr-line">💪 Strongest: <b>${esc(w.strong.d.name)}</b></p>` : ""}${w.weak.length ? `<p class="wr-line">🎯 Focus next week: ${w.weak.map(x => `<b>${esc(x.d.name)}</b>`).join(", ")}</p>${compact ? "" : `<div class="row" style="margin-top:8px"><button class="btn sm" id="wrFocus">Practice these now</button></div>`}` : `<p class="wr-line">No trouble spots this week. Keep the rhythm.</p>`}</section>`; }
 { const rs = renderStats; renderStats = function (...a) { const out = rs.apply(this, a); try { const v = $("#view"); if (v && !v.querySelector(".wrcard")) { const h = weekReportHtml(false); if (h) { (v.querySelector(".lablife") || v.firstElementChild).insertAdjacentHTML("afterend", h); const w = weekReport(); $("#wrFocus") && ($("#wrFocus").onclick = () => { const facts = w.weak.flatMap(x => weakFacts([x.d], 10)); if (facts.length) startLearn(null, { queue: facts, title: "This week’s focus" }); }); } } } catch (e) { console.warn(e); } return out; }; }
-
-/* ---------- home: morning rounds, exam plans, weekly report ---------- */
-{ const rh = renderHome; renderHome = function (decks) { rh(decks); try { const v = $("#view"); const dash = v && v.querySelector(".a3dash"); if (!dash) return;
-    if (!v.querySelector(".mrcard")) { const due = dueFacts().length; const done = S.meta.lastRounds === dayKey(); dash.insertAdjacentHTML("afterend", `<section class="mrcard ${done ? "done" : ""}"><span class="mr-ic">${icon("coffee")}</span><div><b>${done ? "Morning rounds done" : "Morning rounds"}</b><small>${done ? "Nice start. Come back tomorrow." : `Two minutes: ${Math.min(5, due)} review${Math.min(5, due) === 1 ? "" : "s"} plus a quick lesson check.`}</small></div><button class="btn sm ${done ? "" : "primary"}" id="mrGo">${done ? "Again" : "Start"}</button></section>`); $("#mrGo").onclick = () => startMorningRounds(); }
-    const ex = examPlansHtml(); if (ex && !v.querySelector(".explan")) { const exHead = [...v.querySelectorAll(".section-head")].find(x => /^Exams/.test(x.textContent.trim())); (exHead || v.querySelector(".mrcard")).insertAdjacentHTML("afterend", ex); }
-    const dow = new Date().getDay(); if ((dow === 0 || dow === 1) && !v.querySelector(".wrcard")) { const h = weekReportHtml(true); h && v.querySelector(".mrcard").insertAdjacentHTML("afterend", h); }
-  } catch (e) { console.warn("home extras", e); } }; }
 
 /* ---------- 4. Adaptive scheduling (FSRS-4.5), opt-in: converts existing intervals, never resets progress ---------- */
 const FSRS_W = [0.4, 0.6, 2.4, 5.8, 4.93, 0.94, 0.86, 0.01, 1.49, 0.14, 0.94, 2.18, 0.05, 0.34, 1.26, 0.29, 2.61];
@@ -16158,7 +16176,7 @@ new MutationObserver(() => { const face = document.querySelector(".study .flip .
 /* ---------- 14. Sources for every lesson ---------- */
 const UNIT_SOURCES = { heme: ["Rodak’s Hematology: Clinical Principles and Applications", "CLSI H20 (leukocyte differential counts)"], coag: ["Rodak’s Hematology (hemostasis chapters)", "CLSI H21 (coagulation specimen collection)"], chem: ["Tietz Fundamentals of Clinical Chemistry and Molecular Diagnostics", "Bishop’s Clinical Chemistry"], micro: ["Bailey & Scott’s Diagnostic Microbiology", "CLSI M100 (susceptibility breakpoints)"], bb: ["AABB Technical Manual", "AABB Standards for Blood Banks and Transfusion Services"], immuno: ["Stevens’ Clinical Immunology and Serology"], ua: ["Strasinger’s Urinalysis and Body Fluids"], lab: ["Henry’s Clinical Diagnosis and Management by Laboratory Methods", "CLSI GP41 (venipuncture) and CLIA regulations (42 CFR 493)"], mol: ["Tietz (molecular chapters)", "Buckingham’s Molecular Diagnostics"] };
 function sourcesFor(l) { const u = String(l.unit || "") + " " + l.id; const k = /heme|wbc|rbc|anemia|leuk|hgb|blood|plt/.test(u) ? "heme" : /coag|hemostasis/.test(u) ? "coag" : /micro|gpc|gnr|ast|afb|para|myco|virus/.test(u) ? (/virus|sero/.test(u) ? "immuno" : "micro") : /abo|xm|bbid|txrxn/.test(u) ? "bb" : /immune|hyper|sero/.test(u) ? "immuno" : /ua|fluid/.test(u) ? "ua" : /mol/.test(u) ? "mol" : /lyte|glu|marker|lipid|tdm|instr|chem/.test(u) ? "chem" : "lab"; return UNIT_SOURCES[k]; }
-new MutationObserver(() => { const r = ST && ST.lessonRef && ST.stage && ST.stage.querySelector(".results:not([data-src])"); if (!r) return; r.dataset.src = 1; const src = sourcesFor(ST.lessonRef); r.insertAdjacentHTML("beforeend", `<details class="lsrc"><summary>Sources</summary><p>This lesson summarizes standard MLS references:</p><ul>${src.map(s => `<li>${esc(s)}</li>`).join("")}</ul><p class="small muted">Always follow your program’s materials and your lab’s procedures when they differ.</p></details>`); }).observe(document.documentElement, { childList: true, subtree: true });
+new MutationObserver(() => { const r = ST && ST.lessonRef && ST.stage && ST.stage.querySelector(".results:not([data-src])"); if (!r) return; r.dataset.src = 1; const src = sourcesFor(ST.lessonRef); r.insertAdjacentHTML("beforeend", `<details class="lsrc2"><summary>Sources</summary><p>This lesson summarizes standard MLS references:</p><ul>${src.map(s => `<li>${esc(s)}</li>`).join("")}</ul><p class="small muted">Always follow your program’s materials and your lab’s procedures when they differ.</p></details>`); }).observe(document.documentElement, { childList: true, subtree: true });
 /* ===================== v53 · sharing, challenges, onboarding, rotation mode, about ===================== */
 Object.assign(ICONS, { flask: ICONS.flask || '<path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/>', link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>', share2: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>', trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M10 17h4M9 21h6M12 13v4"/>', bench: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' });
 /* ---------- 10. Deck sharing: file or link; always imported as a fresh copy ---------- */
@@ -16185,27 +16203,7 @@ const SHARE_OLD = typeof shareModal === "function" ? shareModal : null; shareMod
 const checkImportHash = async () => { const m = (location.hash || "").match(/^#import=([\w-]+)/); if (!m) return; const obj = await unpackDeck(m[1]); history.replaceState(null, "", location.pathname + "#"); importSharedDeck(obj); };
 addEventListener("hashchange", checkImportHash); setTimeout(checkImportHash, 1500);
 function pickDeckFile() { const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".labdeck,.json,application/json"; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; try { importSharedDeck(JSON.parse(await f.text())); } catch { toast("Couldn’t read that file"); } }; inp.click(); }
-{ const rh = renderHome; renderHome = function (decks) { rh(decks); try { const h = [...$$("#view .section-head")].find(x => /^Decks/.test(x.textContent.trim())); if (h && !h.querySelector("#impDeck")) { const nb = h.querySelector("button, a"); (nb || h).insertAdjacentHTML(nb ? "beforebegin" : "beforeend", `<button class="btn sm ghost" id="impDeck">${icon("share2")}Import a deck</button>`); $("#impDeck").onclick = pickDeckFile; } } catch { } }; }
-
-/* ---------- 11. Weekly challenge: same questions for everyone, scores shared as codes ---------- */
-const isoWeek = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const w1 = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + "-" + String(1 + Math.round(((d - w1) / DAY - 3 + (w1.getDay() + 6) % 7) / 7)).padStart(2, "0"); };
-function seededPick(arr, n, seed) { let s = 0; for (const ch of seed) s = (s * 31 + ch.charCodeAt(0)) >>> 0; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) >>> 0; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); }
-function challengeQuestions() { const pool = LESSONS.filter(l => l.id.startsWith("l-")).flatMap(l => { try { if (l.beats) return l.beats.map(b => b[1]).filter(Boolean); } catch { } return []; }); return seededPick(pool, 10, "labdeck-" + isoWeek()); }
-function startChallenge() { const w = isoWeek(); const qs = challengeQuestions(); const t0 = Date.now(); openStudy("Weekly challenge");
-  mcAll(qs.map(q => ({ kicker: `Week ${w.slice(5)} challenge`, q: q[0], opts: q[1], a: q[1][q[2]], why: q[3] })), "Weekly challenge", (s, t) => { const secs = Math.round((Date.now() - t0) / 1000); const name = S.meta.chName || ""; const C = S.meta.challenge = S.meta.challenge || {}; const mine = { name: name || "You", s, t: secs, me: 1 }; C[w] = (C[w] || []).filter(x => !x.me); C[w].push(mine); saveMeta(true); challengeBoard(); }); }
-const chCode = r => "LD" + btoa(unescape(encodeURIComponent(JSON.stringify({ w: isoWeek(), n: r.name, s: r.s, t: r.t })))).replace(/=+$/, "");
-function challengeBoard() { const w = isoWeek(); const C = S.meta.challenge = S.meta.challenge || {}; const list = (C[w] || []).slice().sort((a, b) => b.s - a.s || a.t - b.t); const me = list.find(x => x.me); setProg(1); ST.right.innerHTML = "";
-  ST.stage.innerHTML = `<div class="ch-board"><div class="qcard"><div class="kicker">Week ${w.slice(5)} · everyone gets the same 10 questions</div><div class="qtext">Leaderboard</div><p class="small muted" style="margin:4px 0 0">Private by design: scores travel only as codes you choose to share.</p></div>
-    <ol class="ch-list">${list.map((x, k) => `<li class="${x.me ? "me" : ""}"><span>${k + 1}</span><b>${esc(x.name || "Friend")}</b><small>${x.s}/10 · ${x.t}s</small></li>`).join("") || `<li class="muted">No scores yet. Play this week’s challenge.</li>`}</ol>
-    ${me ? `<div class="field"><label for="chName">Your name on codes</label><input class="input" id="chName" value="${esc(S.meta.chName || "")}" placeholder="e.g. Ryan"></div><div class="row" style="gap:8px"><button class="btn primary" id="chCopy">Copy my score code</button></div>` : `<button class="btn primary" id="chPlay">Play this week’s challenge</button>`}
-    <div class="field" style="margin-top:14px"><label for="chIn">Add a friend’s code</label><div class="row" style="gap:8px"><input class="input" id="chIn" placeholder="Paste a code starting with LD" style="flex:1"><button class="btn" id="chAdd">Add</button></div></div></div>`;
-  $("#chPlay") && ($("#chPlay").onclick = () => { closeStudy(true); startChallenge(); });
-  $("#chName") && ($("#chName").onchange = e => { S.meta.chName = e.target.value.trim().slice(0, 24); if (me) me.name = S.meta.chName || "You"; saveMeta(true); setTimeout(challengeBoard, 0); });
-  $("#chCopy") && ($("#chCopy").onclick = async () => { const code = chCode({ ...me, name: S.meta.chName || "Friend" }); try { await navigator.clipboard.writeText(code); toast("Score code copied"); } catch { prompt("Copy your code:", code); } });
-  $("#chAdd").onclick = () => { try { const v = $("#chIn").value.trim(); const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/^LD/, ""))))); if (o.w !== w) { toast("That code is from a different week"); return; } C[w] = (C[w] || []).filter(x => x.me || x.name !== o.n); C[w].push({ name: String(o.n || "Friend").slice(0, 24), s: Math.min(10, +o.s || 0), t: +o.t || 0 }); saveMeta(true); challengeBoard(); toast("Added"); } catch { toast("That code didn’t work"); } }; }
-function startChallengeHub() { openStudy("Weekly challenge"); challengeBoard(); }
-navWrap("startChallengeHub");
-{ const gh = startGamesHub; startGamesHub = function (...a) { const out = gh.apply(this, a); try { if (!ST.stage.querySelector(".ch-banner")) { const played = ((S.meta.challenge || {})[isoWeek()] || []).some(x => x.me); ST.stage.insertAdjacentHTML("afterbegin", `<button class="ch-banner" id="chGo"><span>${icon("trophy")}</span><div><b>Weekly challenge</b><small>${played ? "You’ve played this week. See the leaderboard." : "Same 10 questions for everyone this week. Share your score."}</small></div><span class="ch-go">${played ? "Leaderboard" : "Play"}</span></button>`); $("#chGo").onclick = () => { closeStudy(true); played ? startChallengeHub() : startChallenge(); }; } } catch { } return out; }; }
+{ const rh = renderHome; renderHome = function (decks) { rh(decks); try { const h = [...$$("#view .section-head")].find(x => /^Decks/.test(x.textContent.trim())); if (h && !h.querySelector("#impDeck")) { h.classList.add("decks-head"); const nb = h.querySelector("button, a"); (nb || h).insertAdjacentHTML(nb ? "beforebegin" : "beforeend", `<button class="btn sm ghost icon-only" id="impDeck" title="Import a deck" aria-label="Import a deck">${icon("share2")}<span>Import a deck</span></button>`); $("#impDeck").onclick = pickDeckFile; if (nb) { const label = nb.textContent.trim(); nb.classList.add("icon-only"); nb.setAttribute("title", label); nb.setAttribute("aria-label", label); const svg = nb.querySelector("svg"); nb.innerHTML = (svg ? svg.outerHTML : icon("plus")) + `<span>${esc(label)}</span>`; } } } catch { } }; }
 
 /* ---------- 16. Onboarding for brand-new users only ---------- */
 function startOnboarding() { modal(`<div class="ob"><span class="ob-e">🧪</span><h2>Welcome to LabDeck</h2><p class="muted">Where are you in your program?</p><div class="ob-opts">${[["pre", "Before day one", "Get a head start with guided lessons"], ["prog", "In the program", "Lectures, exams and daily reviews"], ["rot", "On rotations", "Bench quick reference plus exam study"], ["board", "Board prep", "Practice exams and weak spots"]].map(([k, t, s]) => `<button class="ob-opt" data-k="${k}"><b>${t}</b><small>${s}</small></button>`).join("")}</div></div>`, (s, close) => {
@@ -16232,7 +16230,7 @@ function startBenchRef() { openStudy("Bench reference"); let q = "";
 PAGEHEAD.push(["Bench reference", "bench", "#2F6FB5", "Quick reference for the bench: big text, one hand, nothing to scroll past."]);
 navWrap("startBenchRef");
 { const rh = renderHome; renderHome = function (decks) { rh(decks); try { if (!S.meta.settings.bench) return; const v = $("#view"); const dash = v && v.querySelector(".a3dash"); if (!dash || v.querySelector(".benchcard")) return;
-    dash.insertAdjacentHTML("beforebegin", `<section class="benchcard"><div class="bc-h"><span>${icon("bench")}</span><div><b>Rotation mode</b><small>Quick reference at the bench, exam study when you have a minute.</small></div></div><div class="bc-btns"><button class="btn" id="bcRef">Bench reference</button><button class="btn primary" id="bcStudy">Study for exams</button><button class="btn" id="bcBoard">Board practice</button></div></section>`);
+    dash.insertAdjacentHTML("beforebegin", `<section class="benchcard"><div class="bench-h"><span>${icon("bench")}</span><div><b>Rotation mode</b><small>Quick reference at the bench, exam study when you have a minute.</small></div></div><div class="bench-btns"><button class="btn" id="bcRef">Bench reference</button><button class="btn primary" id="bcStudy">Study for exams</button><button class="btn" id="bcBoard">Board practice</button></div></section>`);
     $("#bcRef").onclick = () => startBenchRef(); $("#bcStudy").onclick = () => startLearn(null); $("#bcBoard").onclick = () => startBoard(); } catch (e) { console.warn(e); } }; }
 
 /* ---------- 20. About LabDeck ---------- */
@@ -16248,6 +16246,73 @@ navWrap("startAbout");
       list.insertAdjacentHTML("beforeend", sw("swFsrs", !!S.meta.settings.fsrs, "Adaptive scheduling (FSRS)", "Learns your personal forgetting curve to space reviews. Your current intervals carry over; nothing resets.") + sw("swBench", !!S.meta.settings.bench, "Rotation mode", "Adds a bench quick-reference card to home. Exam and board study stay available."));
       $("#swFsrs").onchange = e => { S.meta.settings.fsrs = e.target.checked; saveMeta(true); toast(e.target.checked ? "Adaptive scheduling on: it applies from your next review" : "Back to the standard schedule"); }; $("#swBench").onchange = e => { S.meta.settings.bench = e.target.checked; saveMeta(true); }; }
     const help = [...document.querySelectorAll(".setgroup")].find(g => /Help/.test(g.textContent)); const body = help && help.querySelector(".sg-body"); if (body && !body.querySelector("#abBox")) { body.insertAdjacentHTML("afterbegin", `<div class="panel tourcard" id="abBox"><span class="tc-e">🧪</span><div><b>About LabDeck</b><small>The story, the science behind it, and a link to share.</small></div><button class="btn sm" id="abGo">Open</button></div>`); $("#abGo").onclick = startAbout; } } catch (e) { console.warn(e); } }, 30); return out; }; }
+/* ===================== v53.1 ===================== */
+/* ---------- X inside a Profile studio mode returns to the studio ---------- */
+{ const cs = closeStudy; closeStudy = function (arg, ...rest) { if (arg !== true && ST && ST.psBack) { const back = ST.psBack; ST.psBack = null; back(); return; } return cs.call(this, arg, ...rest); }; }
+
+/* ---------- badges: highlight today’s; if none yet today, the most recent day’s ---------- */
+{ const sb = startBadges; startBadges = function () { sb(); try { const got = S.meta.badges || {}; const ok = b => got[b.id] && (!bTarget(b) || bCur(b) >= bTarget(b)); const td = dayKey();
+    if (BADGES2.some(b => ok(b) && dayKey(got[b.id]) === td)) return; const days = BADGES2.filter(ok).map(b => dayKey(got[b.id])).sort(); const last = days[days.length - 1]; if (!last) return;
+    const names = new Set(BADGES2.filter(b => ok(b) && dayKey(got[b.id]) === last).map(b => b.name)); const when = new Date(last + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }); const yest = last === dayKey(Date.now() - DAY);
+    $$(".badges.sq .badge", ST.stage).forEach(t => { const nm = (t.querySelector("b") || {}).textContent; if (names.has(nm)) { t.classList.add("today", "recent"); t.dataset.when = yest ? "Yesterday" : when; } });
+    const sum = ST.stage.querySelector(".bsum"); sum && !sum.querySelector(".bsum-today") && sum.insertAdjacentHTML("beforeend", `<p class="bsum-today">✨ Your newest: ${plural(names.size, "badge")} from ${yest ? "yesterday" : when}, highlighted below.</p>`); } catch { } }; }
+
+/* ---------- weak spots and leeches are one thing ---------- */
+{ const sm = startMixed; startMixed = function (skip) { const out = sm(skip); try { if (skip === true || !ST || !ST.stage) return out; const lt = ST.stage.querySelector('[data-m="leech"]'); lt && lt.remove();
+    const w = ST.stage.querySelector('[data-m="weak"]'); if (w) { const ln = leechFacts().length, wn = weakFacts(null, 25).length; const s = w.querySelector("small"); if (s) s.textContent = "Your shakiest cards across every deck, with leeches first"; const m = w.querySelector(".hub-meta"); if (m) m.textContent = wn ? `${plural(wn, "card")}${ln ? ` · ${plural(ln, "leech", "leeches")}` : ""}` : "All solid"; }
+    const rec = ST.stage.querySelector(".hubrec"); if (rec && /leech/i.test(rec.textContent)) { const b = rec.querySelector("b"); const ln = leechFacts().length; if (b) b.textContent = `Shore up your weak spots`; const s = rec.querySelector(".hr-s"); if (s) s.textContent = `Your shakiest cards, starting with ${plural(ln, "leech", "leeches")}.`; rec.onclick = () => ST.stage.querySelector('[data-m="weak"]')?.click(); } } catch { } return out; }; }
+/* the weak spots session itself starts with every leech */
+{ const wf = weakFacts; weakFacts = function (decks, n = 25) { const base = wf(decks, n); const L = leechFacts().filter(f => !decks || decks.some(d => d.id === f.deck.id)); const seen = new Set(); return [...L, ...base].filter(f => !seen.has(f.key) && seen.add(f.key)).slice(0, Math.max(n, L.length)); }; }
+
+/* ---------- Progress: one “Your week” card with your numbers, no duplicate week panel, nothing on home ---------- */
+{ const rs = renderStats; renderStats = function (...a) { const out = rs.apply(this, a); try { const v = $("#view"); const P = [...v.querySelectorAll(":scope > .panel")]; const title = p => ((p.querySelector("h3,h2") || {}).textContent || "").trim();
+    P.filter(p => /^Your week in review/i.test(title(p))).forEach(p => p.remove());
+    const wk = v.querySelector(".wrcard"), nums = P.find(p => /^Your numbers/i.test(title(p)));
+    if (wk && nums && !wk.querySelector(".wk-nums")) { const grid = nums.querySelector(".a3stats") || nums; wk.insertAdjacentHTML("beforeend", `<div class="wk-nums"><h4>All time</h4></div>`); wk.querySelector(".wk-nums").appendChild(grid); nums.remove(); } } catch (e) { console.warn(e); } return out; }; }
+
+/* ---------- illustrations: clean, centered, no backgrounds, nothing bleeding off the card ---------- */
+(() => { const strip = svg => svg && svg.replace(/<rect width="120" height="120" rx="16" fill="[^"]+"\/>/, "").replace('viewBox="0 0 120 120"', 'viewBox="12 12 96 96"'); Object.keys(ILLOS).forEach(k => { if (ILLOS[k]) ILLOS[k] = strip(ILLOS[k]); }); })();
+const wbcClean = t => wbcSvg(t).replace(/<circle cx="-?\d+" cy="-?\d+" r="13" fill="#F4C7C3" opacity=".55"\/>/g, "").replace(/style="transform:rotate\([^"]*\)"/, "");
+illoFor = function (name) { const n = String(name || "").toLowerCase().replace(/s\b/, "").trim(); const W = { neutrophil: "neut", lymphocyte: "lymph", monocyte: "mono", eosinophil: "eos", basophil: "baso", band: "band" };
+  for (const k of Object.keys(ILLOS)) { const kk = k.toLowerCase(); if (n === kk || n.startsWith(kk + " ") || n === kk + "s" || (kk.length > 5 && n.startsWith(kk))) { if (ILLOS[k]) return ILLOS[k]; if (W[kk]) return wbcClean(W[kk]); } } return null; };
+
+/* ---------- Profile Learn: learn profile cards as profiles ---------- */
+function unseenProfiles(d) { return profsOf(d).filter(c => (d.fields || []).some(f => pval(c, f) && !((S.srs[d.id] || {})[(pfact(d, c, f) || {}).key]))); }
+function nearest(d, c) { return profsOf(d).filter(o => o !== c).sort((a, b) => similarity(d, c, b) - similarity(d, c, a))[0]; }
+function startProfileLearn(d) {
+  const batch = unseenProfiles(d).slice(0, 3); openStudy("Learn: " + d.name); ST.el.classList.add("pl-run");
+  if (!batch.length) { ST.stage.innerHTML = `<div class="results"><h2>Every profile here is learned</h2><p class="muted">Keep them fresh in your reviews, or compare them in the Profile studio.</p><div class="row" style="justify-content:center;gap:8px"><button class="btn" id="plStudio">Profile studio</button><button class="btn primary" id="plDone">Done</button></div></div>`; $("#plDone").onclick = () => closeStudy(); $("#plStudio").onclick = () => { closeStudy(true); startProfileStudio(d.id); }; return; }
+  const steps = []; batch.forEach(c => steps.push(["meet", c], ["contrast", c], ["build", c])); steps.push(["name", null]);
+  let i = 0; const results = new Map();
+  const head = (k, lbl) => `<div class="pl-steps">${["Meet", "Compare", "Build", "Name it"].map((t, j) => `<span class="${j === k ? "on" : j < k ? "done" : ""}">${t}</span>`).join("")}</div>`;
+  const F = c => (d.fields || []).filter(f => pval(c, f));
+  const next = () => { if (i >= steps.length) return finish(); const [kind, c] = steps[i]; setProg(i / steps.length); ST.right.innerHTML = `<span class="small muted">Profile ${Math.min(batch.length, batch.indexOf(c) + 1 || batch.length)} of ${batch.length}</span>`;
+    if (kind === "meet") { const sig = signature(d, c);
+      ST.stage.innerHTML = `${head(0)}<div class="pl-card"><div class="pl-name">${escG(c.name)}</div>${F(c).map(f => `<div class="pl-row ${sig.includes(f) ? "sig" : ""}"><span>${esc(f)}</span><b>${escG(pval(c, f))}</b>${sig.includes(f) ? `<em>only this one</em>` : ""}</div>`).join("")}${c.note ? `<div class="pl-note">${escG(c.note)}</div>` : ""}</div><p class="pl-tip">Read it as one picture. The green rows are what make it different from everything else in this deck.</p><div class="pl-actions"><button class="btn ghost sm" id="plClassic">Use classic Learn</button><button class="btn primary pl-go" id="plNx">Compare it</button></div>`; $("#plClassic").onclick = () => { closeStudy(true); LM_CLASSIC(d); }; }
+    else if (kind === "contrast") { const o = nearest(d, c); if (!o) { i++; return next(); } const fs = F(c).filter(f => pval(o, f) || pval(c, f));
+      ST.stage.innerHTML = `${head(1)}<p class="pl-lead">Its closest look-alike in this deck is <b>${escG(o.name)}</b>. Here’s how to tell them apart.</p><div class="pl-vs"><div class="pl-vh"><span></span><b>${escG(c.name)}</b><b>${escG(o.name)}</b></div>${fs.map(f => { const dif = pval(c, f).toLowerCase() !== pval(o, f).toLowerCase(); return `<div class="pl-vr ${dif ? "dif" : ""}"><span>${esc(f)}</span><b>${escG(pval(c, f)) || "—"}</b><b>${escG(pval(o, f)) || "—"}</b></div>`; }).join("")}</div><p class="pl-tip">Amber rows are the differences. Same rows are where people get confused.</p><button class="btn primary pl-go" id="plNx">Now build it</button>`; }
+    else if (kind === "build") { const ans = {}; const fs = F(c);
+      ST.stage.innerHTML = `${head(2)}<div class="qcard"><div class="kicker">From memory</div><div class="qtext">${escG(c.name)}</div></div><div class="ps-fields">${fs.map((f, k) => { let opts = shuffle([...new Set(profsOf(d).map(o => pval(o, f)).filter(Boolean))]).slice(0, 4); if (!opts.some(o => o.toLowerCase() === pval(c, f).toLowerCase())) opts[0] = pval(c, f); return `<div class="ps-field" data-k="${k}"><b>${esc(f)}</b><div class="ps-opts">${shuffle(opts).map(o => `<button class="ps-opt" data-v="${esc(o)}">${escG(o)}</button>`).join("")}</div></div>`; }).join("")}</div><button class="btn primary pl-go" id="plNx">Check</button><div id="plFb" class="g2-fb"></div>`;
+      $$(".ps-field").forEach(row => row.querySelectorAll(".ps-opt").forEach(b => b.onclick = () => { if ($("#plNx").textContent !== "Check") return; row.querySelectorAll(".ps-opt").forEach(x => x.classList.remove("on")); b.classList.add("on"); ans[+row.dataset.k] = b.dataset.v; }));
+      $("#plNx").onclick = () => { if ($("#plNx").textContent !== "Check") { i++; return next(); } let ok = 0; const r = {}; fs.forEach((f, k) => { const good = (ans[k] || "").toLowerCase() === pval(c, f).toLowerCase(); r[f] = good; if (good) ok++; const row = ST.stage.querySelector(`.ps-field[data-k="${k}"]`); row.classList.add(good ? "ok" : "no"); row.querySelectorAll(".ps-opt").forEach(b => { if (b.dataset.v.toLowerCase() === pval(c, f).toLowerCase()) b.classList.add("right"); }); }); results.set(c, r);
+        $("#plFb").innerHTML = `<span class="${ok === fs.length ? "ok" : "no"}">${ok} of ${fs.length} details right</span>`; $("#plNx").textContent = "Continue"; };
+      return; }
+    else if (kind === "name") { const items = batch.filter(c2 => signature(d, c2).length); if (!items.length) { i++; return next(); }
+      mcAll(items.map(c2 => { const sig = signature(d, c2).slice(0, 3); return { kicker: "Name it from its signature", html: `<div class="ps-sigcard">${sig.map(f => `<div><span>${esc(f)}</span><b>${escG(pval(c2, f))}</b></div>`).join("")}</div>`, q: "Which profile is this?", opts: [c2.name, ...shuffle(profsOf(d).filter(o => o !== c2)).slice(0, 3).map(o => o.name)], a: c2.name, why: `${sig.map(f => `${f}: ${pval(c2, f)}`).join("; ")}` }; }), "Learn", () => { i++; finish(); }); return; }
+    $("#plNx").onclick = () => { i++; next(); };
+  };
+  const finish = () => { /* each detail starts its review schedule: right first time = learned, missed = sooner */
+    batch.forEach(c => { const r = results.get(c) || {}; F(c).forEach(f => { const x = pfact(d, c, f); if (!x || (S.srs[d.id] || {})[x.key]) return; try { recordReview(d.id, x.key, r[f] === false ? 1 : 3, true); lmStore(d)[x.key] = Math.max(lmStore(d)[x.key] || 0, 2); } catch { } }); }); saveMeta(true);
+    setProg(1); ST.right.innerHTML = ""; const left = unseenProfiles(d).length;
+    ST.stage.innerHTML = `<div class="results"><h2>${plural(batch.length, "profile")} learned</h2><p class="muted">Each one is now in your reviews.${left ? ` ${plural(left, "profile")} still new in this deck.` : ""}</p><div class="row" style="justify-content:center;gap:8px">${left ? `<button class="btn primary" id="plMore">Learn ${Math.min(3, left)} more</button>` : ""}<button class="btn" id="plStudio">Profile studio</button><button class="btn ${left ? "" : "primary"}" id="plDone">Done</button></div></div>`;
+    $("#plDone").onclick = () => closeStudy(); $("#plStudio").onclick = () => { closeStudy(true); startProfileStudio(d.id); }; $("#plMore") && ($("#plMore").onclick = () => { closeStudy(true); startProfileLearn(d); }); };
+  next();
+}
+/* Learn on a profile deck starts Profile Learn for new profiles; classic Learn is one tap away */
+let LM_CLASSIC = null;
+{ const lm = startLearnMode; LM_CLASSIC = (d) => lm.call(null, d); startLearnMode = function (d, ...a) { try { const P = profsOf(d); if (d && P.length >= 2 && P.length >= d.cards.length * .6 && unseenProfiles(d).length && !(a[0] && a[0].classic) && !ST?.plSkip) return startProfileLearn(d); } catch { } return lm.call(this, d, ...a); }; }
+/* the deck’s Learn pill goes through startMode: route profile decks there too */
+{ const smd = startMode; startMode = function (m, d, ...a) { try { if ((m === "learn" || m === "learnmode") && d) { const P = profsOf(d); if (P.length >= 2 && P.length >= d.cards.length * .6 && unseenProfiles(d).length) return startProfileLearn(d); } } catch { } return smd.call(this, m, d, ...a); }; }
 /* ---------- Select all that apply ---------- */
 const itemsOf = (c, f) => splitItems((c.values || {})[f]);
 const hasItem = (c, f, item) => itemsOf(c, f).some(x => norm(x) === norm(item));
