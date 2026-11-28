@@ -3330,7 +3330,37 @@ label.search{height:44px!important;min-height:44px!important;max-height:44px!imp
 @media (max-width:600px){.pl-row{grid-template-columns:1fr auto}.pl-row b{grid-column:1/-1}.pl-vh,.pl-vr{grid-template-columns:1fr 1fr}.pl-vr span,.pl-vh span{grid-column:1/-1}}
 .wk-nums .a3stats>*,.panel .a3stat{background:var(--surface-2)!important;box-shadow:none!important;border:0!important;border-radius:12px!important;padding:12px!important}
 .wk-nums .a3stats{gap:8px!important;background:transparent!important;box-shadow:none!important}
+/* ===================== v53.2 ===================== */
+/* home: stats as a row inside the rings card */
+.a3dash>.a3rings{flex-wrap:wrap!important;align-content:flex-start}
+.ring-stats{flex:1 1 100%;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:0;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ring-stats .a3stat.rs{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 10px!important;min-height:0!important;text-align:left;display:flex;flex-direction:column;gap:1px;cursor:default;font:inherit;color:var(--ink)}
+.ring-stats .a3stat.rs+.a3stat.rs{box-shadow:inset 1px 0 0 var(--line)!important}
+.ring-stats .a3stat.rs span{font-size:.62rem!important;letter-spacing:.06em;color:var(--ink-3)}
+.ring-stats .a3stat.rs b{font-size:1.25rem!important;line-height:1.15}.ring-stats .a3stat.rs b small{font-size:.7rem}
+.ring-stats .a3stat.rs small{font-size:.7rem!important;color:var(--ink-3);line-height:1.25}
+.ring-stats .a3stat.rs .a3bar{height:4px;margin-top:4px}
+.ring-stats button.a3stat.rs{cursor:pointer}.ring-stats button.a3stat.rs:hover b{color:var(--violet-ink)}
+@media (max-width:600px){.ring-stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.ring-stats .a3stat.rs:nth-child(4){box-shadow:none!important}}
+/* progress: all-time tiles in home’s style */
+.wk-tiles{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:8px!important}
+.wk-tiles .a3stat{background:var(--surface-2)!important;box-shadow:none!important;border:0!important;border-radius:12px!important}
+/* profile studio: the table grows; only the page scrolls vertically */
+.ps-gridwrap{max-height:none!important;overflow-y:visible!important;overflow-x:auto!important}
+.ps-grid thead th{position:static!important}
+/* badges: white tiles, lifted from the white card with a fine edge and a soft shadow */
+.panel.bcat .badges.sq .badge,.panel.bcat .badges.sq .badge.on,.bp2,.bp2.got{background:var(--surface)!important;box-shadow:0 0 0 1px var(--line),0 2px 4px rgba(0,0,0,.05),0 6px 14px rgba(0,0,0,.06)!important;border:0!important}
+.panel.bcat .badges.sq .badge:not(.on){opacity:.72}
+.badges.sq .badge.today{box-shadow:0 0 0 2px #F5B800,0 6px 16px rgba(245,184,0,.25)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .panel.bcat .badges.sq .badge,:root:not([data-theme="light"]) .bp2{background:var(--surface-2)!important;box-shadow:0 0 0 1px rgba(255,255,255,.06)!important}}
+:root[data-theme="dark"] .panel.bcat .badges.sq .badge,:root[data-theme="dark"] .bp2{background:var(--surface-2)!important;box-shadow:0 0 0 1px rgba(255,255,255,.06)!important}
 </style></head><body><div id="app"></div><script>
+/* ===================== v53.2 · smoother scrolling =====================
+   Many small page watchers react to changes on the page. Instead of each one re-running on every tiny
+   change, their work is batched and run at most once per frame, right before the screen repaints. */
+(function () { const MO = window.MutationObserver; if (!MO || MO.__batched) return;
+  function Batched(cb) { let raf = 0, recs = []; const real = new MO((r, obs) => { recs.push(...r); if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const rr = recs; recs = []; try { cb(rr, obs); } catch (e) { console.warn(e); } }); }); return real; }
+  Batched.prototype = MO.prototype; Batched.__batched = true; window.MutationObserver = Batched; })();
 "use strict";
 /* ---------- utilities ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -3417,7 +3447,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "53.1";
+const APP_VERSION = "53.2";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -4721,9 +4751,8 @@ function startLearn(deck, opts = {}) {
     const inFinal = ST.finalPhase && ST.finalSet && ST.finalSet.has(base.key);
     if (inFinal) { /* the final check never adds repeats; a miss here is rescheduled as a miss */ }
     else if (g === 1) {
-      sq.agains = (sq.agains || 0) + 1; const othersLeft = queue.slice(i + 1).some(q => !same(q));
-      if (sq.agains >= 6 || !othersLeft) { for (let k = queue.length - 1; k > i; k--) if (same(queue[k])) queue.splice(k, 1); toast("Let’s leave this one for today. It’s scheduled to come back tomorrow."); }
-      else addAt([3, 6, 9], "again");
+      /* a missed card always comes back today, as many times as it takes */
+      sq.agains = (sq.agains || 0) + 1; addAt([3, 6, 9], "again");
     } else if (g === 2) { if (queue.slice(i + 1).filter(same).length < 12) addAt([8, 16, 24], "hard"); }
     if (g === 1) again++; else good++;
     if (!queue.slice(i + 1).some(same)) doneN++;
@@ -4753,7 +4782,8 @@ function startLearn(deck, opts = {}) {
     setTimeout(() => { const m = document.querySelector(".scrim:last-of-type .modal"); const save = m && m.querySelector("#saveC"); if (save && !m.querySelector("#edDel")) { save.insertAdjacentHTML("beforebegin", `<button class="btn danger-ghost" id="edDel">${icon("trash")}Delete card</button><div class="spacer"></div>`); m.querySelector("#edDel").onclick = () => { m.closest(".scrim").remove(); document.documentElement.classList.remove("modal-open"); deleteCurrent(); }; } }, 0);
     editCardModal(S.decks[f.deck.id] || f.deck, f.card, () => {
       const fresh = factsOf(S.decks[f.deck.id] || f.deck);
-      const ids = new Set((S.decks[f.deck.id] || f.deck).cards.map(c => c.id)); queue = queue.map(q => { const nf = fresh.find(x => x.key === q.key); if (nf) { if (q._inst) { const x = Object.create(nf); x._inst = q._inst; x._base = nf; return x; } return nf; } return ids.has(q.card.id) ? q : null; }).filter(Boolean);
+      /* only cards from the edited deck are refreshed; cards from every other deck stay in the session untouched */
+      const did = f.deck.id; const ids = new Set((S.decks[did] || f.deck).cards.map(c => c.id)); queue = queue.map(q => { if (q.deck.id !== did) return q; const nf = fresh.find(x => x.key === q.key); if (nf) { if (q._inst) { const x = Object.create(nf); x._inst = q._inst; x._base = nf; return x; } return nf; } return ids.has(q.card.id) ? q : null; }).filter(Boolean);
       if (queue[i] && queue[i].card.id === f.card.id && queue.length - i > 1) { const here = queue.splice(i, 1)[0]; queue.splice(Math.min(queue.length, i + 3), 0, here); toast("Saved. You’ll see this card again in a few cards."); }
       stat("midEdit"); i = Math.min(i, queue.length); show();
     });
@@ -14839,7 +14869,7 @@ setInterval(() => { try { if (!S.loaded) return; let ch = false; Object.values(g
     const nx = v.querySelector("#factNext"); nx && nx.remove(); const fp = v.querySelector(".factcard p"); if (fp) fp.textContent = FUN_FACTS[factIndex(0)];
     try { const rd = ringData(); const key = [rd.rev, rd.goal, rd.newDone, rd.npd, ...(rd.tasks || [])].join("|"); const rings = v.querySelector(".a3rings"); if (rings) { if (window.__ringKey === key) rings.classList.add("noanim"); window.__ringKey = key; } } catch { }
     /* done for today */
-    try { const rd = ringData(); const [td, tt] = taskCounts(); const done = rd.rev >= rd.goal && tt > 0 && td >= tt; const dash = v.querySelector(".a3dash");
+    try { const rd = ringData(); const [td, tt] = taskCounts(); const done = !window.__homeProbe && rd.rev >= rd.goal && tt > 0 && td >= tt; const dash = v.querySelector(".a3dash");
       if (done && dash && !v.querySelector(".donecard")) { const fresh = S.meta.celebrated !== dayKey(); dash.insertAdjacentHTML("beforebegin", `<section class="donecard ${fresh ? "burst" : ""}">${fresh ? `<div class="confetti" aria-hidden="true">${Array.from({ length: 34 }, (_, k) => { const r = (a, b) => a + Math.random() * (b - a); const cols = ["#7B4FE0", "#34C759", "#F5B800", "#FF6B6B", "#3AA0FF", "#FF9F45", "#B097FF"]; const dot = Math.random() < .3; return `<i style="--x:${r(30, 70).toFixed(1)}%;--dx:${r(-180, 180).toFixed(0)}px;--up:${r(-70, -25).toFixed(0)}px;--dn:${r(90, 170).toFixed(0)}px;--rot:${r(-540, 540).toFixed(0)}deg;--d:${r(0, 260).toFixed(0)}ms;--t:${r(1.3, 2.1).toFixed(2)}s;--w:${dot ? 6 : r(5, 8).toFixed(1)}px;--h:${dot ? 6 : r(9, 14).toFixed(1)}px;--br:${dot ? "50%" : "2px"};background:${cols[k % cols.length]}"></i>`; }).join("")}</div>` : ""}<span class="dc-e">🎉</span><div><b>You’re done for today</b><small>Your reviews and today’s tasks are done. Anything more is a bonus, and tomorrow will be lighter for it.</small></div></section>`); if (fresh) { S.meta.celebrated = dayKey(); saveMeta(); try { chime("level"); } catch { } } } } catch { }
   }; }
 
@@ -16096,8 +16126,8 @@ function weekReport() { const h = S.meta.history || {}, A = S.meta.revAcc || {};
   const wk = Date.now() - 7 * DAY; const per = Object.values(S.decks).filter(d => !d.hidden).map(d => { let lapses = 0, n = 0; Object.values(S.srs[d.id] || {}).forEach(s => { if (s.s && s.s >= wk) { n++; if (s.lg === 1) lapses++; } }); return { d, n, rate: n ? lapses / n : 0 }; }).filter(x => x.n >= 3);
   const weak = per.slice().sort((a, b) => b.rate - a.rate).filter(x => x.rate > 0).slice(0, 3); const strong = per.slice().sort((a, b) => a.rate - b.rate || b.n - a.n)[0];
   return { reviews, studied, acc: acc.r + acc.a ? Math.round(acc.r / (acc.r + acc.a) * 100) : null, weak, strong }; }
-function weekReportHtml(compact) { const w = weekReport(); if (!w.reviews) return ""; return `<section class="panel wrcard"><div class="fc-h"><h3 style="margin:0">Your week</h3><span class="fc-m">last 7 days</span></div><div class="wr-stats"><div><b>${w.reviews.toLocaleString()}</b><span>reviews</span></div><div><b>${w.studied}/7</b><span>days studied</span></div><div><b>${w.acc != null ? w.acc + "%" : "–"}</b><span>accuracy</span></div></div>
-  ${w.strong ? `<p class="wr-line">💪 Strongest: <b>${esc(w.strong.d.name)}</b></p>` : ""}${w.weak.length ? `<p class="wr-line">🎯 Focus next week: ${w.weak.map(x => `<b>${esc(x.d.name)}</b>`).join(", ")}</p>${compact ? "" : `<div class="row" style="margin-top:8px"><button class="btn sm" id="wrFocus">Practice these now</button></div>`}` : `<p class="wr-line">No trouble spots this week. Keep the rhythm.</p>`}</section>`; }
+function weekReportHtml(compact) { const w = weekReport(); return `<section class="panel wrcard"><div class="fc-h"><h3 style="margin:0">Your week</h3><span class="fc-m">last 7 days</span></div><div class="wr-stats"><div><b>${w.reviews.toLocaleString()}</b><span>reviews</span></div><div><b>${w.studied}/7</b><span>days studied</span></div><div><b>${w.acc != null ? w.acc + "%" : "–"}</b><span>accuracy</span></div></div>
+  ${w.reviews && w.strong ? `<p class="wr-line">💪 Strongest: <b>${esc(w.strong.d.name)}</b></p>` : ""}${!w.reviews ? `<p class="wr-line">No reviews in the last 7 days yet. Your week fills in as you study.</p>` : w.weak.length ? `<p class="wr-line">🎯 Focus next week: ${w.weak.map(x => `<b>${esc(x.d.name)}</b>`).join(", ")}</p>${compact ? "" : `<div class="row" style="margin-top:8px"><button class="btn sm" id="wrFocus">Practice these now</button></div>`}` : `<p class="wr-line">No trouble spots this week. Keep the rhythm.</p>`}</section>`; }
 { const rs = renderStats; renderStats = function (...a) { const out = rs.apply(this, a); try { const v = $("#view"); if (v && !v.querySelector(".wrcard")) { const h = weekReportHtml(false); if (h) { (v.querySelector(".lablife") || v.firstElementChild).insertAdjacentHTML("afterend", h); const w = weekReport(); $("#wrFocus") && ($("#wrFocus").onclick = () => { const facts = w.weak.flatMap(x => weakFacts([x.d], 10)); if (facts.length) startLearn(null, { queue: facts, title: "This week’s focus" }); }); } } } catch (e) { console.warn(e); } return out; }; }
 
 /* ---------- 4. Adaptive scheduling (FSRS-4.5), opt-in: converts existing intervals, never resets progress ---------- */
@@ -16268,7 +16298,7 @@ navWrap("startAbout");
 { const rs = renderStats; renderStats = function (...a) { const out = rs.apply(this, a); try { const v = $("#view"); const P = [...v.querySelectorAll(":scope > .panel")]; const title = p => ((p.querySelector("h3,h2") || {}).textContent || "").trim();
     P.filter(p => /^Your week in review/i.test(title(p))).forEach(p => p.remove());
     const wk = v.querySelector(".wrcard"), nums = P.find(p => /^Your numbers/i.test(title(p)));
-    if (wk && nums && !wk.querySelector(".wk-nums")) { const grid = nums.querySelector(".a3stats") || nums; wk.insertAdjacentHTML("beforeend", `<div class="wk-nums"><h4>All time</h4></div>`); wk.querySelector(".wk-nums").appendChild(grid); nums.remove(); } } catch (e) { console.warn(e); } return out; }; }
+    if (wk && !wk.querySelector(".wk-nums")) { wk.insertAdjacentHTML("beforeend", `<div class="wk-nums"><h4>All time</h4></div>`); if (nums) nums.remove(); } } catch (e) { console.warn(e); } return out; }; }
 
 /* ---------- illustrations: clean, centered, no backgrounds, nothing bleeding off the card ---------- */
 (() => { const strip = svg => svg && svg.replace(/<rect width="120" height="120" rx="16" fill="[^"]+"\/>/, "").replace('viewBox="0 0 120 120"', 'viewBox="12 12 96 96"'); Object.keys(ILLOS).forEach(k => { if (ILLOS[k]) ILLOS[k] = strip(ILLOS[k]); }); })();
@@ -16313,6 +16343,24 @@ let LM_CLASSIC = null;
 { const lm = startLearnMode; LM_CLASSIC = (d) => lm.call(null, d); startLearnMode = function (d, ...a) { try { const P = profsOf(d); if (d && P.length >= 2 && P.length >= d.cards.length * .6 && unseenProfiles(d).length && !(a[0] && a[0].classic) && !ST?.plSkip) return startProfileLearn(d); } catch { } return lm.call(this, d, ...a); }; }
 /* the deck’s Learn pill goes through startMode: route profile decks there too */
 { const smd = startMode; startMode = function (m, d, ...a) { try { if ((m === "learn" || m === "learnmode") && d) { const P = profsOf(d); if (P.length >= 2 && P.length >= d.cards.length * .6 && unseenProfiles(d).length) return startProfileLearn(d); } } catch { } return smd.call(this, m, d, ...a); }; }
+/* ===================== v53.2 ===================== */
+Object.assign(ICONS, { download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 19h14"/>' });
+/* ---------- home: stats join the rings card; accuracy and cards live on Progress only ---------- */
+let HOME_TILES = null;
+const tileLabel = t => ((t.querySelector("span") || {}).textContent || "").trim().toUpperCase();
+{ const rh = renderHome; renderHome = function (decks) { rh(decks); try { const v = $("#view"); const grid = v && v.querySelector(".a3stats"); if (!grid) return;
+    HOME_TILES = [...grid.querySelectorAll(".a3stat")].map(t => t.outerHTML);
+    if (window.__homeProbe) return;
+    const keep = [...grid.querySelectorAll(".a3stat")].filter(t => !/ACCURACY|^CARDS/.test(tileLabel(t)));
+    const rings = v.querySelector(".a3dash .a3rings");
+    if (rings && keep.length && !rings.querySelector(".ring-stats")) { const row = document.createElement("div"); row.className = "ring-stats"; keep.forEach(t => { t.classList.add("rs"); row.appendChild(t); }); rings.appendChild(row); grid.remove(); }
+    /* the import button: an arrow pointing down, into your decks */
+    const imp = v.querySelector("#impDeck svg"); if (imp) imp.outerHTML = icon("download");
+  } catch (e) { console.warn("home stats", e); } }; }
+/* the full set of home tiles, built with home’s own code, so Progress always matches home */
+function homeTilesNow() { const real = document.getElementById("view"); if (!real) return HOME_TILES || []; const tmp = document.createElement("div"); tmp.id = "view"; tmp.style.display = "none"; real.id = "view__real"; document.body.appendChild(tmp); window.__homeProbe = true;
+  try { renderHome(Object.values(S.decks)); } catch (e) { console.warn(e); } finally { window.__homeProbe = false; tmp.remove(); real.id = "view"; } return HOME_TILES || []; }
+{ const rs = renderStats; renderStats = function (...a) { const out = rs.apply(this, a); try { const box = $("#view .wrcard .wk-nums"); if (box) { const tiles = homeTilesNow(); if (tiles.length) { box.innerHTML = `<h4>All time</h4><div class="a3stats wk-tiles">${tiles.join("")}</div>`; const j = box.querySelector("#dashJ"); if (j) { j.id = "dashJ2"; j.onclick = () => startJournal(); } } } } catch (e) { console.warn(e); } return out; }; }
 /* ---------- Select all that apply ---------- */
 const itemsOf = (c, f) => splitItems((c.values || {})[f]);
 const hasItem = (c, f, item) => itemsOf(c, f).some(x => norm(x) === norm(item));
