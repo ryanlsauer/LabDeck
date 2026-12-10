@@ -1,0 +1,28 @@
+rules_version = '2';
+// LabDeck: each signed-in person can read and write only their own folder, users/<their id>/...
+// Signed-out visitors can't read or write anything, and nobody can list other people's data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Who may store data. Open to anyone who creates an account (your classmates can sign up).
+    // To make LabDeck invite-only, replace `true` with a list of emails, for example:
+    //   return request.auth.token.email in ['you@example.com', 'classmate@example.com'];
+    function allowed() {
+      return true;
+    }
+
+    match /users/{uid}/{collection}/{docId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && allowed()
+                            && collection in ['sync', 'img']
+                            && docId.size() <= 80
+                            && request.resource.data.size() <= 12;
+    }
+
+    match /{everythingElse=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,35 @@
+MIT License
+
+Copyright (c) 2026 [YOUR NAME]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+This license covers LabDeck's code. It does not grant rights to third-party
+material, including any course objectives or other content from a school's
+curriculum documents (see AUDIT.md, item C1).
+
+LabDeck is an independent study tool. It is not affiliated with, sponsored by
+or endorsed by Sentara Healthcare, the Sentara RMH School of Medical Laboratory
+Science, ASCP or the ASCP Board of Certification. Those names are used only to
+describe what the app helps students study for.
+
+LabDeck is for study only. It is not medical advice and must not be used for
+patient care. Reference ranges and critical values vary by laboratory.

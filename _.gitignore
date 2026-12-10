@@ -1,0 +1,26 @@
+# LabDeck has no build step and no server, so there are no secret files to keep out.
+# These patterns stop personal files from being committed by accident.
+
+# Your study data: backups and exports downloaded from Settings
+labdeck-backup*.json
+labdeck-*.json
+*.labdeck
+labdeck-study-log*.csv
+labdeck-lesson-scores*.csv
+labdeck-deck-stats*.csv
+
+# Just in case: never commit environment files, keys or tokens
+.env
+.env.*
+*.pem
+*.key
+service-account*.json
+*firebase-adminsdk*.json
+
+# Editor and system clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+node_modules/
