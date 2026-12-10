@@ -1,6 +1,6 @@
 # Setting up accounts and cloud sync
 
-LabDeck works without any of this. Set it up when you want to sign in and keep your phone and computer in sync without pasting a GitHub token on each device. It takes about 15 minutes and costs nothing, as long as you follow the one rule.
+LabDeck saves everything on each device without any of this. Set it up to sign in and keep your phone and computer in sync. It’s also what lets classmates use LabDeck with their own synced progress, and what the iPhone widget reads. It takes about 15 minutes and costs nothing, as long as you follow the one rule.
 
 **The one rule:** keep your Firebase project on the free **Spark** plan. Never click Upgrade, never choose Blaze, and never link a billing account. On Spark, if a limit is reached, sync pauses until the next day instead of charging you.
 
@@ -55,6 +55,19 @@ window.LABDECK_CONFIG = {
 3. Choose **Start in production mode**.
 4. Open the **Rules** tab, replace everything with the contents of `firestore.rules`, and choose **Publish**.
 
+## Step 5: Recommended hardening
+
+See SECURITY.md for three optional, one-time steps: restrict your API key, limit it to your site, and make sign-up invite-only.
+
+## Moving from GitHub sync
+
+GitHub sync is retired in this version, and nothing is lost:
+
+1. Before uploading, download a backup on each device (Settings → Backup file).
+2. After the update, open LabDeck on each device while online. It merges your GitHub copy into that device one last time, then turns GitHub sync off. A small “GitHub sync” card stays in Settings until that finishes; choose **Merge now** if it doesn’t finish on its own.
+3. Sign in to your account on each device. Everything on each device merges into your account.
+4. When the GitHub sync card is gone on every device, revoke the old token (SECURITY.md, step 5).
+
 ## Try it
 
 Open LabDeck from the test branch and go to **Settings → Sync and data → Account → Create account**. The card should change to “Signed in as …” and then “Synced at …”. In Firebase, **Firestore Database → Data** should now show a `users` folder. Sign in on your other device with the same email and your decks appear there too.
@@ -70,7 +83,6 @@ When you’re happy, merge `test` into `main` and set **Settings → Pages** bac
 | Firestore | 50,000 reads and 20,000 writes a day; 1 GiB stored | Each sync reads 1–4 documents and writes only when something changed. A heavy study day is roughly 20–60 writes per person | Sync pauses until tomorrow; nothing is lost on the device |
 | Authentication | Email and Google sign-in are free | Sign-ins | — |
 | GitHub Pages | 1 GB site, 100 GB a month bandwidth (soft) | About 2.3 MB for a first visit, then mostly cached | GitHub may slow the site or email you; there are no charges |
-| GitHub sync (gist) | 5,000 requests an hour per token | A few requests per sync | Sync retries later |
 
 ## Troubleshooting
 

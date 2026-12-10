@@ -1,6 +1,38 @@
 # LabDeck changelog
 
-## 55.1
+## 56.0
+
+### Sync
+- **Firebase is now the only sync.** GitHub sync is retired without losing anything. Each device merges its GitHub copy one last time, then deletes its GitHub token. Until that happens, a small card in Settings offers “Merge now” or “Forget without merging”.
+- **Delete account** removes your sign-in and your cloud copy. Data on your devices stays.
+- The storage-protection popup now correctly says when you’re covered by sync. It used to always say “Turn on sync”.
+
+### Feels more like an app
+- **Smoother scrolling.** The graph-paper background was repainted on every scroll frame. It now sits on its own layer and looks identical.
+- **Cleaner hover.** Hover effects respond faster with a mouse, and tiles no longer stay “lifted” after a tap on iPhone.
+- **Pop-ups never scroll sideways.** This includes the exam pop-ups; iPhone date fields were the cause.
+- **LabDeck’s own pop-ups replace the browser’s.** Deleting a hook or image card, leaving an exam, editing a memory palace and copying a share link no longer use the browser’s system dialogs.
+
+### Security and privacy
+- A Content Security Policy limits where the page can load scripts from and connect to.
+- The two `eval()` calls are gone.
+- Google Fonts is removed, so visitors’ IP addresses no longer go to Google just to load a font. Apple devices already used the system font.
+- Tighter Firestore rules: unknown collections refused, ID length capped, optional invite-only list.
+- New files: PRIVACY.md, SECURITY.md, AUDIT.md, LICENSE, THIRD_PARTY_NOTICES.md and .gitignore.
+- A privacy note and a Privacy button in the sign-in popup.
+
+### New
+- **iPhone widget** (`LabDeck-Widget.js` for the free Scriptable app): this month’s study calendar, with your streak and today’s reviews in the larger sizes. See WIDGET.md.
+
+### Tested
+- Every screen, all 24 games, every study mode and all 149 lessons, under the new security policy, with no errors.
+- Script payloads planted in every editable field: none ran.
+- No change in how the page looks (compared pixel by pixel).
+- GitHub retirement when the merge succeeds, when it fails, and when you choose to forget it.
+- Two-device cloud sync, popups at 320 and 390 pixels wide, and streaks across daylight saving time.
+- The widget, against stand-ins for Scriptable and Firebase.
+
+## 55.1 (test branch only)
 
 ### New
 

@@ -2,7 +2,7 @@
 
 A free study app for Medical Laboratory Science students, built around the Sentara RMH School of Medical Laboratory Science program. It runs in any modern browser on a phone or a computer, works offline, and keeps your progress on your own device. There are no ads or fees, and accounts are optional (see [SETUP.md](SETUP.md)).
 
-Version 55.1. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 56.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ---
 
@@ -123,15 +123,26 @@ Your level, your week in review, badges (173), focus time, a 14-day review chart
 
 - Everything saves in your browser automatically.
 - **Keep it safe:** Safari can clear a website’s saved data after about a week without a visit. Add LabDeck to your Home Screen, turn on sync, or download a backup now and then. LabDeck reminds you if you haven’t.
-- **Account** (optional): sign in with email, or Google on a computer, to sync your phone and computer through your own private cloud folder. Only changes upload, and signing out keeps everything on the device. Set up once with [SETUP.md](SETUP.md).
-- **GitHub sync** (optional, the older way) keeps your phone and computer in step through a private GitHub gist. Each setting syncs separately, so the newest change to each one wins. If the synced copy can’t be downloaded or read, LabDeck stops and tries again later. It never uploads over a copy it couldn’t merge.
+- **Account** (optional): sign in with email, or Google on a computer, to sync your phone and computer through your own private cloud folder. Only changes upload, and signing out keeps everything on the device. Classmates can create their own accounts; each person only ever sees their own data. Set up once with [SETUP.md](SETUP.md). GitHub sync is retired: each device merges its GitHub copy one last time, then turns it off.
+- **iPhone widget:** a month calendar of the days you met your goal, using the free Scriptable app. See [WIDGET.md](WIDGET.md). Each setting syncs separately, so the newest change to each one wins. If the synced copy can’t be downloaded or read, LabDeck stops and tries again later. It never uploads over a copy it couldn’t merge.
 - **Backup** downloads a full copy as a file, and you can export spreadsheets of your study log, lesson scores and deck stats.
 
 ---
 
 ## Install and update
 
-LabDeck is a single web page hosted on GitHub Pages. The repository holds `index.html` (the whole app), `sw.js` (offline support), `labdeck-config.js` (account settings), `firestore.rules` (database security), `manifest.webmanifest`, the icons (`icon-192.png`, `apple-touch-icon.png`), this README, [SETUP.md](SETUP.md) and the changelog.
+LabDeck is a single web page hosted on GitHub Pages. The repository holds `index.html` (the whole app), `sw.js` (offline support), `labdeck-config.js` (account settings), `firestore.rules` (database security), `manifest.webmanifest`, the icons (`icon-192.png`, `apple-touch-icon.png`), `LabDeck-Widget.js` (the optional iPhone widget), this README and the documents below.
+
+| File | What it’s for |
+|---|---|
+| [SETUP.md](SETUP.md) | Turning on accounts and sync |
+| [WIDGET.md](WIDGET.md) | The iPhone calendar widget |
+| [PRIVACY.md](PRIVACY.md) | What data LabDeck keeps and where |
+| [SECURITY.md](SECURITY.md) | How it’s protected, plus optional hardening |
+| [AUDIT.md](AUDIT.md) | The pre-publishing audit, by file and line |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Licenses for outside components |
+| [LICENSE](LICENSE) | MIT license for the code |
+| [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 
 1. In your GitHub repository, choose **Add file → Upload files**.
 2. Upload the changed files (usually `index.html` and `sw.js`) and choose **Commit changes**.
@@ -152,5 +163,8 @@ To install it like an app on a phone: open it in Safari (iPhone) or Chrome (Andr
 ---
 
 ## Notes
+
+LabDeck is an independent study tool. It isn’t affiliated with, sponsored by or endorsed by Sentara Healthcare, the Sentara RMH School of Medical Laboratory Science, ASCP or the ASCP Board of Certification. It’s for study only, not medical advice, and must not be used for patient care.
+
 
 Starter content follows standard MLS textbook values. Reference ranges and critical values vary by laboratory, so always follow your own lab’s procedures and your instructors. Drawn smears, sediment and charts are simplified teaching images.

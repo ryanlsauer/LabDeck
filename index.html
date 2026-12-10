@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com https://api.github.com https://gist.githubusercontent.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,9 +14,6 @@
 <script src="labdeck-config.js"></script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F2F4F8; --surface:#FFFFFF; --surface-2:#F7F8FB; --ink:#1C1830; --ink-2:#4A4560; --ink-3:#7C7892;
@@ -3389,6 +3387,20 @@ label.search{height:44px!important;min-height:44px!important;max-height:44px!imp
 .gh-steps{margin:-4px 0 12px}
 .gh-steps summary{cursor:pointer;color:var(--violet);font-weight:600}
 .gh-steps ol{margin-top:8px}
+/* Smooth scrolling: the graph-paper grid lives on its own fixed layer instead of a fixed
+   background, which made the browser repaint the whole screen on every scroll frame */
+body{background-image:none!important;background-attachment:scroll!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--paper-line) 1px,transparent 1px),linear-gradient(90deg,var(--paper-line) 1px,transparent 1px);background-size:26px 26px}
+/* Hover: quick and light on a mouse; no stuck “lifted” tiles after a tap on a phone */
+@media (hover:hover){.btn,.ttile,.hubcard,.hubrec,.tubeitem,.opt,.mode,a.a3deck.dtile,.a3row.hubtile{transition-duration:.12s!important}}
+@media (hover:none){.ttile:hover,.hubcard:hover,.hubrec:hover,.tubeitem:hover,a.a3deck.dtile:hover,.a3row.hubtile:hover,.mode:hover{transform:none!important;box-shadow:inherit}}
+/* Pop-ups and study screens never scroll sideways */
+.scrim,.modal,.study{overflow-x:hidden}
+.modal{overscroll-behavior:contain;max-width:calc(100vw - 16px)}
+.modal input,.modal select,.modal textarea{max-width:100%;min-width:0;box-sizing:border-box}
+@supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:44px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}}
+.ac-priv{margin-top:14px;line-height:1.45}
+.ac-priv .linkbtn{font-size:inherit}
 </style></head><body><div id="app"></div><script>
 /* ===================== v53.2 · smoother scrolling =====================
    Many small page watchers react to changes on the page. Instead of each one re-running on every tiny
@@ -3504,7 +3516,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "55.1";
+const APP_VERSION = "56.0";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -8217,7 +8229,7 @@ function startComprehensive() {
 function runExam(qs, per, label) {
   const ans = new Array(qs.length).fill(-1), flags = new Set(); let i = 0, done = false;
   const end = per ? Date.now() + per * qs.length * 60000 : 0; const t0 = Date.now();
-  ST.confirmExit = () => done || confirm("Leave the exam? Your answers won’t be scored.");
+  ST.confirmExit = () => done || (askConfirm("Leave the exam? Your answers won’t be scored.", "Leave exam", true).then(ok => { if (ok && ST) { ST.confirmExit = null; closeStudy(); } }), false);
   const clock = ms => { ms = Math.max(0, ms); return Math.floor(ms / 60000) + ":" + String(Math.floor(ms % 60000 / 1000)).padStart(2, "0"); };
   if (end) { const t = setInterval(() => { const el = $("#clock"); if (el) el.textContent = clock(end - Date.now()); if (end - Date.now() <= 0) { clearInterval(t); submit(); } }, 1000); ST.timers.push(t); }
   const show = () => {
@@ -9608,7 +9620,7 @@ function startCourseMap() {
   $$("[data-les]").forEach(b => b.onclick = () => startLesson(LESSONS.find(l => l.id === b.dataset.les)));
 }
 /* ===================== Home: dashboard + organized tools ===================== */
-["startTubeTrainer", "startBench", "startGram", "startWestgard", "startCritical", "startLookalike", "startMixed"].forEach(n => { const f = window[n] || eval(n); const w = function (...a) { dayStat("games"); return f.apply(this, a); }; eval(n + " = w"); });
+{ const wrapG = f => function (...a) { dayStat("games"); return f.apply(this, a); }; startTubeTrainer = wrapG(startTubeTrainer); startBench = wrapG(startBench); startGram = wrapG(startGram); startWestgard = wrapG(startWestgard); startCritical = wrapG(startCritical); startLookalike = wrapG(startLookalike); startMixed = wrapG(startMixed); }
 const _sm = startSmear; startSmear = function () { dayStat("games"); return _sm(); };
 const _sf = startFlow; startFlow = function (id) { dayStat("games"); return _sf(id); };
 TOOLS.learn = [["hsBtn", "book", "Head start"], ["gloBtn", "book", "Glossary"], ["formBtn", "quiz", "Formula sheet"], ["teachBtn", "brain", "Explain it"], ["listenBtn", "listen", "Listen"]];
@@ -10250,7 +10262,7 @@ toolsHtml = function () {
 
 /* ===================== Game look: a distinct arcade-lite shell ===================== */
 function gameShell() { if (ST && ST.el) ST.el.classList.add("gamemode2"); }
-["startTubeTrainer", "startBench", "startWestgard", "startCritical", "startSmear", "leveledGame"].forEach(n => { const f = eval(n); const w = function (...a) { const r = f.apply(this, a); gameShell(); return r; }; eval(n + " = w"); });
+{ const wrapS = f => function (...a) { const r = f.apply(this, a); gameShell(); return r; }; startTubeTrainer = wrapS(startTubeTrainer); startBench = wrapS(startBench); startWestgard = wrapS(startWestgard); startCritical = wrapS(startCritical); startSmear = wrapS(startSmear); leveledGame = wrapS(leveledGame); }
 
 /* ===================== Glossary: every shorthand defined ===================== */
 Object.assign(BUILTIN_GLOSS, {
@@ -11579,8 +11591,8 @@ let hookModal = function (pre, opts = {}) {
       $$("[data-w]", s).forEach(i => i.oninput = () => { read(); $(".acphrase", s).textContent = `“${h.words.join(" ")}”`; });
       $("#shuf", s) && ($("#shuf", s).onclick = () => { read(); h.words = h.items.map(it => suggestWord(it)); rer(); });
       $("#hp", s) && ($("#hp", s).onchange = e => { read(); h.palace = e.target.value; rer(); });
-      $("#hedit", s) && ($("#hedit", s).onclick = () => { read(); const cur = palaceLoci(h.palace).join("\n"); const v = prompt(`Spots in “${PALACE_NAMES[h.palace]}”, in walking order, one per line. Use a place you know by heart.`, cur); if (v != null) { S.meta.palaces = S.meta.palaces || {}; S.meta.palaces[h.palace] = v.split("\n").map(x => x.trim()).filter(Boolean); saveMeta(true); } rer(); });
-      $("#hdel", s) && ($("#hdel", s).onclick = () => { if (!confirm("Delete this hook?")) return; const x = (S.meta.hooks || []).find(y => y.id === h.id); if (x) { x.del = true; x.t = Date.now(); } saveMeta(true); close(); opts.after && opts.after(); });
+      $("#hedit", s) && ($("#hedit", s).onclick = async () => { read(); const cur = palaceLoci(h.palace).join("\n"); const v = await askText(`Spots in “${PALACE_NAMES[h.palace]}”`, "In walking order, one per line. Use a place you know by heart.", cur, true); if (v != null) { S.meta.palaces = S.meta.palaces || {}; S.meta.palaces[h.palace] = v.split("\n").map(x => x.trim()).filter(Boolean); saveMeta(true); } rer(); });
+      $("#hdel", s) && ($("#hdel", s).onclick = async () => { if (!(await askConfirm("Delete this hook?"))) return; const x = (S.meta.hooks || []).find(y => y.id === h.id); if (x) { x.del = true; x.t = Date.now(); } saveMeta(true); close(); opts.after && opts.after(); });
       $("#hsave", s).onclick = () => {
         read(); if (!h.title || h.items.length < 2) { toast("Add a title and at least 2 items"); return; }
         if (h.method === "acrostic") h.phrase = h.words.join(" "); h.t = Date.now();
@@ -11779,7 +11791,7 @@ hookModal = function (pre, opts = {}) {
       $("#hsug", s) && ($("#hsug", s).onclick = () => { read(); if (!h.items.length) { toast("Add the items first"); return; } h.phrase = suggestSentence(h.items); rer(); });
       $("#hp", s) && ($("#hp", s).onchange = e => { read(); if (e.target.value === "__new") { const id = "p" + uid().slice(0, 6); S.meta.palaces = S.meta.palaces || {}; S.meta.palaces[id] = { name: "My place", spots: ["Spot 1", "Spot 2", "Spot 3", "Spot 4", "Spot 5", "Spot 6", "Spot 7", "Spot 8"] }; h.palace = id; editingSpots = true; } else h.palace = e.target.value; rer(); });
       $("#hedit", s) && ($("#hedit", s).onclick = () => { read(); editingSpots = !editingSpots; rer(); });
-      $("#hdel", s) && ($("#hdel", s).onclick = () => { if (!confirm(`Delete “${h.title}”? Its review card goes too.${h.starter ? " You can bring starter hooks back anytime." : ""}`)) return; h.del = true; saveHook(h); close(); toast("Hook deleted"); opts.after && opts.after(); });
+      $("#hdel", s) && ($("#hdel", s).onclick = async () => { if (!(await askConfirm(`Delete “${h.title}”? Its review card goes too.${h.starter ? " You can bring starter hooks back anytime." : ""}`))) return; h.del = true; saveHook(h); close(); toast("Hook deleted"); opts.after && opts.after(); });
       $("#hsave", s).onclick = () => {
         read(); if (!h.title) { toast("Give it a title"); return; } if (h.method === "rule") { if (!h.phrase || !h.meaning) { toast("Add the hook and what it means"); return; } } else if (h.items.length < 2) { toast("Add at least 2 items"); return; }
         if (!h.deckId && deckOpts().length) { toast("Choose the deck to review it with"); return; }
@@ -12186,11 +12198,11 @@ function bindRecap(l) {
 
 /* ===================== Storage protection, explained ===================== */
 function storageInfoModal(isProtected) {
-  const synced = !!(localStorage.getItem("gh_token") && localStorage.getItem("gh_gist"));
+  const synced = typeof Cloud !== "undefined" && Cloud.on();
   modal(`${mhead("Storage protection")}
     <p>${isProtected ? "Your browser has promised not to clear LabDeck’s data on its own. Only you can delete it." : "Your browser stores LabDeck’s data in “best effort” mode, so it’s allowed to clear it on its own, for example if the device runs low on space or (in Safari) if you haven’t opened LabDeck in a while."}</p>
     ${isProtected ? "" : `<p>LabDeck asks for protection every time it opens, but the browser decides. Chrome usually grants it once LabDeck is installed or used often. Safari protects sites added to the Home Screen.</p>`}
-    <div class="callout ${synced ? "key" : "hook"}" style="margin:10px 0"><b>${synced ? "You’re covered either way" : "Turn on sync for peace of mind"}</b><p>${synced ? "Sync is on, so a full copy of your data is in your private gist. If the browser ever cleared it, connecting sync again brings everything back." : "Sync keeps a full copy in your private GitHub gist. You can also use Download backup below."}</p></div>
+    <div class="callout ${synced ? "key" : "hook"}" style="margin:10px 0"><b>${synced ? "You’re covered either way" : "Turn on sync for peace of mind"}</b><p>${synced ? "You’re signed in, so a full copy of your data is in your account. If this browser ever cleared it, signing in again brings everything back." : "Sign in under Settings → Account to keep a full copy in your private cloud folder. You can also use Download backup below."}</p></div>
     <div class="modal-foot">${isProtected ? "" : `<button class="btn" id="askP">Ask the browser again</button>`}<div class="spacer"></div><button class="btn primary" data-close>Got it</button></div>`, (s, close) => {
     $$("[data-close]", s).forEach(b => b.onclick = close);
     $("#askP", s) && ($("#askP", s).onclick = async () => { let ok = false; try { ok = await navigator.storage.persist(); } catch { } toast(ok ? "Storage is now protected" : "The browser said not yet. Installing LabDeck to your home screen or dock usually helps."); close(); renderSettings && render(); });
@@ -13084,7 +13096,7 @@ function occlusionModal(d, card, after) {
       const i = d.cards.findIndex(x => x.id === c.id); if (i >= 0) d.cards[i] = clean; else d.cards.push(clean);
       d.updated = Date.now(); saveDeck(d); close(); toast(card ? "Image card saved" : `Image card added: ${plural(clean.rects.length, "box", "boxes")}`); after ? after() : renderDeck(d);
     };
-    $("#occDel", s) && ($("#occDel", s).onclick = () => { if (!confirm("Delete this image card?")) return; d.cards = d.cards.filter(x => x.id !== c.id); saveDeck(d); close(); after ? after() : renderDeck(d); });
+    $("#occDel", s) && ($("#occDel", s).onclick = async () => { if (!(await askConfirm("Delete this image card?"))) return; d.cards = d.cards.filter(x => x.id !== c.id); saveDeck(d); close(); after ? after() : renderDeck(d); });
     draw();
   });
 }
@@ -16170,7 +16182,7 @@ async function deckShareModal(d) { const { json, link } = await packDeck(d); con
     $$("[data-close]", s).forEach(b => b.onclick = close);
     $("#shFile", s).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = d.name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + ".labdeck"; document.body.appendChild(a); a.click(); a.remove(); toast("Deck file downloaded"); };
     $("#shOld", s).onclick = () => { close(); SHARE_OLD && SHARE_OLD(d); };
-    $("#shLink", s).onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Share link copied"); } catch { prompt("Copy this link:", url); } };
+    $("#shLink", s).onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Share link copied"); } catch { askText("Copy this link", "", url, false, true); } };
   }); }
 const SHARE_OLD = typeof shareModal === "function" ? shareModal : null; shareModal = function (d) { return deckShareModal(d); };
 const checkImportHash = async () => { const m = (location.hash || "").match(/^#import=([\w-]+)/); if (!m) return; const obj = await unpackDeck(m[1]); history.replaceState(null, "", location.pathname + "#"); importSharedDeck(obj); };
@@ -16210,7 +16222,7 @@ navWrap("startBenchRef");
 function startAbout() { openStudy("About LabDeck");
   ST.stage.innerHTML = `<div class="about"><span class="ab-logo">${BRAND}</span><h2>Built by an MLS student, for MLS students</h2><p>LabDeck started as one student’s answer to a hard program: too many facts, too little time, and study tools that weren’t made for the lab. So it was built around how the lab actually works, from order of draw and Westgard rules to the organisms that all start to look alike.</p>
     <p>It uses what learning science says works: <b>retrieval</b> (recalling before you see the answer), <b>spacing</b> (reviews right before you’d forget) and <b>interleaving</b> (mixing topics so you learn to tell them apart).</p>
-    <div class="ab-facts"><div><b>Free</b><span>No ads, no subscriptions</span></div><div><b>Private</b><span>Your data stays on your devices and your own GitHub</span></div><div><b>Offline</b><span>Works on the bench without signal</span></div></div>
+    <div class="ab-facts"><div><b>Free</b><span>No ads, no subscriptions</span></div><div><b>Private</b><span>Your data stays on your devices and your private account</span></div><div><b>Offline</b><span>Works on the bench without signal</span></div></div>
     <p class="small muted">Content is drawn from standard MLS references. Always follow your program’s materials and your lab’s procedures.</p><button class="btn primary" id="abShare">${icon("share2")}Share LabDeck</button></div>`;
   $("#abShare").onclick = async () => { const url = location.origin + location.pathname; try { if (navigator.share) await navigator.share({ title: "LabDeck", text: "A free study app built by an MLS student, for MLS students.", url }); else { await navigator.clipboard.writeText(url); toast("Link copied"); } } catch { } }; }
 navWrap("startAbout");
@@ -16648,7 +16660,7 @@ function startBoard() {
     const qs = build(); if (!qs.length) { toast("Not enough variety in those decks yet"); return; }
     const ans = new Array(qs.length).fill(-1), flags = new Set(); let i = 0, done = false;
     const end = mins ? Date.now() + mins * 60000 : 0; const t0 = Date.now();
-    ST.confirmExit = () => done || confirm("Leave the exam? Your answers won’t be scored.");
+    ST.confirmExit = () => done || (askConfirm("Leave the exam? Your answers won’t be scored.", "Leave exam", true).then(ok => { if (ok && ST) { ST.confirmExit = null; closeStudy(); } }), false);
     if (end) { const t = setInterval(() => { const left = end - Date.now(); const el = $("#clock"); if (el) { el.textContent = fmtClock(left); el.classList.toggle("low", left < 5 * 60000); } if (left <= 0) { clearInterval(t); submit(true); } }, 1000); ST.timers.push(t); }
     function fmtClock(ms) { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000); return m + ":" + String(s).padStart(2, "0"); }
     function show() {
@@ -16847,15 +16859,17 @@ function accountCardHtml() {
   const head = right => `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Account</h3><span class="small row" style="gap:6px" id="cloudSt">${right}</span></div>`;
   if (!FB.loaded) return `<div class="panel" id="acPanel">${head(`<span class="dot"></span>${FB.err ? "Offline" : "Checking…"}`)}<p class="small muted">${FB.err ? "Couldn’t reach your account. Your data is safe on this device." : "Checking whether you’re signed in."}</p>${FB.err ? `<div class="row" style="margin-top:12px"><button class="btn" id="acRetry">${icon("rotate")}Try again</button></div>` : ""}</div>`;
   if (u) return `<div class="panel" id="acPanel">${head(cloudLine())}<p class="small muted">Signed in as <b>${esc(u.email || u.displayName || "you")}</b>. Changes sync on their own; signing out keeps everything on this device.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="acSync">${icon("rotate")}Sync now</button><button class="btn" id="acOut">Sign out</button><button class="btn danger" id="acWipe">${icon("trash")}Delete cloud copy…</button></div></div>`;
-  return `<div class="panel" id="acPanel">${head(`<span class="dot"></span>Not signed in`)}<p class="small muted">Sign in to keep your phone and computer in sync. Free, and your data stays in your own private folder.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="acSync">${icon("rotate")}Sync now</button><button class="btn" id="acOut">Sign out</button><button class="btn danger" id="acWipe">${icon("trash")}Delete account…</button></div></div>`;
+  return `<div class="panel" id="acPanel">${head(`<span class="dot"></span>Not signed in`)}<p class="small muted">Sign in on each of your devices to keep them in sync. Free, and your data stays in your own private folder.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="acIn">Sign in</button><button class="btn" id="acNew">${icon("plus")}Create account</button></div></div>`;
 }
 function signInModal(create) {
   modal(`<h3>${create ? "Create your account" : "Sign in"}</h3><p class="small muted" style="margin:4px 0 14px">${create ? "Use any email. Your decks on this device join your account." : "Your decks on this device merge with your account."}</p>
     <div class="ac-form"><input class="input" id="acE" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input class="input" id="acP" type="password" autocomplete="${create ? "new-password" : "current-password"}" placeholder="${create ? "Password (6 or more characters)" : "Password"}" aria-label="Password"><p class="small ac-msg" id="acMsg" aria-live="polite"></p></div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:4px">${create ? "" : `<button class="btn ghost sm" id="acReset">Forgot password?</button>`}<div class="spacer"></div><button class="btn" data-close>Cancel</button><button class="btn primary" id="acGo">${create ? "Create account" : "Sign in"}</button></div>
-    ${navigator.standalone ? "" : `<div class="ac-or"><span>or</span></div><button class="btn ac-google" id="acG">Continue with Google</button>`}`, (s, close) => {
+    ${navigator.standalone ? "" : `<div class="ac-or"><span>or</span></div><button class="btn ac-google" id="acG">Continue with Google</button>`}
+    <p class="small muted ac-priv">Your email and study data are stored in your own private folder. Nothing is shown to anyone else, sold or used for ads. <button class="linkbtn" id="acPriv">Privacy</button></p>`, (s, close) => {
+    $("#acPriv", s).onclick = () => privacyModal();
     const E = () => $("#acE", s).value.trim(), P = () => $("#acP", s).value, msg = t => { const m = $("#acMsg", s); m.textContent = t; m.className = "small ac-msg bad"; };
     const go = fn => { if (!E()) return msg("Enter your email."); $$("button", s).forEach(b => b.disabled = true); Account.run(fn).then(ok => { $$("button", s).forEach(b => b.disabled = false); if (ok) { close(); if (route().v === "more") render(); } }); };
     $("#acGo", s).onclick = () => go((A, auth) => create ? A.createUserWithEmailAndPassword(auth, E(), P()) : A.signInWithEmailAndPassword(auth, E(), P()));
@@ -16872,10 +16886,9 @@ Account.run = async function (fn) {
 { const rs = renderSettings; renderSettings = function (...a) {
     const out = rs.apply(this, a);
     try {
-      /* the GitHub card: token steps tucked away like the rest of Settings */
-      const gh = [...$$("#view .panel")].find(x => /^Sync between devices/.test(((x.querySelector("h3") || {}).textContent || "").trim()));
-      if (gh) { const ol = gh.querySelector("ol.steps"); if (ol && !ol.closest("details")) { const d = document.createElement("details"); d.className = "gh-steps"; d.innerHTML = `<summary class="small">How to get a token</summary>`; ol.before(d); d.appendChild(ol); }
-        if (FB.configured()) { const h = gh.querySelector("h3"); if (h) h.textContent = "GitHub sync"; const p0 = gh.querySelector("p.small.muted"); if (p0 && gh.querySelector("#tok")) p0.textContent = FB.user ? "You’re already syncing through your account, so you don’t need this." : "An older way to sync, using a GitHub token on each device. If you sign in with an account above, you don’t need this."; } }
+      /* GitHub sync is retired: the card stays only until this device has done its last merge */
+      const gh = [...$$("#view .panel")].find(x => /^(Sync between devices|GitHub sync)/.test(((x.querySelector("h3") || {}).textContent || "").trim()));
+      if (gh) { if (LS.get("gh_token")) { gh.innerHTML = ghRetireHtml(); $("#ghMerge", gh).onclick = () => retireGitHub(true); $("#ghForget", gh).onclick = () => askConfirm("Forget GitHub sync without a last merge? Anything that exists only in your GitHub copy won’t reach this device.", "Forget it", true).then(ok => { if (ok) { forgetGitHub(); toast("GitHub sync forgotten"); render(); } }); } else gh.remove(); }
       if (!FB.configured()) return out;
       const tmp = document.createElement("div"); tmp.innerHTML = accountCardHtml(); const card = tmp.firstElementChild;
       const group = [...$$("#view .setgroup")].find(g => /Sync and data/.test((g.querySelector("h2") || {}).textContent || ""));
@@ -16886,12 +16899,49 @@ Account.run = async function (fn) {
       $("#acNew") && ($("#acNew").onclick = () => signInModal(true));
       $("#acSync") && ($("#acSync").onclick = () => Cloud.now(true));
       $("#acOut") && ($("#acOut").onclick = async () => { await FB.mods.authM.signOut(FB.auth); toast("Signed out. Your data stays on this device."); });
-      $("#acWipe") && ($("#acWipe").onclick = () => modal(`<h3>Delete your cloud copy?</h3><p class="small muted" style="margin:6px 0 16px">This removes your synced data from the cloud. Everything on this device stays, and your other devices keep their own copies.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close>Cancel</button><button class="btn primary danger" id="wipeGo">Delete cloud copy</button></div>`, (s, close) => { $("#wipeGo", s).onclick = async () => { try { await Cloud.wipe(); toast("Cloud copy deleted"); } catch { toast("Couldn’t delete it. Try again when you’re online."); } close(); }; }));
+      $("#acWipe") && ($("#acWipe").onclick = () => modal(`<h3>Delete your account?</h3><p class="small muted" style="margin:6px 0 16px">This deletes your sign-in and your synced copy in the cloud. Everything on this device stays, and so do copies on your other devices. This can’t be undone.</p><p class="small ac-msg" id="wipeMsg"></p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close>Cancel</button><button class="btn primary danger" id="wipeGo">Delete account</button></div>`, (s, close) => { $("#wipeGo", s).onclick = async () => { const m = $("#wipeMsg", s); $("#wipeGo", s).disabled = true; try { await Cloud.wipe(); await FB.mods.authM.deleteUser(FB.auth.currentUser); close(); toast("Account deleted. Your data stays on this device."); } catch (e) { $("#wipeGo", s).disabled = false; m.className = "small ac-msg bad"; m.textContent = e && e.code === "auth/requires-recent-login" ? "For your security, sign out and sign back in, then delete your account." : "Couldn’t finish. Check your connection and try again."; } }; }));
     } catch (e) { console.warn(e); }
     return out; }; }
 
 /* ---------- start Firebase quietly after the app is up ---------- */
 setTimeout(() => { if (!FB.configured()) return; FB.load().then(ok => { if (ok && FB.user) Cloud.now(); if (!ST && !$(".scrim") && route().v === "more") render(); }); }, 900);
+
+/* ---------- in-app confirm and text boxes, instead of the browser’s own pop-ups ---------- */
+function askConfirm(message, okLabel = "Delete", danger = true) {
+  return new Promise(res => { let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    modal(`<p style="margin:2px 0 18px;font-size:1rem;line-height:1.45">${esc(message)}</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close id="cfNo">Cancel</button><button class="btn primary${danger ? " danger" : ""}" id="cfYes">${esc(okLabel)}</button></div>`, (s, close) => {
+      $("#cfYes", s).onclick = () => { fin(true); close(); }; $("#cfNo", s).addEventListener("click", () => fin(false));
+      new MutationObserver((m, o) => { if (!s.isConnected) { o.disconnect(); fin(false); } }).observe(document.body, { childList: true }); setTimeout(() => $("#cfYes", s).focus(), 30); }); });
+}
+function askText(title, hint, value, multiline, readOnly) {
+  return new Promise(res => { let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+    modal(`<h3>${esc(title)}</h3>${hint ? `<p class="small muted" style="margin:4px 0 12px">${esc(hint)}</p>` : `<div style="height:10px"></div>`}${multiline ? `<textarea class="input" id="atV" rows="8">${esc(value || "")}</textarea>` : `<input class="input" id="atV" value="${esc(value || "")}" ${readOnly ? "readonly" : ""}>`}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px">${readOnly ? `<button class="btn primary" data-close>Done</button>` : `<button class="btn" data-close>Cancel</button><button class="btn primary" id="atOk">Save</button>`}</div>`, (s, close) => {
+      const f = $("#atV", s); setTimeout(() => { f.focus(); if (readOnly) f.select(); }, 30);
+      $("#atOk", s) && ($("#atOk", s).onclick = () => { fin(f.value); close(); });
+      new MutationObserver((m, o) => { if (!s.isConnected) { o.disconnect(); fin(null); } }).observe(document.body, { childList: true }); }); });
+}
+function privacyModal() {
+  modal(`<h3>Privacy</h3><div class="small" style="line-height:1.55;margin-top:8px"><p>LabDeck keeps your decks and progress on your device. If you create an account, your email and a copy of your study data are stored in Google Firebase, in a private folder only your account can open.</p><p style="margin-top:8px">There are no ads, analytics or tracking. Nothing is shared with or sold to anyone. Like any website, the host (GitHub) and Google receive your device’s IP address when they deliver the app and sync.</p><p style="margin-top:8px">You can delete your account and its cloud copy any time in Settings → Account.</p></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" data-close>Done</button></div>`);
+}
+
+/* ---------- GitHub sync retirement: one last merge on each device, then the token is forgotten ---------- */
+const GH_KEYS = ["gh_token", "gh_gist", "gh_imgs", "gh_err", "gh_last", "gh_login", "gh_img"];
+function forgetGitHub() { GH_KEYS.forEach(k => LS.del(k)); try { Sync.token = ""; Sync.gist = ""; Sync.imgGist = ""; Sync.status = "off"; } catch { } }
+function ghRetireHtml() {
+  const st = Sync.status === "syncing" ? "Merging…" : Sync.status === "error" ? "Last try didn’t finish" : "Waiting to merge";
+  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>GitHub sync</h3><span class="small row" style="gap:6px"><span class="dot ${Sync.status === "error" ? "bad" : ""}"></span>${st}</span></div>
+    <p class="small muted">GitHub sync is retired. LabDeck merges your GitHub copy into this device one last time, then forgets the token. To keep syncing, sign in to your account above on each device.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="ghMerge">${icon("rotate")}Merge now</button><button class="btn danger" id="ghForget">Forget without merging</button></div>`;
+}
+async function retireGitHub(manual) {
+  if (!LS.get("gh_token")) return;
+  if (!Sync.on()) { forgetGitHub(); if (route().v === "more" && !ST && !$(".scrim")) render(); return; }
+  if (!navigator.onLine) { if (manual) toast("You’re offline. Connect, then try again."); return; }
+  try { Sync.forceNow = true; await Sync.now(); } catch { }
+  if (Sync.status === "ok") { forgetGitHub(); toast("GitHub copy merged. GitHub sync is now off on this device."); if (!ST && !$(".scrim")) render(); }
+  else if (manual) { toast("Couldn’t reach your GitHub copy. Your data is safe; try again later."); if (route().v === "more" && !ST && !$(".scrim")) render(); }
+}
+setTimeout(() => retireGitHub(false), 2500);
 
 /* ===================== v54 · fixes and speed =====================
    Head start: finishing “Blood types from zero” unlocks ABO and Rh typing too. */

@@ -1,7 +1,7 @@
 // LabDeck service worker. Your study data is never stored here: it lives in your browser's own storage.
 // The app page tries the network first so updates show up. If the network is slow (over 4 seconds) or
 // you're offline, the saved copy opens instead. Fonts come from the saved copy once they've been saved.
-const VERSION = "v55-1";
+const VERSION = "v56-0";
 // Each copy of LabDeck on a site keeps its own cache, so a test copy can never clear the real one.
 const SCOPE = self.registration ? self.registration.scope : "";
 const CACHE = "labdeck-shell-" + VERSION + "|" + SCOPE;
