@@ -12,7 +12,7 @@ window.LABDECK_CONFIG = {
   storageBucket: "labdeck-ac718.firebasestorage.app",
   messagingSenderId: "739624661258",
   appId: "1:739624661258:web:10ee5608d6d3631f7b8af3"
-};
+},
 
   // Step 5 of SETUP.md: your reCAPTCHA Enterprise site key, which turns on App Check.
   // The coach needs this; sign-in and sync work without it.
