@@ -1,5 +1,33 @@
 # LabDeck changelog
 
+## 55.0
+
+### New
+
+- **Accounts and cloud sync (optional).** Sign in with email and password, or Google on a computer, and your decks, progress and pictures sync through your own private Firestore folder. Data is split into parts so it never hits Firestore’s size limit, and only changes upload, so an idle sync costs no writes. If the cloud copy is damaged or mid-update, LabDeck leaves it alone and retries. GitHub sync still works alongside it.
+- **The coach (optional).** Gemini through Firebase AI Logic, so no API key is ever in the code or on GitHub. It defaults to the Flash-Lite model, which has the most free room, with a daily allowance per person (set in `labdeck-config.js`). Answers to repeated questions come from a small saved copy instead of a new request.
+- **✨ on every study screen**, in reviews, lessons, tests and games: explain it simply, a memory hook, why it matters at the bench, or quiz me, plus follow-up questions.
+- **Ask the coach**, **Notes to cards** (text or photo) and **Coach quiz** (board-style questions written only from your own cards, checked for quality before you see them).
+- **Blurt it:** free-recall practice that works offline. It scores what you recalled per card (and per field for profile cards such as tubes), then builds a session from what you missed. With the coach, it also catches statements that are wrong.
+- **Settings:** an Account card and a Coach card. You can also use your own Gemini key on one device; it’s stored only in that browser.
+- **SETUP.md:** click-by-click setup for Firebase, sign-in, the database rules, the coach and App Check, plus every free limit and how LabDeck stays inside it.
+
+### Fixed
+
+- **“Perfect: 100% on the first try” only when it’s true.** Misses during the lesson used to be ignored, and retakes still said “first try.” Now a miss anywhere in the lesson (not the warm-up questions before it starts) changes the headline to “100% on the checkpoint” with a note. A retake says “100% on your retake.”
+- **The Last 7 days chart fills its card on a computer**, instead of leaving empty space beneath it.
+
+### Tested
+
+- Every screen, all 24 games, every study mode and all 149 lessons, with no errors.
+- Layouts at 320 and 390 pixels wide, including the new screens.
+- Streaks across a daylight saving change.
+- A real lesson taken three ways: a miss mid-lesson, a clean first run and a retake.
+- Every coach feature end to end, against a stand-in for Gemini, including the free-limit and error messages.
+- Cloud sync between two separate devices against a stand-in for Firestore: merging both ways, a 1.2 MB picture, zero writes when idle, and a damaged cloud copy left untouched.
+
+The real Firebase and Gemini connections are the one thing I couldn’t test from here; they’re first on the list when you set them up.
+
 ## 54.0
 
 ### Fixed

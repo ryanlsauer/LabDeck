@@ -1,0 +1,17 @@
+rules_version = '2';
+// LabDeck: each signed-in person can read and write only their own folder, users/<their id>/...
+// Nobody can list other people's data, and signed-out visitors can't touch anything.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{collection}/{docId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == uid
+                            && collection in ['sync', 'img']
+                            && request.resource.data.size() <= 12;
+    }
+    match /{everythingElse=**} {
+      allow read, write: if false;
+    }
+  }
+}
