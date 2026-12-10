@@ -24,8 +24,6 @@
   --good:#248A3D; --good-soft:#DDF3EC; --warn:#B7790F; --warn-soft:#FBF0DA; --bad:#C8333F; --bad-soft:#FBE3E5;
   --shadow:0 1px 2px rgba(28,24,48,.06),0 8px 24px -12px rgba(28,24,48,.18);
   --radius-lg:20px; --radius:14px; --radius-sm:10px;
-  --font-display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
   color-scheme:light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
@@ -1687,7 +1685,7 @@ h3{font-size:1.06rem}
 .stool.allg{justify-content:space-between;color:#248A3D;font-weight:700;margin-top:2px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ttile.allg{color:#30D158;border-color:#1F5A2E}:root:not([data-theme="light"]) .ttile.allg:hover{background:#173229}:root:not([data-theme="light"]) .stool.allg{color:#30D158}}
 /* ================= v23 design system: purple hybrid ================= */
-:root{--font-display:"Archivo","Helvetica Neue","Segoe UI",system-ui,sans-serif;--font-body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+:root{
   --bg:#F6F7F9;--surface:#FFFFFF;--surface-2:#F6F8FA;--ink:#1F2328;--ink-2:#424A53;--ink-3:#59636E;--line:#E5E8EC;--line-2:#D0D7DE;
   --btn-bg:#F6F8FA;--btn-border:#D0D7DE;--btn-hover:#EEF1F4;--violet:#6B4BE0;--violet-deep:#4527B5;--violet-soft:#F1EDFF;--violet-ink:#4527B5;
   --radius:6px;--radius-sm:5px;--radius-lg:8px;--shadow:0 1px 2px rgba(31,35,40,.05),0 6px 18px rgba(31,35,40,.05);--paper-line:transparent}
@@ -3389,17 +3387,39 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = (a, n) => shuffle(a).slice(0, n);
 const DAY = 86400000;
 const dayKey = (t = Date.now()) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const noonNow = () => { const d = new Date(Date.now()); d.setHours(12, 0, 0, 0); return d.getTime(); };
 const endOfToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); };
 const norm = s => String(s ?? "").replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-").replace(/[×✕]/g, "x").replace(/[µμ]/g, "u").replace(/[‘’]/g, "'").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+\-\s]/g, " ").replace(/\s+/g, " ").trim();
 const splitItems = v => String(v ?? "").split(/\n|;/).map(x => x.trim()).filter(Boolean);
-function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = Array.from({ length: n + 1 }, (_, i) => i); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+
+/* Typo forgiveness must never accept a different meaning. A near-miss is rejected when it swaps one side
+   of a clinical opposite (hypo/hyper, micro/macro, acidosis/alkalosis, nitrate/nitrite…), changes a number,
+   or changes a short code such as the D in Anti-D, the M in IgM, or a Roman numeral in a factor name. */
+const FLIP_PAIRS = [["hypo", "hyper"], ["hypo", "normo"], ["hyper", "normo"], ["micro", "macro"], ["micro", "normo"], ["macro", "normo"],
+  ["acidosis", "alkalosis"], ["acidemia", "alkalemia"], ["acid", "alkal"], ["positive", "negative"], ["pos", "neg"], ["increase", "decrease"],
+  ["elevat", "decreas"], ["high", "low"], ["penia", "cytosis"], ["penia", "philia"], ["cytosis", "philia"], ["intra", "extra"], ["inter", "intra"],
+  ["endo", "exo"], ["pre", "post"], ["homo", "hetero"], ["mono", "poly"], ["lytic", "static"], ["philic", "phobic"], ["alpha", "beta"],
+  ["alpha", "gamma"], ["beta", "gamma"], ["beta", "delta"], ["kappa", "lambda"], ["major", "minor"], ["more", "less"], ["over", "under"],
+  ["upper", "lower"], ["left", "right"], ["vivo", "vitro"], ["ate", "ite"], ["ase", "ose"], ["uria", "emia"]];
+function meaningFlip(given, answer) {
+  const g = String(given ?? "").toLowerCase().replace(/[\u2010-\u2015\u2212]/g, "-"), a = String(answer ?? "").toLowerCase().replace(/[\u2010-\u2015\u2212]/g, "-");
+  const toks = x => x.split(/[^a-z0-9.]+/).map(t => t.replace(/^\.+|\.+$/g, "")).filter(Boolean);
+  const nums = x => (x.match(/\d+(?:[.,]\d+)?/g) || []).map(n => parseFloat(n.replace(",", ".")));
+  const ng = nums(g), na = nums(a);
+  if (ng.length !== na.length || ng.some((n, i) => n !== na[i])) return true;
+  if (toks(g).join("") === toks(a).join("")) return false;
+  for (const [x, y] of FLIP_PAIRS) { const ax = a.includes(x), ay = a.includes(y), gx = g.includes(x), gy = g.includes(y); if ((ax && !ay && gy && !gx) || (ay && !ax && gx && !gy)) return true; }
+  const tg = new Set(toks(g));
+  for (const t of toks(a)) if (((t.length <= 3 && /[a-z]/.test(t)) || /^[ivx]+$/.test(t)) && !tg.has(t)) return true;
+  return false;
+}
 function similar(given, answer) {
   const g = norm(given), a = norm(answer);
   if (!g) return false;
   if (g === a) return true;
   const alts = splitItems(answer).map(norm).concat(a.split(/ or |\//).map(norm));
-  for (const x of alts) { if (!x) continue; if (g === x) return true; const d = lev(g, x); if (d / Math.max(x.length, 1) <= 0.2) return true; }
-  if (a.length > 12 && a.includes(g) && g.length >= a.length * 0.6) return true;
+  for (const x of alts) { if (!x) continue; if (g === x) return true; const d = lev(g, x); if (d / Math.max(x.length, 1) <= 0.2 && !meaningFlip(g, x)) return true; }
+  if (a.length > 12 && a.includes(g) && g.length >= a.length * 0.6 && g.split(/\s+/).length === a.split(/\s+/).length && !meaningFlip(g, a)) return true;
   return false;
 }
 function plural(n, w, pl) { return n + " " + (n === 1 ? w : (pl || w + "s")); }
@@ -3465,7 +3485,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "53.3";
+const APP_VERSION = "54.0";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -3769,16 +3789,7 @@ function nextState(st, g) {
   s.d = due.getTime();
   return { s, requeue: false };
 }
-function previewIv(st, g) {
-  if (g === 1) return "1m";
-  const s = st || { i: 0, e: 2.5, r: 0 };
-  let i;
-  if (s.r === 0) i = g === 4 ? 4 : 1;
-  else if (g === 2) i = Math.max(1, s.i * 1.2);
-  else if (g === 3) i = Math.max(s.i + 1, s.i * s.e);
-  else i = Math.max(s.i + 2, s.i * s.e * 1.3);
-  return fmtIv(i);
-}
+
 const isM = st => !!st && ((st.ez || 0) >= 3 || (st.ez == null && (st.i || 0) >= 21));
 function recordReview(deckId, key, g, isNew) {
   S.srs[deckId] = S.srs[deckId] || {};
@@ -3816,7 +3827,7 @@ function bumpHistory(isNew) {
 }
 function newLeftToday() { const k = dayKey(); const used = S.meta.newDay === k ? S.meta.newCount : 0; return Math.max(0, (S.meta.settings.newPerDay ?? 20) - used); }
 function streak() {
-  let n = 0; const h = S.meta.history; let t = Date.now();
+  let n = 0; const h = S.meta.history; let t = noonNow();
   if (!h[dayKey(t)]) t -= DAY;
   while (h[dayKey(t)]) { n++; t -= DAY; }
   return n;
@@ -3890,88 +3901,7 @@ function render() {
 let topbar = () => `<div class="topbar"><div class="brand">${BRAND}LabDeck</div><div class="sync small muted mobile-only" id="syncline2">${Sync.on() ? syncHtml() : ""}</div></div>`;
 
 /* ---------- home ---------- */
-function renderHome(decks) {
-  let due = 0, nw = 0;
-  decks.forEach(d => { const c = deckCounts(d); due += c.due; nw += c.nw; });
-  const newToday = Math.min(nw, newLeftToday());
-  const st = streak();
-  const today = S.meta.history[dayKey()] || 0;
-  const goal = S.meta.settings.dailyGoal || 50;
-  const weak = decks.reduce((n, d) => n + factsOf(d).filter(f => isWeak(stOf(f))).length, 0);
-  const hr = new Date().getHours();
-  const hello = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
-  const cells = Array.from({ length: 18 }, (_, i) => `<i class="${i < Math.min(18, Math.ceil((due + newToday) / 4)) ? "p" : ""}"></i>`).join("");
-  const exams = upcomingExams();
-  const needBackup = decks.length && !Sync.on() && Date.now() - (S.meta.lastBackup || 0) > 7 * DAY;
-  $("#view").innerHTML = `
-    ${topbar()}
-    <h1 style="margin-bottom:6px">${hello}</h1>
-    <p class="muted" style="margin-bottom:24px">${decks.length ? (due + newToday ? "Here’s what your memory needs today." : "You’re all caught up. Quiz yourself or add new cards.") : "Build your first deck to start studying."}</p>
-    ${needBackup ? `<div class="banner">${icon("cloud")}<div style="flex:1"><b>Protect your progress</b><br><span class="small">Your decks live only in this browser. Turn on sync or download a backup.</span></div><a class="btn sm" href="#more">Set up</a></div>` : ""}
-    ${missingPacks().length && !(S.meta.packsDismissed || []).length ? `<div class="banner packs">${icon("layers")}<div style="flex:1"><b>${plural(missingPacks().length, "starter pack")} you haven’t added</b><br><span class="small">${prepOn() ? "Head start adds them as you reach each lesson, or add them all now." : "Ready-made decks across every MLS subject."}</span></div><button class="btn sm primary" id="addAllP">Add all</button><button class="btn sm" id="browseP">Browse</button><button class="btn ghost icon sm" id="dismissP" aria-label="Dismiss">${icon("x")}</button></div>` : ""}
-    ${!prepOn() && !(S.meta.prep && S.meta.prep.seen) ? `<div class="banner hs">${icon("book")}<div style="flex:1"><b>Program starting soon?</b><br><span class="small">Head start mode teaches you the core of MLS step by step, before day one.</span></div><button class="btn sm primary" id="hsOn">Try it</button><button class="btn ghost icon sm" id="hsNo" aria-label="Dismiss">${icon("x")}</button></div>` : ""}
-    ${!S.meta.programSeen ? `<div class="banner hs">${icon("school")}<div style="flex:1"><b>Tailored to Sentara RMH MLS</b><br><span class="small">All ${PROGRAM.courses.length} courses, their exams and ${PROGRAM.courses.reduce((a, c) => a + c.units.reduce((b, u) => b + u.obj.length, 0), 0).toLocaleString()} objectives from your curriculum guide, with a readiness meter for each course.</span></div><a class="btn sm primary" href="#program" id="progSeen">Open My program</a></div>` : ""}
-    ${[1, 2].includes(new Date().getDay()) && S.meta.weekSeen !== dayKey(weekStart()) && Object.keys(S.meta.history).length > 3 ? `<div class="weekwrap">${weeklyHtml(true)}<div class="row" style="justify-content:flex-end;margin-top:-6px;margin-bottom:18px"><a class="btn sm" href="#stats">Full report</a><button class="btn sm ghost" id="weekX">Dismiss</button></div></div>` : ""}
-    ${prepOn() ? prepHomeHtml() : ""}
-    ${decks.length && !prepOn() ? `
-    <section class="today">
-      <div class="due-panel">
-        <div class="rack" aria-hidden="true">${rack(today, due + newToday)}</div>
-        <p>Due for review</p>
-        <div class="big">${due}</div>
-        <p>${newToday ? plural(newToday, "new fact") + " ready to learn" : "No new facts queued"}</p>
-        <button class="btn" id="startAll" ${due + newToday ? "" : "disabled"}>${icon("brain")}Start today’s review</button>
-      </div>
-      <div class="side-stats">
-        <div class="stat"><div class="n">${st}</div><div class="l">day streak ${st >= 3 ? "🔥" : ""}</div></div>
-        <div class="stat goalstat"><div><div class="n">${today}<span class="muted" style="font-size:1rem">/${goal}</span></div><div class="l">daily goal${today >= goal ? " met" : ""}</div></div>${goalTube(today / goal)}</div>
-        <button class="stat wide" id="weakBtn" ${weak ? "" : "disabled"}>
-          <span class="ic2 alt">${icon("target")}</span>
-          <span><b>${weak ? plural(weak, "weak spot") : "No weak spots yet"}</b><br><span class="small muted">${weak ? "Facts you keep missing. Drill them." : "Facts you miss repeatedly collect here."}</span></span>
-        </button>
-      </div>
-    </section>` : ""}
-    ${decks.length || prepOn() ? `
-    <div class="section-head"><h2>Lab tools</h2></div>
-    <p class="legendline"><span class="lg lg-learn"></span>Teach <span class="lg lg-test"></span>Test <span class="lg lg-plan"></span>Plan</p>
-    <div class="tools">
-      ${[...(prepOn() ? [] : [["hsBtn", "book", "Head start", "Guided lessons before your program", "learn"]]), ["gloBtn", "book", "Glossary", `${Object.keys(GLOSS).length} abbreviations explained`, "learn"], ["formBtn", "quiz", "Formula sheet", "Every formula in one place", "learn"], ["listenBtn", "listen", "Listen", "Hands-free audio review", "learn"], ["boardBtn", "exam", "Board practice", "Timed exam across decks", "test"], ["casesBtn", "micro", "Case studies", `${CASES.length + myCases().length} patient cases`, "test"], ["flowBtn", "flow", "ID flowcharts", "Four ways to practice IDs", "test"], ["mathBtn", "type", "Lab math", "Dilutions, indices, formulas", "test"], ["rangeBtn", "target", "Range drills", "High, low or normal?", "test"], ["planBtn", "calendar", "Study plan", "Pace yourself to a date", "plan"], ["packsBtn", "layers", "Starter packs", `${PACKS.length} ready-made decks`, "plan"]].map(([id, ic, t, sub, cat]) => `<button class="mode m-${cat}" id="${id}"><span class="ic">${icon(ic)}</span><b>${t}</b><small>${sub}</small></button>`).join("")}
-    </div>
-    <div class="section-head"><h2>Exams</h2><button class="btn sm" id="addExam">${icon("calendar")}Add exam</button></div>
-    ${exams.length ? `<div class="exams">${exams.map(examTile).join("")}</div>` : `<p class="muted small" style="margin:-4px 0 30px">Add an exam date and LabDeck will make sure every fact in those decks comes up for review before test day.</p>`}
-    ` : ""}
-    <div class="section-head"><h2>Decks</h2>${decks.length ? `<button class="btn sm" id="newDeck2">${icon("plus")}New deck</button>` : ""}</div>
-    ${decks.length ? groupDecksByLabel(decks).map(g => `<div class="lgroup"><div class="lgroup-head">${g.l ? labelChip(g.l) : `<span class="lchip"><i style="background:var(--line-2)"></i><span><b>No label</b><small>Your own decks</small></span></span>`}${g.l && g.l.course ? `<span class="small muted">${esc(g.l.course)}</span>` : ""}</div><div class="decks">${g.decks.map(deckTile).join("")}</div></div>`).join("") + `<div class="decks"><button class="slide new" id="newDeck">${icon("plus")}New deck</button></div>` :
-      `<div class="empty"><h3>No decks yet</h3><p>Create a deck of flashcards, or a deck of profile cards where one organism or tube holds many linked facts.</p>
-      <div class="row" style="justify-content:center"><button class="btn primary" id="newDeck">${icon("plus")}Create a deck</button><button class="btn" id="addStarters">${icon("layers")}Browse starter packs</button><a class="btn" href="#more">${icon("upload")}Restore a backup</a></div></div>`}
-  `;
-  $("#newDeck")?.addEventListener("click", () => editDeckModal());
-  $("#newDeck2")?.addEventListener("click", () => editDeckModal());
-  $("#startAll")?.addEventListener("click", () => startLearn(null));
-  $("#weakBtn")?.addEventListener("click", () => startLearn(null, { weak: true }));
-  $("#boardBtn")?.addEventListener("click", () => startBoard());
-  $("#addStarters")?.addEventListener("click", packsModal);
-  $("#packsBtn")?.addEventListener("click", packsModal);
-  $("#flowBtn")?.addEventListener("click", () => startFlow("gpc"));
-  $("#formBtn")?.addEventListener("click", startFormulas);
-  $("#gloBtn")?.addEventListener("click", () => startGlossary());
-  $("#planBtn")?.addEventListener("click", startPlan);
-  $("#hsBtn")?.addEventListener("click", () => prepSetupModal());
-  $("#hsOn")?.addEventListener("click", () => prepSetupModal());
-  $("#hsNo")?.addEventListener("click", () => { prep().seen = true; saveMeta(); render(); });
-  $("#addAllP")?.addEventListener("click", () => { const n = addAllPacks(); toast(plural(n, "pack") + " added"); render(); });
-  $("#browseP")?.addEventListener("click", packsModal);
-  $("#dismissP")?.addEventListener("click", () => { S.meta.packsDismissed = missingPacks().map(p => p.id); saveMeta(); render(); });
-  if (prepOn()) bindPrepHome();
-  $("#progSeen")?.addEventListener("click", () => { S.meta.programSeen = 1; saveMeta(); });
-  $("#weekX")?.addEventListener("click", () => { S.meta.weekSeen = dayKey(weekStart()); saveMeta(); render(); });
-  $("#casesBtn")?.addEventListener("click", startCases);
-  $("#mathBtn")?.addEventListener("click", startLabMath);
-  $("#rangeBtn")?.addEventListener("click", startRanges);
-  $("#listenBtn")?.addEventListener("click", () => startListen(null));
-  $("#addExam")?.addEventListener("click", () => examModal());
-  $$("[data-exam]").forEach(b => b.onclick = e => { if (e.target.closest("[data-cram]")) return startLearn(null, { exam: b.dataset.exam, cram: true }); if (e.target.closest("[data-exedit]")) return examModal(S.meta.exams.find(x => x.id === b.dataset.exam)); startLearn(null, { exam: b.dataset.exam }); });
-}
+
 function examTile(ex) {
   const days = daysUntil(ex);
   const decks = (ex.decks || []).map(id => S.decks[id]).filter(Boolean);
@@ -3987,7 +3917,7 @@ function examTile(ex) {
 }
 function examModal(ex) {
   const isNew = !ex;
-  const e = ex ? JSON.parse(JSON.stringify(ex)) : { id: uid(), name: "", date: dayKey(Date.now() + 14 * DAY), decks: [] };
+  const e = ex ? JSON.parse(JSON.stringify(ex)) : { id: uid(), name: "", date: dayKey(noonNow() + 14 * DAY), decks: [] };
   const decks = Object.values(S.decks);
   modal(`${mhead(isNew ? "Add exam" : "Edit exam")}
     <div class="field"><label for="en">Exam name</label><input class="input" id="en" value="${esc(e.name)}" placeholder="e.g. Hematology midterm"></div>
@@ -4004,21 +3934,7 @@ function examModal(ex) {
       };
     });
 }
-function deckTile(d) {
-  const c = deckCounts(d);
-  const pm = c.total ? (c.mastered / c.total) * 100 : 0, pl = c.total ? (c.learning / c.total) * 100 : 0;
-  const nCards = d.cards.length;
-  const lb = labelOf(d);
-  return `<a class="slide" href="#d-${d.id}" style="--cap:${capOf(d)}">
-    <div class="label"></div>
-    <div class="body">
-      <div class="row" style="gap:6px;justify-content:space-between;align-items:center">${lb ? labelChip(lb, true) : `<span class="small muted">No label</span>`}${starterBadge(d)}</div>
-      <h3>${esc(d.name)}</h3>
-      <div class="meta">${plural(nCards, "card")}${c.total !== nCards ? ", " + plural(c.total, "fact") : ""}</div>
-      ${c.due ? `<span class="due">${c.due} due</span>` : ""}
-      <div class="mastery" title="${c.mastered} mastered, ${c.learning} learning, ${c.nw} new"><i class="m" style="width:${pm}%"></i><i class="g" style="width:${pl}%"></i></div>
-    </div></a>`;
-}
+
 
 /* ---------- deck page ---------- */
 let deckFilter = { q: "", star: false };
@@ -4421,7 +4337,7 @@ async function importShared(id) {
 /* ---------- progress ---------- */
 function renderStats() {
   const decks = Object.values(S.decks);
-  const days = Array.from({ length: 14 }, (_, i) => dayKey(Date.now() - (13 - i) * DAY));
+  const days = Array.from({ length: 14 }, (_, i) => dayKey(noonNow() - (13 - i) * DAY));
   const vals = days.map(k => S.meta.history[k] || 0);
   let c = 0, w = 0, mastered = 0, total = 0;
   decks.forEach(d => factsOf(d).forEach(f => { total++; const st = stOf(f); if (st) { c += st.c || 0; w += st.w || 0; if (st.i >= 21) mastered++; } }));
@@ -6583,7 +6499,7 @@ const EXPLAIN = {
 /* ---------- Head start (pre-program mode) ---------- */
 function prep() { const p = S.meta.prep = S.meta.prep || {}; p.lessons = p.lessons || {}; p.cards = p.cards || {}; p.units = p.units || {}; return p; }
 const prepOn = () => !!(S.meta.prep && S.meta.prep.on);
-const findPackDeck = id => Object.values(S.decks).find(d => d.pack === id);
+let findPackDeck = id => Object.values(S.decks).find(d => d.pack === id);
 const eligibleNew = f => !prepOn() || !f.deck.pack || !!prep().cards[f.card.id];
 function lessonFacts(l) {
   const out = [];
@@ -6683,7 +6599,7 @@ function prepSetupModal(after) {
     <ol class="steps"><li><b>Learn</b> a short lesson from your guide, with quick checks along the way.</li><li><b>Check</b> your understanding with a 4-question quiz.</li><li><b>Review</b>: the lesson’s flashcards join your daily review, and spaced repetition makes them stick.</li><li><b>Master</b> it once those facts hold for a week or more.</li></ol>
     <p class="small muted" style="margin-bottom:14px">While it’s on, starter-pack cards stay out of Learn until you’ve had the lesson that teaches them. Your own decks aren’t affected.</p>
     <div class="field"><span class="lbl">Lesson order</span><div class="seg" id="pord"><button type="button" data-o="course" class="${p.order !== "program" ? "on" : ""}">One course at a time</button><button type="button" data-o="program" class="${p.order === "program" ? "on" : ""}">Mix courses like the real schedule</button></div><span class="hint">“One course at a time” follows Your path from top to bottom. “Mix courses” starts with Orientation, then rotates through Immunology, Micro, Hematology and Chemistry the way the program schedule does, adding Blood Bank, Coag and UA later.</span></div>
-    <div class="field"><label for="ps">When does your program start?</label><input class="input" type="date" id="ps" value="${esc(p.start || dayKey(Date.now() + 90 * DAY))}"><span class="hint">Used to pace your lessons and countdown.</span></div>
+    <div class="field"><label for="ps">When does your program start?</label><input class="input" type="date" id="ps" value="${esc(p.start || dayKey(noonNow() + 90 * DAY))}"><span class="hint">Used to pace your lessons and countdown.</span></div>
     <div class="modal-foot"><button class="btn" data-close>Not now</button><button class="btn primary" id="psOn">${p.on ? "Save" : "Turn on Head start"}</button></div>`, (s, close) => {
     let ord = p.order === "program" ? "program" : "course";
     $$("#pord button", s).forEach(b => b.onclick = () => { ord = b.dataset.o; $$("#pord button", s).forEach(x => x.classList.toggle("on", x === b)); });
@@ -6692,7 +6608,7 @@ function prepSetupModal(after) {
 }
 
 /* ---------- lesson player ---------- */
-function speakText(t) { if (!("speechSynthesis" in window)) { toast("Audio isn’t supported in this browser"); return; } speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(speakable(t)); u.rate = S.meta.settings.rate || 1; speechSynthesis.speak(u); }
+
 function quizRunner(items, title, onDone) {
   const mk = (tpl, n) => { const [q, opts, a, why] = varyItem(tpl); const order = shuffle(opts.map((_, i) => i)); return { n, tpl, q, why, opts: order.map(i => opts[i]), a: order.indexOf(a) }; };
   const qs = shuffle(items).map((it, n) => mk(it, n));
@@ -7000,7 +6916,7 @@ function startPlan() {
   openStudy("Study plan");
   const decks = Object.values(S.decks);
   const ex = upcomingExams()[0];
-  let target = prepOn() && prep().start ? prep().start : ex ? ex.date : dayKey(Date.now() + 30 * DAY);
+  let target = prepOn() && prep().start ? prep().start : ex ? ex.date : dayKey(noonNow() + 30 * DAY);
   let chosen = new Set(ex && !prepOn() ? ex.decks : decks.map(d => d.id));
   function draw() {
     const days = Math.max(1, dayDiff(target) - 3);
@@ -7342,8 +7258,8 @@ function masteredNow() { let n = 0; Object.values(S.decks).forEach(d => factsOf(
 function snapshotWeek() { const w = S.meta.weekly = S.meta.weekly || {}; const k = dayKey(weekStart()); if (w[k] == null) { w[k] = masteredNow(); saveMeta(); } }
 function weeklyData() {
   const since = Date.now() - 7 * DAY;
-  const days = Array.from({ length: 7 }, (_, i) => dayKey(Date.now() - i * DAY));
-  const prevDays = Array.from({ length: 7 }, (_, i) => dayKey(Date.now() - (i + 7) * DAY));
+  const days = Array.from({ length: 7 }, (_, i) => dayKey(noonNow() - i * DAY));
+  const prevDays = Array.from({ length: 7 }, (_, i) => dayKey(noonNow() - (i + 7) * DAY));
   const reviews = days.reduce((a, k) => a + (S.meta.history[k] || 0), 0), prev = prevDays.reduce((a, k) => a + (S.meta.history[k] || 0), 0);
   const active = days.filter(k => S.meta.history[k]).length;
   const lessons = Object.entries(prep().lessons).filter(([, r]) => (r.last || 0) > since && (r.done || (r.best || 0) >= 80)).length;
@@ -7776,7 +7692,7 @@ function startBootcamp(l) {
     ins.forEach(x => x.onfocus = () => focused = x);
     $("#wb").onclick = () => { $("#bank").classList.toggle("hidden"); $("#wb").textContent = $("#bank").classList.contains("hidden") ? "Show word bank" : "Hide word bank"; };
     $$("#bank [data-w]").forEach(b => b.onclick = () => { const t = (focused && !focused.disabled ? focused : ins.find(x => !x.disabled && !x.value)) || ins.find(x => !x.disabled); if (t) { t.value = b.dataset.w; const nxt = ins.find(x => !x.disabled && !x.value); if (nxt) { nxt.focus(); focused = nxt; } } });
-    const okWord = (v, a) => { const x = norm(v), y = norm(a); if (x === y) return true; const d = lev(x, y); return (y.length >= 6 && d <= 1) || (y.length >= 11 && d <= 2); };
+    const okWord = (v, a) => { const x = norm(v), y = norm(a); if (x === y) return true; const d = lev(x, y); return ((y.length >= 6 && d <= 1) || (y.length >= 11 && d <= 2)) && !meaningFlip(v, a); };
     const exact = (v, a) => norm(v) === norm(a);
     const check = () => {
       let all = true;
@@ -8826,7 +8742,7 @@ const TROUBLE = [
   ["A glucose was drawn in a red top and sat at room temperature for 4 hours before processing.", ["Glycolysis lowered the glucose", "EDTA carryover", "Hemoconcentration", "Heparin interference"], "Cells keep consuming glucose. A gray top (fluoride) or prompt processing prevents this."],
   ["Blood cultures were collected after the other tubes, without changing anything.", ["Risk of contaminating the cultures", "Falsely low glucose", "Clotted cultures", "No problem"], "Cultures go first so the sterile draw isn’t contaminated by tube stoppers and additives."]
 ];
-function tubeChip(t, extra = "") { return `<span class="tchip2" style="--c:${CAPS[t.cap]}">${extra}<i></i>${esc(t.name)}</span>`; }
+
 function startTubeTrainer() {
   const gs = gstate("tubes");
   const LV = ["Full order of draw", "Partial draws", "Tests to tubes", "Troubleshooting"];
@@ -9645,7 +9561,7 @@ function bootChallenge(l, then) {
   ST.onKey = e => { if (e.key === "Enter") { e.preventDefault(); ($("#cchk") || $("#cgo"))?.click(); } };
   $("#cchk").onclick = () => {
     let right = 0; const ins = $$(".blankin");
-    ins.forEach(x => { const ok = norm(x.value) === norm(x.dataset.ans) || (x.dataset.ans.length >= 6 && lev(norm(x.value), norm(x.dataset.ans)) <= 1); x.classList.add(ok ? "ok" : "bad"); if (!ok) x.value = x.value ? `${x.value} → ${x.dataset.ans}` : x.dataset.ans; x.disabled = true; if (ok) right++; });
+    ins.forEach(x => { const ok = norm(x.value) === norm(x.dataset.ans) || (x.dataset.ans.length >= 6 && lev(norm(x.value), norm(x.dataset.ans)) <= 1 && !meaningFlip(x.value, x.dataset.ans)); x.classList.add(ok ? "ok" : "bad"); if (!ok) x.value = x.value ? `${x.value} → ${x.dataset.ans}` : x.dataset.ans; x.disabled = true; if (ok) right++; });
     if (right === ins.length) stat("challengesAced");
     $("#cfb").innerHTML = `<p class="coach ${right === ins.length ? "good" : ""}">${right} of ${ins.length} recalled with no help.</p>`;
     $("#cchk").outerHTML = `<button class="btn primary" id="cgo">Continue to the checkpoint</button>`; $("#cgo").onclick = then; $("#skip").remove();
@@ -9686,7 +9602,7 @@ toolsHtml = function () {
   return `<div class="toolcard">${Object.entries(ORDERED_TOOLS()).map(([k, list]) => `<div class="toolline"><span class="toolcat c-${k}">${names[k]}</span><div class="toolpills">${list.filter(([id]) => !(id === "hsBtn" && prepOn())).map(([id, ic, t, g]) => { const locked = g && !gameUnlocked(g); return `<button class="pill c-${k} ${locked ? "locked" : ""}" id="${id}" ${locked ? `title="Unlocks with your Head start lessons"` : ""}>${icon(locked ? "flag" : ic)}${t}</button>`; }).join("")}</div></div>`).join("")}</div>`;
 };
 function yesterdayHtml() {
-  const y = dayKey(Date.now() - DAY); const D = (S.meta.daily || {})[y] || {};
+  const y = dayKey(noonNow() - DAY); const D = (S.meta.daily || {})[y] || {};
   const reviews = (S.meta.history || {})[y] || 0, focus = (S.meta.focus || {})[y] || 0;
   const acc = (D.right || 0) + (D.wrong || 0) ? Math.round((D.right || 0) / ((D.right || 0) + (D.wrong || 0)) * 100) : null;
   const badges = BADGES2.filter(b => { const t = (S.meta.badges || {})[b.id]; return t && dayKey(t) === y; });
@@ -9695,7 +9611,7 @@ function yesterdayHtml() {
   return `<div class="ystrip"><span>Yesterday</span><div class="ytiles">${tiles.map(([v, l]) => `<div><b>${v}</b><small>${l}</small></div>`).join("")}${badges.length ? `<div class="ybadges"><b>${badges.map(b => b.e).join(" ")}</b><small>${badges.length === 1 ? esc(badges[0].name) : plural(badges.length, "badge")} earned</small></div>` : ""}</div></div>`;
 }
 function weekBars() {
-  const days = Array.from({ length: 7 }, (_, i) => dayKey(Date.now() - (6 - i) * DAY));
+  const days = Array.from({ length: 7 }, (_, i) => dayKey(noonNow() - (6 - i) * DAY));
   const v = days.map(d => (S.meta.history || {})[d] || 0); const mx = Math.max(10, ...v);
   return `<div class="wbars">${days.map((d, i) => `<div class="wb ${i === 6 ? "today" : ""}" title="${d}: ${v[i]}"><i style="height:${Math.max(4, v[i] / mx * 100)}%"></i><small>${new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })}</small></div>`).join("")}</div>`;
 }
@@ -9704,7 +9620,7 @@ function dashHtml(decks) {
   let due = 0, nw = 0; decks.forEach(d => { const c = deckCounts(d); due += c.due; nw += c.nw; });
   const newToday = Math.min(nw, newLeftToday());
   const today = S.meta.history[dayKey()] || 0, goal = S.meta.settings.dailyGoal || 50, st = streak();
-  const boost = examBoostInfo(); const week = Object.keys(S.meta.history || {}).filter(k => k >= dayKey(Date.now() - 6 * DAY)).reduce((a, k) => a + S.meta.history[k], 0);
+  const boost = examBoostInfo(); const week = Object.keys(S.meta.history || {}).filter(k => k >= dayKey(noonNow() - 6 * DAY)).reduce((a, k) => a + S.meta.history[k], 0);
   const p = prepOn() ? prep() : null; const passed = p ? LESSONS.filter(l => lessonState(l).passed).length : 0; const dleft = p && p.start ? dayDiff(p.start) : null;
   return `<section class="dash">
     <div class="dtop">
@@ -10148,8 +10064,8 @@ function planHtml() {
   return `<section class="plan2"><div class="plan2-head"><h2>Today’s plan</h2><span class="small muted">Built from your exams, lectures, reviews and weak spots</span></div>${items.map((x, k) => `<div class="p2item ${x.done ? "done" : ""}"><span class="p2ic">${x.done ? "✓" : icon(x.ic)}</span><div class="p2txt"><b>${esc(x.t)}</b><span>${escG(x.s)}</span></div>${x.btn && !x.done ? `<button class="btn sm" data-plan="${k}">${x.btn}</button>` : ""}</div>`).join("")}</section>`;
 }
 /* ===================== Dashboard with more at a glance ===================== */
-function acc7() { let r = 0, w = 0; for (let k = 0; k < 7; k++) { const d = (S.meta.daily || {})[dayKey(Date.now() - k * DAY)] || {}; r += d.right || 0; w += d.wrong || 0; } return r + w ? Math.round(r / (r + w) * 100) : null; }
-function weekSum(obj, off = 0) { let n = 0; for (let k = 0; k < 7; k++) n += (obj || {})[dayKey(Date.now() - (k + off) * DAY)] || 0; return n; }
+function acc7() { let r = 0, w = 0; for (let k = 0; k < 7; k++) { const d = (S.meta.daily || {})[dayKey(noonNow() - k * DAY)] || {}; r += d.right || 0; w += d.wrong || 0; } return r + w ? Math.round(r / (r + w) * 100) : null; }
+function weekSum(obj, off = 0) { let n = 0; for (let k = 0; k < 7; k++) n += (obj || {})[dayKey(noonNow() - (k + off) * DAY)] || 0; return n; }
 dashHtml = function (decks) {
   let due = 0, nw = 0; decks.forEach(d => { const c = deckCounts(d); due += c.due; nw += c.nw; });
   const newToday = Math.min(nw, newLeftToday());
@@ -10301,7 +10217,7 @@ planHtml = function () {
 
 /* ===================== Dashboard: a readable week ===================== */
 weekBars = function () {
-  const goal = GOAL(); const days = Array.from({ length: 7 }, (_, i) => dayKey(Date.now() - (6 - i) * DAY));
+  const goal = GOAL(); const days = Array.from({ length: 7 }, (_, i) => dayKey(noonNow() - (6 - i) * DAY));
   const v = days.map(d => (S.meta.history || {})[d] || 0); const mx = Math.max(goal, ...v);
   return `<div class="wtiles">${days.map((d, i) => { const n = v[i], met = n >= goal, dt = new Date(d + "T12:00"); return `<div class="wt ${i === 6 ? "today" : ""} ${met ? "met" : n ? "some" : ""}" style="--lvl:${n ? .18 + .62 * Math.min(1, n / mx) : 0}"><span class="wd">${dt.toLocaleDateString(undefined, { weekday: "short" })}</span><b>${n || "–"}</b><span class="wm">${met ? "✓ goal" : n ? Math.round(n / goal * 100) + "%" : ""}</span></div>`; }).join("")}</div>`;
 };
@@ -10402,16 +10318,7 @@ function startGramStain() {
 GAME_NAMES.gram = "Gram stain";
 /* ===================== Day One Ready ===================== */
 const dayone = () => (S.meta.dayone = S.meta.dayone || {});
-function paceInfo() {
-  const p = prep(); const left = LESSONS.filter(l => !lessonState(l).passed).length, done = LESSONS.length - left;
-  const days = p && p.start ? Math.max(1, dayDiff(p.start)) : null;
-  const D = dayone(); if (!D.begin) { D.begin = dayKey(); D.beginDone = done; saveMeta(); }
-  const total = days ? days + Math.max(0, -dayDiff(D.begin)) : null;
-  const expected = total ? Math.round(D.beginDone + (LESSONS.length - D.beginDone) * (Math.max(0, -dayDiff(D.begin)) / total)) : null;
-  const perDay = days ? Math.min(5, Math.max(1, Math.ceil(left / days))) : 1;
-  const wkStart = weekStart(); const thisWeek = LESSONS.filter(l => { const r = (prep().lessons || {})[l.id]; return r && r.done && (r.last || 0) >= wkStart; }).length;
-  return { left, done, days, perDay, perWeek: Math.min(left, perDay * 7), expected, ahead: expected == null ? 0 : done - expected, thisWeek };
-}
+
 function paceLessonsToday() { return 1; }
 const MILESTONES = [
   ["Set your program start date", () => !!(prep() && prep().start)],
@@ -10867,11 +10774,11 @@ dashHtml = function (decks) {
   const wk = weekSum(S.meta.history), a7 = acc7(), mastered = masteredNow(), passed = LESSONS.filter(l => lessonState(l).passed).length;
   const ex = upcomingExams()[0]; const p = prepOn() ? prep() : null; const dleft = p && p.start ? dayDiff(p.start) : null;
   const jopen = journalVisible().length, rep = journalVisible().filter(x => (x.count || 1) >= 3).length;
-  const y = dayKey(Date.now() - DAY), Y = (S.meta.daily || {})[y] || {}, yRev = (S.meta.history || {})[y] || 0;
+  const y = dayKey(noonNow() - DAY), Y = (S.meta.daily || {})[y] || {}, yRev = (S.meta.history || {})[y] || 0;
   const yb = BADGES2.filter(b => { const t = (S.meta.badges || {})[b.id]; return t && dayKey(t) === y; });
   const yAcc = (Y.right || 0) + (Y.wrong || 0) ? Math.round((Y.right || 0) / ((Y.right || 0) + (Y.wrong || 0)) * 100) : null;
   const ring = f => { const r = 26, C = 2 * Math.PI * r; return `<svg viewBox="0 0 64 64" class="bring"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${f >= 1 ? "#34C759" : "var(--violet)"}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C * Math.min(1, f)} ${C}" transform="rotate(-90 32 32)"/></svg>`; };
-  const days = Array.from({ length: 7 }, (_, i) => dayKey(Date.now() - (6 - i) * DAY));
+  const days = Array.from({ length: 7 }, (_, i) => dayKey(noonNow() - (6 - i) * DAY));
   return `<section class="bento">
     <div class="bt bt-hero"><span class="btl">${new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</span>
       <div class="bhero"><b>${due}</b><span>due today${newToday ? `<br>+ ${newToday} new` : ""}</span></div>
@@ -12458,7 +12365,7 @@ dashHtml = function (decks) {
   const mins = Math.max(1, Math.round((due + newToday) * 0.35));
   const ws = weekStart(), td = dayKey(); const days = Array.from({ length: 7 }, (_, i) => dayKey(ws + i * DAY + 3600e3));
   const passed = LESSONS.filter(l => lessonState(l).passed).length, mastered = masteredNow();
-  const y = dayKey(Date.now() - DAY), Y = (S.meta.daily || {})[y] || {}, yRev = (S.meta.history || {})[y] || 0;
+  const y = dayKey(noonNow() - DAY), Y = (S.meta.daily || {})[y] || {}, yRev = (S.meta.history || {})[y] || 0;
   const yAcc = (Y.right || 0) + (Y.wrong || 0) ? Math.round((Y.right || 0) / ((Y.right || 0) + (Y.wrong || 0)) * 100) : null;
   const stub = journalVisible().filter(x => (x.count || 1) >= 3).length;
   return `<section class="a3dash">
@@ -12502,12 +12409,7 @@ function hooksHome() {
   Object.values(S.decks).filter(d => d.hooksDeck).forEach(d => deleteDeck(d.id));
 }
 /* ---------- Lesson recaps go into the lesson's own deck ---------- */
-function lessonDeckFor(l) {
-  const packs = [...(l.unlock || []), ...LESSONS.filter(x => x.unit === l.unit && x !== l).flatMap(x => x.unlock || [])].map(u => u.pack).filter(Boolean);
-  for (const id of packs) { const d = findPackDeck(id); if (d) return d; }
-  for (const id of packs) { const p = missingPacks().find(x => x.id === id); if (p) { const d = packToDeck(p); S.decks[d.id] = d; saveDeck(d); return d; } }
-  return null;
-}
+
 bindRecap = function (l) {
   const b = $("#recapSave"); if (!b) return;
   b.onclick = () => {
@@ -12677,9 +12579,9 @@ dashHtml = function (decks) {
   const les = [Math.min(1, D.lessons || 0), 1], mis = [D.jreview ? 1 : 0, jv ? 1 : 0];
   const mins = Math.max(1, Math.round((due + newToday) * 0.35));
   const passed = LESSONS.filter(l => lessonState(l).passed).length, mastered = masteredNow(), st = streak();
-  const y = dayKey(Date.now() - DAY), Y = (S.meta.daily || {})[y] || {}, yRev = (S.meta.history || {})[y] || 0, yAcc = (Y.right || 0) + (Y.wrong || 0) ? Math.round((Y.right || 0) / ((Y.right || 0) + (Y.wrong || 0)) * 100) : null;
+  const y = dayKey(noonNow() - DAY), Y = (S.meta.daily || {})[y] || {}, yRev = (S.meta.history || {})[y] || 0, yAcc = (Y.right || 0) + (Y.wrong || 0) ? Math.round((Y.right || 0) / ((Y.right || 0) + (Y.wrong || 0)) * 100) : null;
   const allRev = Object.values(S.meta.history || {}).reduce((a, b) => a + b, 0);
-  const wk = Array.from({ length: 7 }, (_, i) => (S.meta.daily || {})[dayKey(Date.now() - i * DAY)] || {}); const wr = wk.reduce((a, d) => a + (d.right || 0), 0), ww = wk.reduce((a, d) => a + (d.wrong || 0), 0);
+  const wk = Array.from({ length: 7 }, (_, i) => (S.meta.daily || {})[dayKey(noonNow() - i * DAY)] || {}); const wr = wk.reduce((a, d) => a + (d.right || 0), 0), ww = wk.reduce((a, d) => a + (d.wrong || 0), 0);
   const stub = journalVisible().filter(x => (x.count || 1) >= 3).length;
   const tile = (k, v, s, id) => `<${id ? `button id="${id}"` : "div"} class="a3stat"><span>${k}</span><b>${v}</b><small>${s}</small></${id ? "button" : "div"}>`;
   return `<section class="a3dash">
@@ -12826,7 +12728,7 @@ function startCritClock() {
 { let tmr = null; new MutationObserver(() => { const opts = document.querySelector("#opts:not(.locked)"); const k = document.querySelector(".qcard .kicker"); const m = k && /On the clock · (\d+) seconds/.exec(k.textContent); if (!opts || !m || opts.dataset.timed) return; opts.dataset.timed = "1"; let left = +m[1]; clearInterval(tmr); k.insertAdjacentHTML("afterend", `<div class="qtimer"><i style="animation-duration:${left}s"></i></div>`); tmr = setInterval(() => { left--; if (opts.classList.contains("locked") || !document.body.contains(opts)) { clearInterval(tmr); return; } if (left <= 0) { clearInterval(tmr); const ans = document.querySelector(".tans")?.dataset.a; const all = [...opts.querySelectorAll(".opt")]; const miss = all.find(b => b.textContent.replace(/^\d+/, "").trim() !== ans) || all[0]; miss.click(); toast("Time’s up"); } }, 1000); }).observe(document.documentElement, { childList: true, subtree: true }); }
 GAMES.push(["drawrun", "Draw order sprint", "Lab basics", () => startDrawSprint()], ["critclock", "Critical call: on the clock", "Lab basics", () => startCritClock()], ["fluids", "Body fluid detective", "Chemistry & urinalysis", () => startFluids()], ["xmatch", "Crossmatch puzzle", "Blood bank", () => startCrossmatch()]);
 Object.assign(GAME_META, { drawrun: ["🏃", "Order of draw, fast: first, next, and what went wrong"], critclock: ["⏱️", "Critical or not? Call it before the clock runs out"], fluids: ["💧", "CSF, joint and pleural fluid: read the numbers, name the cause"], xmatch: ["🧩", "Safe units, crossmatch results and transfusion reactions"] });
-Object.assign(GAME_REQ, { drawrun: ["b-collect", "l-collect"], critclock: ["b-ref", "l-ref"], fluids: ["l-fluids"], xmatch: ["b-bb1", "l-bb", "l-txrxn"] });
+Object.assign(GAME_REQ, { drawrun: ["b-collect", "l-collect"], critclock: ["b-ref", "l-ref"], fluids: ["l-fluids"], xmatch: ["b-xm", "l-xm", "l-txrxn"] });
 GAMES.slice(-4).forEach(([id, n, , fn]) => { GAME_OPEN[id] = [n, fn]; TOOL_FN["g_" + id] = () => gated(id, n, fn)(); });
 Object.assign(GAME_CAP, { drawrun: "#D8433A", critclock: "#E5484D", fluids: "#E8B422", xmatch: "#E07AA6" });
 /* ===================== v27 · polish round ===================== */
@@ -12879,7 +12781,7 @@ weekChart = function () {
 
 /* ---------- Yesterday: its own summary card ---------- */
 function yesterdayCard() {
-  const y = dayKey(Date.now() - DAY), Y = (S.meta.daily || {})[y] || {}, rev = (S.meta.history || {})[y] || 0;
+  const y = dayKey(noonNow() - DAY), Y = (S.meta.daily || {})[y] || {}, rev = (S.meta.history || {})[y] || 0;
   const tot = (Y.right || 0) + (Y.wrong || 0), acc = tot ? Math.round((Y.right || 0) / tot * 100) : null;
   const items = [["Reviews", rev], ["Accuracy", acc != null ? acc + "%" : "—"], ["Lessons", Y.lessons || 0], ["Games", Y.games || 0], ["Mistake review", Y.jreview ? "Done" : "—"], ["Objectives rated", Y.rated || 0], ["Lectures logged", Y.lecture || 0], ["Exam prep", Y.examPrep ? "Done" : "—"]];
   const verdict = !rev && !Y.lessons && !Y.games ? "A rest day. Today’s a fresh start." : rev >= GOAL() ? "Goal met. Nice work." : `${GOAL() - rev} short of your goal.`;
@@ -12899,7 +12801,7 @@ function yesterdayCard() {
 /* ---------- Progress: its own 14-day chart, a forecast, a fixed-size calendar ---------- */
 { const rs = renderStats; renderStats = function (...a) {
     const out = rs.apply(this, a); const v = $("#view"); if (!v) return out;
-    const days = Array.from({ length: 14 }, (_, i) => dayKey(Date.now() - (13 - i) * DAY)); const vals = days.map(k => (S.meta.history || {})[k] || 0);
+    const days = Array.from({ length: 14 }, (_, i) => dayKey(noonNow() - (13 - i) * DAY)); const vals = days.map(k => (S.meta.history || {})[k] || 0);
     const c14 = barChart({ vals, labels: days.map(d => new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" })), goal: GOAL(), todayIdx: 13, title: `LAST 14 DAYS · ${vals.reduce((x, y) => x + y, 0).toLocaleString()} REVIEWS`, meta: `${vals.filter(n => n >= GOAL()).length} days at goal` });
     const wk = v.querySelector(".a3week"); if (wk) wk.outerHTML = `<div class="panel pchart">${c14}</div>`;
     const fc = Array.from({ length: 7 }, () => 0); const st = new Date(); st.setHours(0, 0, 0, 0);
@@ -13034,7 +12936,7 @@ function startWeakSpots(decks, label) {
 const mondayKey = t => { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d.getTime()); };
 streak = function () {
   const h = S.meta.history || {}; const F = S.meta.freezes = S.meta.freezes || {}; const before = JSON.stringify(F);
-  let n = 0, t = Date.now(); if (!h[dayKey(t)]) t -= DAY;
+  let n = 0, t = noonNow(); if (!h[dayKey(t)]) t -= DAY;
   for (let g = 0; g < 4000; g++) {
     const k = dayKey(t); if (h[k]) { n++; t -= DAY; continue; }
     const wk = mondayKey(t), prev = dayKey(t - DAY);
@@ -13310,7 +13212,7 @@ function calendarHtml(weeks = 18) {
 { const ed = examDayHtml; examDayHtml = function () { const h = ed(); const x = examSoon(); return h && x ? h.replace('<section class="a3exam">', `<section class="a3exam ${x.d === 0 ? "xd-today" : "xd-tomorrow"}">`) : h; }; }
 /* home chart: the last 7 days, today on the right; a check on bars that met the goal */
 weekChart = function () {
-  const goal = GOAL(); const days = Array.from({ length: 7 }, (_, i) => dayKey(Date.now() - (6 - i) * DAY)); const v = days.map(d => (S.meta.history || {})[d] || 0);
+  const goal = GOAL(); const days = Array.from({ length: 7 }, (_, i) => dayKey(noonNow() - (6 - i) * DAY)); const v = days.map(d => (S.meta.history || {})[d] || 0);
   return `<div class="a3week">${barChart({ vals: v, labels: days.map((d, i) => i === 6 ? "Today" : new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "short" })), goal, todayIdx: 6, title: `LAST 7 DAYS · ${v.reduce((a, b) => a + b, 0).toLocaleString()} REVIEWS · GOAL ${goal} A DAY`, meta: `${v.filter(n => n >= goal).length} of 7 days at goal` })}</div>`;
 };
 { const bc = barChart; barChart = function (o) { const h = bc(o); if (!o.goal) return h; let k = -1; return h.replace(/<div class="bc-col2([^"]*)"><i style="height:([\d.]+)%;background:([^"]*)"><\/i>/g, (m, cls, ht, bg) => { k++; const met = !(o.future || [])[k] && o.vals[k] >= o.goal; return met ? `<div class="bc-col2${cls} met"><i style="height:${ht}%;background:${bg}"><svg class="bc-ok" viewBox="0 0 16 16" aria-label="Goal met"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>` : m; }); }; }
@@ -13673,7 +13575,7 @@ calendarYear = function (host) {
   const h = S.meta.history || {}, goal = GOAL(); const W = Math.max(240, host.clientWidth || 600); const H = W * 7 / (W < 600 ? 14 : 26);
   let rows = Math.max(5, Math.round(Math.sqrt(365 * H / W))); let cols = Math.ceil(365 / rows);
   const pad = rows * cols - 365; const td = dayKey(); let cells = "", months = new Array(cols).fill("");
-  const days = Array.from({ length: 365 }, (_, i) => dayKey(Date.now() - (364 - i) * DAY));
+  const days = Array.from({ length: 365 }, (_, i) => dayKey(noonNow() - (364 - i) * DAY));
   for (let i = 0; i < rows * cols; i++) {
     const col = Math.floor(i / rows), row = i % rows, di = i - pad;
     if (di < 0) { cells += `<i class="cal-c pad" style="grid-column:${col + 1};grid-row:${row + 1}" aria-hidden="true"></i>`; continue; }
@@ -13796,7 +13698,7 @@ Object.assign(GAME_NAMES, { fluids: "Body fluid detective", xmatch: "Crossmatch 
 calendarYear = function (host) {
   const h = S.meta.history || {}, goal = GOAL(); const W = Math.max(240, host.clientWidth || 600); const narrow = W < 600;
   const rows = narrow ? 14 : 7, cols = narrow ? 27 : 53, N = rows * cols; const td = dayKey(); let cells = "";
-  const days = Array.from({ length: N }, (_, i) => dayKey(Date.now() - (N - 1 - i) * DAY)); const labels = new Array(cols).fill(""); let lastM = -1, lastC = -9;
+  const days = Array.from({ length: N }, (_, i) => dayKey(noonNow() - (N - 1 - i) * DAY)); const labels = new Array(cols).fill(""); let lastM = -1, lastC = -9;
   for (let c = 0; c < cols; c++) { const m = new Date(days[c * rows] + "T12:00").getMonth(); if (m !== lastM && c - lastC >= (narrow ? 4 : 3) && c <= cols - (narrow ? 3 : 2)) { labels[c] = new Date(days[c * rows] + "T12:00").toLocaleDateString(undefined, { month: "short" }); lastC = c; } lastM = m; }
   days.forEach((k, i) => { const n = h[k] || 0, lv = !n ? 0 : n < goal / 3 ? 1 : n < goal ? 2 : 3; cells += `<i class="cal-c l${lv} ${k === td ? "td" : ""}" style="grid-column:${Math.floor(i / rows) + 1};grid-row:${i % rows + 1}" title="${new Date(k + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}: ${n} review${n === 1 ? "" : "s"}"></i>`; });
   return `<div class="cal3 colmajor" style="--c:${cols};--r:${rows}"><div class="cal-m3">${labels.map(m => `<span>${m}</span>`).join("")}</div><div class="cal3-g">${cells}</div><div class="cal-k"><span class="cal3-from">${narrow ? "Past 54 weeks" : "Past 53 weeks"}</span><span class="spacer"></span><span>Less</span><i class="cal-c l0"></i><i class="cal-c l1"></i><i class="cal-c l2"></i><i class="cal-c l3"></i><span>Goal met</span><span class="cal3-to">Today</span></div></div>`;
@@ -13832,7 +13734,7 @@ function sprintItems(n) {
 function clockItems(n, secs) { const out = []; for (let i = 0; i < n; i++) { const c = rpick(CRIT); const crit = Math.random() < .5, lowSide = c.crit[0] && Math.random() < .5; const v = crit ? (lowSide ? c.crit[0] * R(.8, .97, 2) : c.crit[1] * R(1.03, 1.2, 2)) : R(c.ref[0], c.ref[1], 2); const val = (+v).toFixed(c.dec ?? 1); const isCrit = (c.crit[0] && +val < c.crit[0]) || +val > c.crit[1]; const ans = isCrit ? "Critical: call now" : "Not critical: report normally"; out.push({ kicker: `On the clock · ${secs} seconds`, html: `<div class="xmpt"><span>${esc(c.t)}</span><b>${val} <small>${esc(c.u)}</small></b></div><i hidden class="tans" data-a="${ans}"></i>`, q: "Call it in?", opts: ["Critical: call now", "Not critical: report normally"], a: ans, why: `${c.t} critical limits: ${c.crit[0] ? `below ${c.crit[0]} or ` : ""}above ${c.crit[1]} ${c.u}.`, game: "critical" }); } return out; }
 const SPEED = { tubes: { name: "Speed round", sub: "Order of draw against the clock: first, next, and spot the mistake.", run: done => mcAll(sprintItems(9), "Tube trainer", done) },
   critical: { name: "Beat the clock", sub: "Critical or not? Each result gets less time as you level up.", run: done => { const lv = Math.max(1, gstate("critical").level || 1); const secs = lv >= 3 ? 6 : lv >= 2 ? 9 : 12; mcAll(clockItems(10, secs), "Critical call", done); } } };
-function speedRow(id) { const m = SPEED[id]; const st = gstate(id); const best = (st.best || {}).speed; return `<div class="a3group xmode"><button class="a3row" id="speedGo"><span class="a3sym xm-e">⚡</span><span class="a3rt"><b>${m.name}</b><small>${m.sub}${best != null ? ` Best: ${best}%.` : ""}</small></span><span class="a3chev">›</span></button></div>`; }
+
 new MutationObserver(() => { const el = ST && ST.el; if (!el || !el.isConnected) return; const id = el.dataset.game; if (!SPEED[id]) return;
   const lv = el.querySelector(".levels"); if (lv && !lv.querySelector("[data-speedlv]") && !el.dataset.speeding) { const tiles = [...lv.querySelectorAll(".lvl")]; const n = tiles.length + 1; const open = tiles.length && !tiles[tiles.length - 1].disabled || ((S.meta.gameOverride || {})[id]); const best = (gstate(id).best || {}).speed;
     const lockSvg = (lv.querySelector(".lvl[disabled] .lvn svg") || {}).outerHTML || "🔒"; lv.insertAdjacentHTML("beforeend", `<button class="lvl" data-speedlv ${open ? "" : "disabled"} title="${open ? (best != null ? `Best ${best}%` : "") : "Clear the level before to unlock"}"><span class="lvn">${open ? n : lockSvg}</span><span class="lvt"><small>Level ${n}</small><b>${SPEED[id].name}</b></span></button>`);
@@ -13975,7 +13877,7 @@ const SETTING_DEFAULTS = { newPerDay: 20, theme: "auto", dailyGoal: 50, rate: 1,
     return res; }; }
 
 /* ---------- the Review badge counts what a review session will show (due + today’s new) ---------- */
-function reviewTotal() { let due = 0, nw = 0; Object.values(S.decks).filter(d => !d.hidden).forEach(d => { const c = deckCounts(d); due += c.due; nw += c.nw; }); return due + Math.min(nw, newLeftToday()); }
+
 
 
 /* ---------- tube icons: liquid sits inside the glass, outline drawn on top ---------- */
@@ -14349,7 +14251,7 @@ function introNew(f, done, forced) {
 /* ---------- First look: a slow, gentle walk through brand-new cards ---------- */
 const normA = s => String(s || "").toLowerCase().replace(/<[^>]+>/g, "").replace(/[–—−]/g, "-").replace(/[^a-z0-9µ%./+-]+/g, " ").trim();
 function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
-const typedOk = (t, a) => { const x = normA(t), y = normA(a); return x === y || (y.length > 5 && lev(x, y) <= 1); };
+const typedOk = (t, a) => { const x = normA(t), y = normA(a); return x === y || (y.length > 5 && lev(x, y) <= 1 && !meaningFlip(t, a)); };
 const flQ = f => f.field && f.kind !== "basic" ? `${f.q}: ${f.field}` : f.q;
 function startFirstLook(d) {
   const all = lmFacts(d).filter(f => f.q && f.a && f.kind !== "occl"); const lmS = lmStore(d); const fresh = all.filter(f => !((S.srs[d.id] || {})[f.key] || {}).r && (lmS[f.key] || 0) < 2);
@@ -14393,7 +14295,7 @@ function startFirstLook(d) {
 { let locked = false, y = 0; new MutationObserver(() => { const open = !!document.querySelector(".scrim"); if (open && !locked) { locked = true; y = scrollY; document.documentElement.classList.add("modal-open"); document.body.style.top = -y + "px"; } else if (!open && locked) { locked = false; document.documentElement.classList.remove("modal-open"); document.body.style.top = ""; scrollTo(0, y); } }).observe(document.body, { childList: true }); }
 
 /* ---------- games in tasks: games you already had don’t count as new ---------- */
-{ const ad = applyDocs; applyDocs = function (docs) { const out = ad(docs); try { if (!S.meta.gameSeenV2) { const old = dayKey(Date.now() - 30 * DAY); const seen = S.meta.gameSeen = S.meta.gameSeen || {}; GAMES.forEach(g => { try { if (gameUnlocked(g[0])) seen[g[0]] = old; } catch { } }); S.meta.gameSeenV2 = 1; } } catch { } return out; }; }
+{ const ad = applyDocs; applyDocs = function (docs) { const out = ad(docs); try { if (!S.meta.gameSeenV2) { const old = dayKey(noonNow() - 30 * DAY); const seen = S.meta.gameSeen = S.meta.gameSeen || {}; GAMES.forEach(g => { try { if (gameUnlocked(g[0])) seen[g[0]] = old; } catch { } }); S.meta.gameSeenV2 = 1; } } catch { } return out; }; }
 
 /* ---------- Settings: how much space you’re using, and keep it safe ---------- */
 { const r = render; render = function (...a) { const out = r.apply(this, a); if ((location.hash || "") === "#more" && !document.getElementById("storeBox")) { const v = $("#view"); const anchor = v && [...v.querySelectorAll(".panel")].pop(); if (anchor) { anchor.insertAdjacentHTML("afterend", `<div class="panel" id="storeBox"><h3>Storage</h3><p class="small muted" id="storeTxt">Checking…</p><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" id="storePersist">Protect my data on this device</button></div></div>`); storeInfo(); $("#storePersist").onclick = async () => { const ok = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; toast(ok ? "Protected: this browser won’t clear LabDeck to free up space" : "This browser decides on its own, so keep sync or backups on"); storeInfo(); }; } } return out; }; }
@@ -14811,7 +14713,7 @@ startBadges = function () {
 
 /* ---------- typing on learning cards: clearer prompts and fair matching ---------- */
 const looseNorm = s => String(s || "").toLowerCase().replace(/<[^>]+>/g, "").replace(/\([^)]*\)/g, " ").replace(/[–—−]/g, "-").replace(/[^a-z0-9µ%./+-]+/g, " ").replace(/\s+/g, " ").trim();
-const typedOk2 = (t, a) => { const x = looseNorm(t), y = looseNorm(a); if (!x) return false; if (x === y) return true; const tol = Math.max(1, Math.floor(y.length * .08)); return y.length > 4 && lev(x, y) <= tol; };
+const typedOk2 = (t, a) => { const x = looseNorm(t), y = looseNorm(a); if (!x) return false; if (x === y) return true; const tol = Math.max(1, Math.floor(y.length * .08)); return y.length > 4 && lev(x, y) <= tol && !meaningFlip(x, y); };
 { const inn = introNew; introNew = function (f, done, forced) { inn(f, done, forced); try { const inp = $("#icIn"); if (!inp) return; const ansT = plainOf(f.a ? escG(f.a) : factBack(f)), termT = plainOf(f.q ? escG(f.q) : factFront(f)); const useTerm = !(ansT && ansT.length <= 40);
       const target = useTerm ? termT : ansT; const box = inp.closest(".ic-type");
       box.insertAdjacentHTML("afterbegin", `<label class="ic-lab" for="icIn">${useTerm ? "Type the <b>term</b>" : "Type the <b>answer</b>"}</label>${useTerm ? `<p class="ic-why2">The answer is long, so type the term it belongs to: <b>${esc(termT)}</b></p>` : ""}`);
@@ -15030,8 +14932,11 @@ Sync.now = async function () {
   try {
     if (!this.gist) await this.relink();
     const g = await this.api("/gists/" + this.gist); if (g.owner && g.owner.login) { this.login = g.owner.login; LS.set("gh_login", this.login); }
-    const txt = await this.readFile((g.files || {})[GIST_FILE]); let changed = false;
-    if (txt) { try { changed = mergeRemote(JSON.parse(txt)); } catch { } }
+    const file = (g.files || {})[GIST_FILE];
+    const txt = await this.readFile(file); let changed = false;
+    /* the synced copy exists but couldn't be downloaded or read: stop here and retry later, never upload over it */
+    if (file && (txt === null || txt === undefined)) throw new Error("Couldn't download the synced copy");
+    if (txt) { let remote; try { remote = JSON.parse(txt); } catch { throw new Error("The synced copy couldn't be read"); } changed = mergeRemote(remote); }
     const pics = await this.syncPictures(g); changed = changed || pics;
     const out = JSON.stringify(snapshot());
     if (!txt || (out !== txt && !sameData(out, txt))) await this.api("/gists/" + this.gist, { method: "PATCH", body: JSON.stringify({ files: { [GIST_FILE]: { content: out } } }) });
@@ -16139,7 +16044,7 @@ Object.assign(ICONS, { pen: ICONS.pen || '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><
 const dueFacts = () => { const now = Date.now(), out = []; Object.values(S.decks).filter(d => !d.hidden).forEach(d => factsOf(d).forEach(f => { const s = (S.srs[d.id] || {})[f.key]; if (s && s.d <= now && !isSus(f)) out.push([f, now - s.d]); })); return out.sort((a, b) => b[1] - a[1]).map(x => x[0]); };
 
 /* ---------- 3. Weekly report card ---------- */
-function weekReport() { const h = S.meta.history || {}, A = S.meta.revAcc || {}; const days = Array.from({ length: 7 }, (_, k) => dayKey(Date.now() - k * DAY));
+function weekReport() { const h = S.meta.history || {}, A = S.meta.revAcc || {}; const days = Array.from({ length: 7 }, (_, k) => dayKey(noonNow() - k * DAY));
   const reviews = days.reduce((n, k) => n + (h[k] || 0), 0); const studied = days.filter(k => h[k] > 0).length; const acc = days.reduce((o, k) => { const x = A[k]; if (x) { o.r += x.r; o.a += x.a; } return o; }, { r: 0, a: 0 });
   const wk = Date.now() - 7 * DAY; const per = Object.values(S.decks).filter(d => !d.hidden).map(d => { let lapses = 0, n = 0; Object.values(S.srs[d.id] || {}).forEach(s => { if (s.s && s.s >= wk) { n++; if (s.lg === 1) lapses++; } }); return { d, n, rate: n ? lapses / n : 0 }; }).filter(x => x.n >= 3);
   const weak = per.slice().sort((a, b) => b.rate - a.rate).filter(x => x.rate > 0).slice(0, 3); const strong = per.slice().sort((a, b) => a.rate - b.rate || b.n - a.n)[0];
@@ -16301,7 +16206,7 @@ navWrap("startAbout");
 /* ---------- badges: highlight today’s; if none yet today, the most recent day’s ---------- */
 { const sb = startBadges; startBadges = function () { sb(); try { const got = S.meta.badges || {}; const ok = b => got[b.id] && (!bTarget(b) || bCur(b) >= bTarget(b)); const td = dayKey();
     if (BADGES2.some(b => ok(b) && dayKey(got[b.id]) === td)) return; const days = BADGES2.filter(ok).map(b => dayKey(got[b.id])).sort(); const last = days[days.length - 1]; if (!last) return;
-    const names = new Set(BADGES2.filter(b => ok(b) && dayKey(got[b.id]) === last).map(b => b.name)); const when = new Date(last + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }); const yest = last === dayKey(Date.now() - DAY);
+    const names = new Set(BADGES2.filter(b => ok(b) && dayKey(got[b.id]) === last).map(b => b.name)); const when = new Date(last + "T12:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }); const yest = last === dayKey(noonNow() - DAY);
     $$(".badges.sq .badge", ST.stage).forEach(t => { const nm = (t.querySelector("b") || {}).textContent; if (names.has(nm)) { t.classList.add("today", "recent"); t.dataset.when = yest ? "Yesterday" : when; } });
     const sum = ST.stage.querySelector(".bsum"); sum && !sum.querySelector(".bsum-today") && sum.insertAdjacentHTML("beforeend", `<p class="bsum-today">✨ Your newest: ${plural(names.size, "badge")} from ${yest ? "yesterday" : when}, highlighted below.</p>`); } catch { } }; }
 
@@ -16652,6 +16557,7 @@ function startPicture(d) {
   const cards = d.cards.filter(c => c.img && imgSrc(c.img) && cardLabel(c));
   const labels = cards.map(cardLabel);
   const rounds = shuffle(cards).slice(0, 15);
+  if (rounds.length < 2) { ST.stage.innerHTML = `<div class="results"><h2>Add more picture cards</h2><p class="muted">Picture ID needs at least two cards with images.</p><div class="row" style="justify-content:center"><button class="btn" id="dn">Done</button></div></div>`; $("#dn").onclick = () => closeStudy(); return; }
   let i = 0, score = 0, answered = false, opts = []; const missed = [];
   function show() {
     if (i >= rounds.length) return finish();
@@ -16776,6 +16682,24 @@ function startBoard() {
   setup();
 }
 
+/* ===================== v54 · fixes and speed =====================
+   Head start: finishing “Blood types from zero” unlocks ABO and Rh typing too. */
+try { if (GAME_REQ.abo && !GAME_REQ.abo.includes("b-abo")) GAME_REQ.abo.unshift("b-abo"); } catch { }
+/* Speed: one screen asks for the same deck’s facts and the same starter deck many times while it draws.
+   Remember the answers for the length of one task, and forget them the moment anything is saved. */
+{ let FC = null, PC = null; const forget = () => { FC = null; PC = null; };
+  const soon = () => { if (!FC) { FC = new Map(); setTimeout(forget, 0); } };
+  const fo = factsOf;
+  factsOf = function (d) {
+    if (!d || !Array.isArray(d.cards)) return fo.apply(this, arguments);
+    soon(); const sig = d.cards.length + "|" + (d.fields || []).length + "|" + (d.updated || 0) + "|" + prepOn();
+    const hit = FC.get(d); if (hit && hit.sig === sig) return hit.out.slice();
+    const out = fo.apply(this, arguments); FC.set(d, { sig, out }); return out.slice();
+  };
+  const sv = Store.save; Store.save = function (...a) { forget(); return sv.apply(this, a); };
+  const fp = findPackDeck;
+  findPackDeck = id => { soon(); const n = Object.keys(S.decks).length; if (!PC || PC.n !== n) PC = { n, m: new Map() }; if (!PC.m.has(id)) PC.m.set(id, fp(id)); const d = PC.m.get(id); if (d && S.decks[d.id] !== d) { PC = null; return fp(id); } return d; };
+}
 /* ---------- boot ---------- */
 async function boot() {
   render();
@@ -16796,4 +16720,5 @@ async function boot() {
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => { });
 }
 boot();
+
 </script></body></html>

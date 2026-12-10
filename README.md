@@ -2,7 +2,7 @@
 
 A free study app for Medical Laboratory Science students, built around the Sentara RMH School of Medical Laboratory Science program. It runs in any modern browser on a phone or a computer, works offline, and keeps your progress on your own device. There are no accounts, ads or fees.
 
-Version 40.0.
+Version 54.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ---
 
@@ -41,7 +41,7 @@ LabDeck combines four things you’d otherwise juggle separately:
 - **Labels** group decks by subject, each with a tube-cap color.
 - **Hide a deck** you don’t need right now (like a finished prerequisite). It leaves home and daily review but stays available to study or bring back.
 - **Import** from text or spreadsheets, **Snap** a photo of notes, and add slide photos.
-- **Starter decks** cover phlebotomy, microbiology, hematology, chemistry, urinalysis, blood bank and QC.
+- **Starter packs**: 35 ready-made decks covering phlebotomy, microbiology, hematology, chemistry, urinalysis, blood bank and QC.
 
 ### Study modes
 
@@ -54,7 +54,7 @@ LabDeck combines four things you’d otherwise juggle separately:
 
 An SM-2-style schedule: Again brings a card back after 3 cards and tomorrow, Hard brings it back once more this session, Good and Easy finish it for the day. Intervals grow with each success, adjust to how hard a card is for you, and include a small random spread so reviews don’t pile up on one day. Remembering a card you reviewed late earns a longer next interval. A card is **mastered** after Easy three times in a row.
 
-Typed answers forgive small slips: dashes, minus signs, × and µ all match their plain forms, so 8-10 matches 8–10.
+Typed answers forgive small slips: dashes, minus signs, × and µ all match their plain forms, so 8-10 matches 8–10, and a missing or extra letter is fine. A slip that changes the meaning is never accepted: hypo for hyper, micro for macro, acidosis for alkalosis, nitrate for nitrite, a different number, or a different letter (Anti-D is not Anti-E, IgM is not IgG).
 
 ---
 
@@ -80,7 +80,7 @@ Lessons that teach the program in order, one course at a time, from “science f
 | Glossary (terms and formulas) | Practice (weak spots, mixed, look-alikes, range drills, lab math) | Course map | Your recent games |
 | Explain it | Exams (board practice, comprehensive exam) | Study timer | All games |
 | Memory hooks | Case studies (and case talks) | Study plan | |
-| Slide photo | Mistake journal | Starter decks | |
+| Slide photo | Mistake journal | Starter packs | |
 
 - **Glossary:** every abbreviation spelled out, plus your own words, phrases and formulas. Dotted-underlined terms anywhere in the app show their meaning when tapped. On a computer, the book button adds a term while you study.
 - **Memory hooks:** first-letter sentences, acronyms like PASS, memory palaces, or any saying or rule (like SnNout and SpPin). Each hook becomes a card in one of your decks.
@@ -91,7 +91,14 @@ Lessons that teach the program in order, one course at a time, from “science f
 
 ## Games
 
-Sixteen games with levels and scores, unlocked by the lessons that teach them: Tube trainer (with order-of-draw sprint levels), Critical call (with timed levels), Westgard judge, Smear practice, Anemia workup, Coag detective, Gram stain, ID flowcharts, Bench unknown, ABO and Rh typing, Antibody panel, Acid-base, Urine sediment, UA detective, Body fluid detective and Crossmatch puzzle.
+Twenty-four games with levels and scores. In Head start, each one unlocks after the lesson that teaches it.
+
+- **Lab basics:** Tube trainer (with order-of-draw sprint levels), Critical call (with timed levels), Westgard judge, Specimen sort, Dilution bench, Bench procedures.
+- **Hematology and coag:** Smear practice, Cell counter, Hemocytometer, Anemia workup, Coag detective.
+- **Microbiology:** Gram stain, ID flowcharts, Bench unknown.
+- **Blood bank:** ABO and Rh typing, Antibody panel, Crossmatch puzzle.
+- **Chemistry, urinalysis and fluids:** Acid-base, Electrophoresis reader, Urine sediment, UA detective, Body fluid detective.
+- **Any subject:** Memory match, Term builder.
 
 ---
 
@@ -108,25 +115,36 @@ Sixteen games with levels and scores, unlocked by the lessons that teach them: T
 
 ## Progress
 
-Your level, your week in review, badges (151), focus time, a 14-day review chart, the next 7 days of cards coming due, a full-year study calendar, and readiness for each course.
+Your level, your week in review, badges (173), focus time, a 14-day review chart, the next 7 days of cards coming due, a full-year study calendar, and readiness for each course.
 
 ---
 
 ## Saving and sync
 
 - Everything saves in your browser automatically.
-- **Sync** (optional) keeps your phone and computer in step through a private GitHub gist. Each setting syncs separately, so the newest change to each one wins.
+- **Keep it safe:** Safari can clear a website’s saved data after about a week without a visit. Add LabDeck to your Home Screen, turn on sync, or download a backup now and then. LabDeck reminds you if you haven’t.
+- **Sync** (optional) keeps your phone and computer in step through a private GitHub gist. Each setting syncs separately, so the newest change to each one wins. If the synced copy can’t be downloaded or read, LabDeck stops and tries again later. It never uploads over a copy it couldn’t merge.
 - **Backup** downloads a full copy as a file, and you can export spreadsheets of your study log, lesson scores and deck stats.
 
 ---
 
 ## Install and update
 
-LabDeck is a single web page hosted on GitHub Pages.
+LabDeck is a single web page hosted on GitHub Pages. The repository holds `index.html` (the whole app), `sw.js` (offline support), `manifest.webmanifest`, the icons (`icon-192.png`, `apple-touch-icon.png`), this README and the changelog.
 
 1. In your GitHub repository, choose **Add file → Upload files**.
 2. Upload the changed files (usually `index.html` and `sw.js`) and choose **Commit changes**.
 3. Wait for the green check under **Actions**, then reopen LabDeck. The version number is at the bottom of Settings.
+
+### Trying a new version first
+
+1. In LabDeck, download a backup from **Settings**.
+2. On GitHub, open the branch menu (it says **main**), type `test`, and choose **Create branch: test from main**.
+3. With **test** selected, upload the new files and commit them to `test`.
+4. To use it, go to **Settings → Pages** and set the branch to `test`. If anything’s wrong, set it back to `main`.
+5. When you’re happy, open a **Pull request** from `test` into `main`, merge it, and set Pages back to `main`.
+
+Don’t test in a second repository on the same `username.github.io` address. Every repository there shares the same browser storage, so a test copy would read and change your real study data.
 
 To install it like an app on a phone: open it in Safari (iPhone) or Chrome (Android) and choose **Add to Home Screen**.
 
