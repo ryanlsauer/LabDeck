@@ -1,8 +1,8 @@
 # LabDeck
 
-A free study app for Medical Laboratory Science students, built around the Sentara RMH School of Medical Laboratory Science program. It runs in any modern browser on a phone or a computer, works offline, and keeps your progress on your own device. There are no ads or fees. Accounts and the AI coach are optional (see [SETUP.md](SETUP.md)).
+A free study app for Medical Laboratory Science students, built around the Sentara RMH School of Medical Laboratory Science program. It runs in any modern browser on a phone or a computer, works offline, and keeps your progress on your own device. There are no ads or fees, and accounts are optional (see [SETUP.md](SETUP.md)).
 
-Version 55.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 55.1. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ---
 
@@ -87,18 +87,6 @@ Lessons that teach the program in order, one course at a time, from “science f
 - **Mistake journal:** real mistakes from cards, lessons and games, with a daily review. Game mistakes come back with a picture of the question, rebuilt if needed.
 - **Study timer:** focus sessions with breaks, which you can pause or cancel.
 
-### Coach and recall
-
-A **Coach** section joins Lab tools when the coach is set up. Without it, the same spot is called **Recall** and holds Blurt it.
-
-- **✨ on every study screen:** in reviews, lessons, tests and games, ask about what's on screen. The coach can explain it simply, give a memory hook, say why it matters at the bench, or quiz you, with answers hidden until you're ready. Follow-up questions are welcome.
-- **Ask the coach:** a conversation about anything in your program.
-- **Blurt it:** pick a deck and write everything you remember, without looking. LabDeck shows what you recalled, what you partly got and what slipped, then builds a session from the cards you missed. This part works offline. With the coach on, it also flags anything you wrote that's wrong and saves it to your mistake journal.
-- **Notes to cards:** paste lecture notes or snap a photo of a handout. The coach drafts cards only from what's there, and you choose which to keep and where.
-- **Coach quiz:** six board-style questions, written fresh from your own cards or your weak spots. Misses go to your mistake journal.
-
-Each person gets a daily number of coach requests, shown in Settings. Never include patient or personal information.
-
 ---
 
 ## Games
@@ -135,15 +123,15 @@ Your level, your week in review, badges (173), focus time, a 14-day review chart
 
 - Everything saves in your browser automatically.
 - **Keep it safe:** Safari can clear a website’s saved data after about a week without a visit. Add LabDeck to your Home Screen, turn on sync, or download a backup now and then. LabDeck reminds you if you haven’t.
-- **Account** (optional): sign in with email or Google to sync your phone and computer through your own private cloud folder. Only changes upload, and signing out keeps everything on the device.
-- **GitHub sync** (optional) keeps your phone and computer in step through a private GitHub gist. Each setting syncs separately, so the newest change to each one wins. If the synced copy can’t be downloaded or read, LabDeck stops and tries again later. It never uploads over a copy it couldn’t merge.
+- **Account** (optional): sign in with email, or Google on a computer, to sync your phone and computer through your own private cloud folder. Only changes upload, and signing out keeps everything on the device. Set up once with [SETUP.md](SETUP.md).
+- **GitHub sync** (optional, the older way) keeps your phone and computer in step through a private GitHub gist. Each setting syncs separately, so the newest change to each one wins. If the synced copy can’t be downloaded or read, LabDeck stops and tries again later. It never uploads over a copy it couldn’t merge.
 - **Backup** downloads a full copy as a file, and you can export spreadsheets of your study log, lesson scores and deck stats.
 
 ---
 
 ## Install and update
 
-LabDeck is a single web page hosted on GitHub Pages. The repository holds `index.html` (the whole app), `sw.js` (offline support), `labdeck-config.js` (account and coach settings), `firestore.rules` (database security), `manifest.webmanifest`, the icons (`icon-192.png`, `apple-touch-icon.png`), this README, [SETUP.md](SETUP.md) and the changelog.
+LabDeck is a single web page hosted on GitHub Pages. The repository holds `index.html` (the whole app), `sw.js` (offline support), `labdeck-config.js` (account settings), `firestore.rules` (database security), `manifest.webmanifest`, the icons (`icon-192.png`, `apple-touch-icon.png`), this README, [SETUP.md](SETUP.md) and the changelog.
 
 1. In your GitHub repository, choose **Add file → Upload files**.
 2. Upload the changed files (usually `index.html` and `sw.js`) and choose **Commit changes**.

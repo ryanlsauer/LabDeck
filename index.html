@@ -3372,123 +3372,23 @@ label.search{height:44px!important;min-height:44px!important;max-height:44px!imp
 .dash-pair>.a3week,.dash-pair>.dash-stats{grid-column:auto!important;width:auto!important;min-width:0}
 @media (max-width:899px){.dash-pair>.a3week,.dash-pair>.dash-stats{grid-column:1/-1!important}}
 /* ===================== v55 ===================== */
-:root{--coach:#1D7FA8;--coach-soft:#E2F1F8;--coach-ink:#0F4D68}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--coach:#5CB6DB;--coach-soft:#13303D;--coach-ink:#BFE6F5}}
-:root[data-theme="dark"]{--coach:#5CB6DB;--coach-soft:#13303D;--coach-ink:#BFE6F5}
-
 /* Last 7 days: the chart fills its card when the card is stretched beside the stats */
 .dash-pair>.a3week{display:flex;flex-direction:column}
 .dash-pair>.a3week>.bc{flex:1 1 auto}
 .dash-pair>.a3week .bc-plot2{flex:1 1 auto;height:auto!important;min-height:112px}
 
-/* the ✨ button in every study screen */
-.study-top .coach-fab{color:var(--coach)}
-.study-top .coach-fab:hover{background:var(--coach-soft)}
-
-/* coach sheet */
-.coach-modal{max-width:560px!important;width:min(560px,calc(100vw - 24px))}
-.coach{display:flex;flex-direction:column;gap:12px;max-height:min(78vh,720px)}
-.coach-h{display:flex;align-items:center;gap:10px}
-.coach-h .btn{margin-left:auto}
-.coach-ic,.cgate-ic,.bl-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--coach-soft);color:var(--coach);flex:none}
-.coach-ht h3{line-height:1.1}
-.coach-ht small{color:var(--ink-3);font-size:.78rem}
-.coach-ctx{background:var(--surface-2);border-radius:12px;padding:10px 12px}
-.coach-ctx small{display:block;color:var(--ink-3);font-size:.72rem;font-weight:600;margin-bottom:2px}
-.coach-ctx p{font-size:.86rem;color:var(--ink-2);line-height:1.4}
-.coach-acts{display:flex;flex-wrap:wrap;gap:8px}
-.coach-acts .chip{border:1px solid color-mix(in srgb,var(--coach) 35%,transparent);background:var(--surface);color:var(--coach-ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;text-align:left}
-.coach-acts .chip:hover{background:var(--coach-soft)}
-.coach-acts .chip:disabled{opacity:.5;cursor:default}
-.coach-out{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
-.coach-out:empty{display:none}
-.cmsg{border-radius:14px;padding:10px 13px;font-size:.93rem;line-height:1.5;max-width:100%}
-.cmsg.you{align-self:flex-end;background:var(--coach);color:#fff;max-width:85%;border-bottom-right-radius:4px}
-.cmsg.ai{align-self:flex-start;background:var(--surface-2);color:var(--ink);border-bottom-left-radius:4px}
-.cmsg.err{background:var(--bad-soft);color:var(--bad)}
-.cmsg p+p,.cmsg p+ul,.cmsg ul+p,.cmsg p+ol,.cmsg ol+p{margin-top:8px}
-.cmsg ul,.cmsg ol{padding-left:1.2em;margin:6px 0}
-.cmsg li+li{margin-top:3px}
-.cmsg h4{font-size:.92rem;margin:10px 0 4px}
-.cmsg code{font-size:.85em;background:var(--surface);padding:1px 4px;border-radius:4px}
-.cans{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
-.cans summary{cursor:pointer;font-weight:700;color:var(--coach-ink);font-size:.88rem}
-.coach-ask{display:flex;gap:8px;align-items:flex-end}
-.coach-ask .input{flex:1;min-width:0}
-.cthink{display:inline-flex;gap:5px;padding:4px 2px}
-.cthink i{width:7px;height:7px;border-radius:50%;background:var(--coach);opacity:.35;animation:cthink 1.1s infinite ease-in-out}
-.cthink i:nth-child(2){animation-delay:.15s}.cthink i:nth-child(3){animation-delay:.3s}
-@keyframes cthink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.cthink i{animation:none;opacity:.6}}
-
-/* gates and heroes */
-.cgate{text-align:center;max-width:420px;margin:8vh auto 0;display:flex;flex-direction:column;align-items:center;gap:10px}
-.cgate .cgate-ic,.bl-hero .bl-ic{width:48px;height:48px;border-radius:14px}
-.cgate p{max-width:38ch}
-
-/* Ask the coach */
-.cchat{display:flex;flex-direction:column;gap:10px;max-width:720px;margin:0 auto;min-height:calc(100vh - 150px)}
-.cchat-log{flex:1;display:flex;flex-direction:column;gap:10px}
-.cchat-hi{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin:6vh 0 10px}
-.cchat-hi .coach-acts{justify-content:center;margin-top:6px}
-.cchat-ask{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(4px + env(safe-area-inset-bottom,0px))}
-.cchat-ask textarea{resize:none;min-height:44px}
-.cchat-note{text-align:center}
-
-/* Blurt it */
-.blurt{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-.bl-hero{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;margin:2vh 0 6px}
-.bl-hero p{max-width:46ch}
-.bl-ic.cq{background:var(--violet-soft);color:var(--violet)}
-.bl-text{min-height:38vh;font-size:1rem;line-height:1.55;resize:vertical}
-.bl-bar{gap:14px;align-items:center}
-.blurt-res{max-width:640px;margin:0 auto}
-.bl-grps{display:flex;flex-direction:column;gap:8px;text-align:left;margin:16px 0;width:100%}
-.bl-grp{background:var(--surface);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
-.bl-grp summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
-.bl-grp summary::-webkit-details-marker{display:none}
-.bl-grp summary span{font-weight:700;border-radius:999px;padding:1px 9px;font-size:.82rem}
-.bl-miss summary span{background:var(--bad-soft);color:var(--bad)}
-.bl-part summary span{background:var(--warn-soft);color:var(--warn)}
-.bl-got summary span{background:var(--good-soft);color:var(--good)}
-.bl-grp ul{margin:8px 0 2px;padding-left:1.1em;color:var(--ink-2);font-size:.9rem}
-.bl-grp li+li{margin-top:3px}
-.bl-ai{text-align:left;margin:6px 0 14px;border-left:3px solid var(--coach)}
-.bl-ai h3{display:flex;align-items:center;gap:6px;color:var(--coach-ink);margin-bottom:6px}
-.bl-ai h4{font-size:.9rem;margin:12px 0 6px}
-.bl-ai ul{padding-left:1.1em}
-.bl-fix{background:var(--bad-soft);border-radius:10px;padding:8px 11px;margin-top:6px}
-.bl-said{color:var(--bad);font-weight:600;text-decoration:line-through;text-decoration-thickness:1px}
-.bl-ok{color:var(--good);font-weight:600;margin-top:6px}
-.panel.err{color:var(--bad);background:var(--bad-soft)}
-
-/* Notes to cards */
-.ntc{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-.ntc-bar{gap:10px;align-items:center;flex-wrap:wrap}
-.ntc-thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:6px}
-.ntc-card{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);margin-bottom:8px}
-.ntc-card input[type=checkbox]{margin-top:12px;width:18px;height:18px;accent-color:var(--coach);flex:none}
-.ntc-f{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-.ntc-f .input:first-child{font-weight:600}
-.ntc-save{gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px))}
-.ntc-save select{flex:1;min-width:160px}
-.ntc-save #ntN{flex:1;min-width:160px}
-.cq-wait{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-
-/* Settings: account and coach */
-.v55-panels{display:contents}
-.ac-panel h3{display:flex;align-items:center;gap:6px}
-.ac-panel h3 svg{color:var(--coach)}
-.ac-form{display:flex;flex-direction:column;gap:8px;max-width:420px}
-.ac-google{align-self:flex-start}
+/* Settings: Account card and sign-in popup */
+.ac-form{display:flex;flex-direction:column;gap:8px}
 .ac-msg{min-height:1.2em}
 .ac-msg.bad{color:var(--bad)}
-.ac-key{margin-top:12px}
-.ac-key summary{cursor:pointer;color:var(--ink-2);font-weight:600}
+.ac-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--ink-3);font-size:.8rem}
+.ac-or::before,.ac-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.ac-google{width:100%;justify-content:center}
 .btn.danger{color:var(--bad)}
 .btn.primary.danger{background:var(--bad);color:#fff}
-.hidden{display:none!important}
-
+.gh-steps{margin:-4px 0 12px}
+.gh-steps summary{cursor:pointer;color:var(--violet);font-weight:600}
+.gh-steps ol{margin-top:8px}
 </style></head><body><div id="app"></div><script>
 /* ===================== v53.2 · smoother scrolling =====================
    Many small page watchers react to changes on the page. Instead of each one re-running on every tiny
@@ -3604,7 +3504,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "55.0";
+const APP_VERSION = "55.1";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -16802,9 +16702,9 @@ function startBoard() {
   setup();
 }
 
-/* ===================== v55 · accounts, cloud sync, the coach, and free recall =====================
-   Everything here is optional. Without labdeck-config.js (or with it left blank) LabDeck works exactly
-   as before. Settings live in labdeck-config.js, which is safe to publish: it never holds a Gemini key. */
+/* ===================== v55 · accounts and cloud sync =====================
+   Optional. Without labdeck-config.js (or with it left blank) LabDeck works exactly as before.
+   labdeck-config.js holds only the public Firebase web settings. */
 const CFG = (typeof window !== "undefined" && window.LABDECK_CONFIG) || {};
 const FB_BASE = `https://www.gstatic.com/firebasejs/${CFG.firebaseSdk || "13.2.0"}/`;
 const cyrb = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (b >>> 0).toString(36) + (a >>> 0).toString(36); };
@@ -16839,10 +16739,6 @@ const FB = {
       const [appM, authM, fsM] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(FB_BASE + f)));
       this.mods = { appM, authM, fsM };
       this.app = appM.initializeApp(CFG.firebase);
-      if (CFG.appCheckSiteKey) {
-        try { const ac = await import(FB_BASE + "firebase-app-check.js"); const P = CFG.appCheckProvider === "v3" ? ac.ReCaptchaV3Provider : ac.ReCaptchaEnterpriseProvider; ac.initializeAppCheck(this.app, { provider: new P(CFG.appCheckSiteKey), isTokenAutoRefreshEnabled: true }); }
-        catch (e) { console.warn("App Check didn’t start", e); }
-      }
       this.auth = authM.getAuth(this.app); this.db = fsM.getFirestore(this.app);
       await new Promise(res => { let first = true; authM.onAuthStateChanged(this.auth, u => { const was = this.user && this.user.uid; this.user = u; if (first) { first = false; res(); } else if ((u && u.uid) !== was) Account.changed(); }); });
       this.loaded = true; return true;
@@ -16943,363 +16839,59 @@ function cloudLine() {
 }
 { const sh = syncHtml; syncHtml = function (...a) { if (Cloud.on() && !Sync.on()) return cloudLine(); return sh.apply(this, a); }; }
 
-/* ---------- the coach (Gemini through Firebase AI Logic, or your own key on this device) ---------- */
-const COACH_SYS = `You are the study coach inside LabDeck, an app for Medical Laboratory Science (MLS) students in a hospital-based program who are preparing for the ASCP BOC exam.
-Be accurate first, then brief and warm. Lead with plain language, then give the precise term. Use short paragraphs and at most 5 bullet points. Use **bold** sparingly for key terms.
-Tie ideas to real bench work when it helps: specimen requirements, interferences, QC, critical values and what the MLS does next.
-Reference ranges and critical values vary by laboratory; say so when you mention one. If you aren’t sure, say so plainly. Never invent sources.
-Never ask for or repeat patient-identifying information.`;
-class AIErr extends Error { }
-const AI = {
-  model: () => CFG.aiModel || "gemini-3.5-flash-lite",
-  cap: () => Math.max(1, +CFG.aiDailyLimit || 25),
-  key: () => LS.get("ai_key") || "",
-  state() { if (window.__AI_MOCK) return "ready"; if (this.key()) return "ready"; if (CFG.ai === false || !FB.configured()) return "unset"; if (!FB.loaded) return "loading"; return FB.user ? "ready" : "signin"; },
-  shown() { const s = this.state(); return s !== "unset"; },
-  usedToday() { try { const u = JSON.parse(LS.get("ai_use") || "{}"); return u.d === dayKey() ? u.n || 0 : 0; } catch { return 0; } },
-  left() { return Math.max(0, this.cap() - this.usedToday()); },
-  bump() { LS.set("ai_use", JSON.stringify({ d: dayKey(), n: this.usedToday() + 1 })); },
-  cacheGet(k) { try { return (JSON.parse(LS.get("ai_cache") || "{}")[k] || {}).t || null; } catch { return null; } },
-  cachePut(k, t) { try { const c = JSON.parse(LS.get("ai_cache") || "{}"); c[k] = { t, at: Date.now() }; const ks = Object.keys(c).sort((a, b) => c[b].at - c[a].at); ks.slice(40).forEach(x => delete c[x]); LS.set("ai_cache", JSON.stringify(c)); } catch { } },
-  async ask({ system = COACH_SYS, history = [], prompt, image = null, json = false, cache = false }) {
-    const ck = cache && !image ? cyrb(this.model() + system + JSON.stringify(history) + prompt + json) : null;
-    if (ck) { const hit = this.cacheGet(ck); if (hit) return json ? parseJSONish(hit) : hit; }
-    if (!navigator.onLine) throw new AIErr("You’re offline. The coach needs a connection.");
-    if (this.left() <= 0) throw new AIErr(`You’ve used today’s ${this.cap()} coach requests. They reset tomorrow.`);
-    const contents = [...history.map(h => ({ role: h.role === "model" ? "model" : "user", parts: [{ text: h.text }] })), { role: "user", parts: [...(image ? [{ inlineData: { mimeType: image.mime, data: image.b64 } }] : []), { text: prompt }] }];
-    let text;
-    try {
-      if (window.__AI_MOCK) text = await window.__AI_MOCK({ system, contents, json });
-      else if (this.key()) text = await this.viaKey(system, contents, json);
-      else {
-        if (!(await FB.load())) throw new AIErr("The coach couldn’t connect. Check your connection and try again.");
-        if (!FB.user) throw new AIErr("Sign in from Settings to use the coach.");
-        text = await this.viaFirebase(system, contents, json);
-      }
-    } catch (e) { throw e instanceof AIErr ? e : new AIErr(aiErrMsg(e)); }
-    if (!text || !String(text).trim()) throw new AIErr("The coach didn’t have an answer for that one. Try rewording it.");
-    this.bump(); if (ck) this.cachePut(ck, text);
-    return json ? parseJSONish(text) : text;
-  },
-  async viaFirebase(system, contents, json) {
-    const aiM = this._m || (this._m = await import(FB_BASE + "firebase-ai.js"));
-    const ai = this._ai || (this._ai = aiM.getAI(FB.app, { backend: new aiM.GoogleAIBackend() }));
-    const model = aiM.getGenerativeModel(ai, { model: this.model(), systemInstruction: system, generationConfig: json ? { responseMimeType: "application/json" } : undefined });
-    const r = await model.generateContent({ contents }); return r.response.text();
-  },
-  async viaKey(system, contents, json) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model())}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": this.key() }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: json ? { responseMimeType: "application/json" } : {} }) });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error((data.error && data.error.message) || "HTTP " + r.status), { status: r.status });
-    return ((((data.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || "").join("");
-  }
-};
-function aiErrMsg(e) {
-  const s = String((e && (e.message || e.code)) || e || "") + " " + ((e && e.status) || "");
-  if (/429|RESOURCE_EXHAUSTED|quota|rate/i.test(s)) return "The coach has used today’s free allowance for this app. It resets at midnight Pacific time.";
-  if (/app.?check|attestation|recaptcha/i.test(s)) return "The coach isn’t fully set up yet (App Check). See SETUP.md, step 5.";
-  if (/API key not valid|API_KEY_INVALID|400.*key/i.test(s)) return "That Gemini key wasn’t accepted. Check it in Settings.";
-  if (/403|PERMISSION|not been used|disabled/i.test(s)) return "The coach isn’t turned on in Firebase yet (SETUP.md, step 5).";
-  if (/SAFETY|blocked/i.test(s)) return "The coach couldn’t answer that one.";
-  if (/model.*not found|404/i.test(s)) return "The AI model in labdeck-config.js isn’t available. See SETUP.md, “Changing the model”.";
-  return "The coach couldn’t answer right now. Try again in a minute.";
-}
-function parseJSONish(t) {
-  const s = String(t).trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
-  try { return JSON.parse(s); } catch { }
-  const i = Math.min(...["[", "{"].map(c => s.indexOf(c)).filter(x => x >= 0)), j = Math.max(s.lastIndexOf("]"), s.lastIndexOf("}"));
-  if (isFinite(i) && j > i) { try { return JSON.parse(s.slice(i, j + 1)); } catch { } }
-  throw new AIErr("The coach’s answer came back garbled. Try again.");
-}
-function mdLite(t) {
-  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>").replace(/`([^`]+)`/g, "<code>$1</code>");
-  let html = "", list = null; const flush = () => { if (list) { html += `<${list.t}>${list.items.map(i => `<li>${inline(i)}</li>`).join("")}</${list.t}>`; list = null; } };
-  for (const raw of String(t || "").replace(/\r/g, "").split("\n")) {
-    const l = raw.trim(); let m;
-    if (!l) { flush(); continue; }
-    if ((m = l.match(/^[-*•]\s+(.*)/))) { if (!list || list.t !== "ul") { flush(); list = { t: "ul", items: [] }; } list.items.push(m[1]); continue; }
-    if ((m = l.match(/^\d+[.)]\s+(.*)/))) { if (!list || list.t !== "ol") { flush(); list = { t: "ol", items: [] }; } list.items.push(m[1]); continue; }
-    flush();
-    if ((m = l.match(/^#{1,4}\s+(.*)/))) { html += `<h4>${inline(m[1])}</h4>`; continue; }
-    html += `<p>${inline(l)}</p>`;
-  }
-  flush(); return html;
-}
-const THINK = `<div class="cthink" aria-label="The coach is thinking"><i></i><i></i><i></i></div>`;
-function coachGateHtml() {
-  const s = AI.state();
-  if (s === "signin") return `<div class="cgate"><span class="cgate-ic">${icon("sparkle")}</span><h2>Sign in to use the coach</h2><p class="muted">The coach is part of your LabDeck account. Signing in also keeps your phone and computer in sync.</p><button class="btn primary" id="cgSet">Go to Settings</button></div>`;
-  if (s === "loading") return `<div class="cgate"><span class="cgate-ic">${icon("sparkle")}</span><h2>Connecting…</h2><p class="muted">Checking your account. If this takes a while, you may be offline.</p></div>`;
-  return `<div class="cgate"><span class="cgate-ic">${icon("sparkle")}</span><h2>The coach isn’t set up here</h2><p class="muted">Whoever runs this copy of LabDeck can turn it on (see SETUP.md). You can also add your own Gemini key in Settings. Blurt it works without the coach.</p></div>`;
-}
-function bindGate() { const b = $("#cgSet"); if (b) b.onclick = () => { closeStudy(true); go("more"); }; }
 
-/* ---------- the ✨ button: ask about whatever is on screen ---------- */
-function screenContext() {
-  if (!ST) return "";
-  const c = ST.stage.cloneNode(true); c.querySelectorAll("button.btn, .kbd, script, style, svg, input, textarea, select, .coach-fab, .dyk, .qbanner").forEach(x => x.remove());
-  c.querySelectorAll("div,p,h1,h2,h3,h4,li,tr,label,.opt,.kicker,.det,br").forEach(e => e.after(document.createTextNode("\n")));
-  return (c.textContent || "").replace(/[ \t\u00a0]+/g, " ").replace(/\s*\n\s*/g, "\n").trim().slice(0, 1800);
-}
-const COACH_ACTS = [
-  ["explain", "Explain it simply", ctx => `Explain the key idea on this study screen to me simply, then give the precise version an MLS would use.\n\nSCREEN:\n"""${ctx}"""`],
-  ["hook", "Give me a memory hook", ctx => `Give me one strong memory hook (a mnemonic, image or tiny story) for the most important fact on this screen. Then one line on why it works.\n\nSCREEN:\n"""${ctx}"""`],
-  ["bench", "Why it matters at the bench", ctx => `Why does this matter in a real clinical lab? Cover what the MLS actually does with it: specimen, interference, QC or a critical result, whichever fits.\n\nSCREEN:\n"""${ctx}"""`],
-  ["quiz", "Quiz me on this", ctx => `Ask me 3 short questions on this, getting harder. Number them. Then write a line with only the word ANSWERS, then the numbered answers with a one-line reason each.\n\nSCREEN:\n"""${ctx}"""`]
-];
-function renderCoachReply(text) {
-  const parts = String(text).split(/\n\s*\**ANSWERS\**:?\s*\n/i);
-  return parts.length > 1 ? `${mdLite(parts[0])}<details class="cans"><summary>Show answers</summary>${mdLite(parts.slice(1).join("\n"))}</details>` : mdLite(text);
-}
-function coachSheet() {
-  const ctx = screenContext(); const hist = []; const where = ((ST && ST.el.querySelector(".study-top .t")) || {}).textContent || "";
-  const ready = AI.state() === "ready";
-  modal(`<div class="coach">
-    <div class="coach-h"><span class="coach-ic">${icon("sparkle")}</span><div class="coach-ht"><h3>Coach</h3><small>${ready ? `${AI.left()} of ${AI.cap()} questions left today` : ""}</small></div><button class="btn ghost icon" data-close aria-label="Close">${icon("x")}</button></div>
-    ${ready ? `<div class="coach-ctx"><small>${esc(where) || "On your screen"}</small><p>${esc(ctx.replace(/\n+/g, " / ").slice(0, 200))}${ctx.length > 200 ? "…" : ""}</p></div>
-    <div class="coach-acts">${COACH_ACTS.map(([k, t]) => `<button class="chip" data-a="${k}">${t}</button>`).join("")}</div>
-    <div class="coach-out" id="cOut" aria-live="polite"></div>
-    <div class="coach-ask"><input class="input" id="cQ" placeholder="Ask anything about this" maxlength="400" aria-label="Ask the coach"><button class="btn primary" id="cGo">Ask</button></div>` : coachGateHtml()}
-  </div>`, (s, close) => {
-    s.querySelector(".modal").classList.add("coach-modal");
-    const set = $("#cgSet", s); if (set) set.onclick = () => { close(); closeStudy(true); go("more"); };
-    if (!ready) return;
-    const out = $("#cOut", s), q = $("#cQ", s);
-    const send = async (label, prompt, cache) => {
-      out.insertAdjacentHTML("beforeend", `<div class="cmsg you">${esc(label)}</div><div class="cmsg ai">${THINK}</div>`);
-      const box = out.lastElementChild; box.scrollIntoView({ block: "nearest" });
-      $$("button", s).forEach(b => { if (!b.hasAttribute("data-close")) b.disabled = true; });
-      try {
-        const t = await AI.ask({ history: hist, prompt, cache });
-        hist.push({ role: "user", text: prompt }, { role: "model", text: t }); while (hist.length > 8) hist.shift();
-        box.innerHTML = renderCoachReply(t);
-        const hd = s.querySelector(".coach-ht small"); if (hd) hd.textContent = `${AI.left()} of ${AI.cap()} questions left today`;
-      } catch (e) { box.classList.add("err"); box.textContent = e.message || "The coach couldn’t answer right now."; }
-      $$("button", s).forEach(b => b.disabled = false); box.scrollIntoView({ block: "nearest" });
-    };
-    $$("[data-a]", s).forEach(b => b.onclick = () => { const a = COACH_ACTS.find(x => x[0] === b.dataset.a); send(a[1], a[2](ctx), !hist.length); });
-    const ask = () => { const v = q.value.trim(); if (!v) return; q.value = ""; send(v, hist.length ? v : `${v}\n\nThis is about what’s on my study screen:\n"""${ctx}"""`, false); };
-    $("#cGo", s).onclick = ask; q.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ask(); } });
-  });
-}
-{ const os = openStudy; openStudy = function (...a) {
-    const out = os.apply(this, a);
-    try { if (AI.shown()) { const top = ST.el.querySelector(".study-top"), sr = top && top.querySelector("#sr");
-        if (top && sr && !top.querySelector(".coach-fab")) { const b = document.createElement("button"); b.className = "btn ghost icon coach-fab"; b.setAttribute("aria-label", "Ask the coach about this screen"); b.title = "Ask the coach"; b.innerHTML = icon("sparkle"); b.onclick = () => coachSheet(); top.insertBefore(b, sr); } } } catch { }
-    return out; }; }
-const noFab = () => { try { ST.el.querySelector(".coach-fab")?.remove(); } catch { } };
-
-/* ---------- Ask the coach: a conversation ---------- */
-function startCoachChat() {
-  openStudy("Ask the coach"); noFab(); setProg(0);
-  if (AI.state() !== "ready") { ST.stage.innerHTML = coachGateHtml(); return bindGate(); }
-  const hist = [];
-  const IDEAS = ["Explain the coagulation cascade simply", "How do I tell warm from cold autoantibodies?", "What makes the anion gap go up?", "Quiz me on WBC morphology", "Walk me through a Westgard 2-2s violation"];
-  ST.stage.innerHTML = `<div class="cchat"><div class="cchat-log" id="cLog" aria-live="polite"><div class="cchat-hi"><span class="cgate-ic">${icon("sparkle")}</span><h2>What are you stuck on?</h2><p class="muted">Ask about anything in your program. The coach explains, quizzes and connects ideas to the bench.</p><div class="coach-acts">${IDEAS.map(t => `<button class="chip" data-i>${esc(t)}</button>`).join("")}</div></div></div>
-    <div class="coach-ask cchat-ask"><textarea class="input" id="cQ" rows="1" placeholder="Ask the coach" maxlength="600" aria-label="Ask the coach"></textarea><button class="btn primary" id="cGo">Ask</button></div><p class="small muted cchat-note">${AI.left()} of ${AI.cap()} left today. Never include patient information.</p></div>`;
-  const log = $("#cLog"), q = $("#cQ");
-  const send = async v => {
-    v = String(v || "").trim(); if (!v) return; q.value = ""; $(".cchat-hi") && $(".cchat-hi").remove();
-    log.insertAdjacentHTML("beforeend", `<div class="cmsg you">${esc(v)}</div><div class="cmsg ai">${THINK}</div>`); const box = log.lastElementChild; box.scrollIntoView({ block: "end" });
-    $("#cGo").disabled = true;
-    try { const t = await AI.ask({ history: hist, prompt: v }); hist.push({ role: "user", text: v }, { role: "model", text: t }); while (hist.length > 12) hist.shift(); box.innerHTML = renderCoachReply(t); }
-    catch (e) { box.classList.add("err"); box.textContent = e.message; }
-    $("#cGo").disabled = false; const n = $(".cchat-note"); if (n) n.textContent = `${AI.left()} of ${AI.cap()} left today. Never include patient information.`; box.scrollIntoView({ block: "end" });
-  };
-  $$("[data-i]").forEach(b => b.onclick = () => send(b.textContent));
-  $("#cGo").onclick = () => send(q.value);
-  q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(q.value); } });
-  q.addEventListener("input", () => { q.style.height = "auto"; q.style.height = Math.min(160, q.scrollHeight) + "px"; });
-  ST.onKey = () => { };
-}
-
-/* ---------- Blurt it: write everything you remember, then see what you missed (works offline) ---------- */
-const BLURT_STOP = new Set("about after also another because been before being between both cause causes could does doing done during each either even every from have having into just like made make many more most much must never only other over same should since some such than that their them then there these they this those through under until very were what when where which while will with within without would your blood cell cells test tests level levels high increased decreased normal patient".split(" "));
-const blurtKw = s => [...new Set(norm(s).split(/\s+/).filter(w => w.length >= 4 && !BLURT_STOP.has(w)))];
-const blurtStem = w => w.slice(0, 6);
-function blurtItems(d) {
-  return d.cards.map(c => {
-    let F = [], B = [], G = null, label = "";
-    if (c.type === "profile") { F = blurtKw(c.name); G = Object.values(c.values || {}).map(v => blurtKw(v)).filter(g => g.length); B = G.flat(); label = c.name; }
-    else if (c.type === "cloze") { const ps = clozeParts(c.text || ""); B = blurtKw(ps.map(p => p.ans).join(" ")); F = blurtKw(String(c.text || "").replace(/\{\{.+?\}\}/g, " ")); label = clozePlain(c.text || "", -1); }
-    else if (c.front) { F = blurtKw(c.front); B = blurtKw(c.back || ""); label = c.front; }
-    else return null;
-    if (!F.length && !B.length) return null;
-    return { c, F, B, G, label: String(label).slice(0, 90) };
-  }).filter(Boolean);
-}
-function scoreBlurt(d, text) {
-  const got = new Set(blurtKw(text).map(blurtStem)); const has = w => got.has(blurtStem(w));
-  const rows = blurtItems(d).map(it => { const m = it.F.length ? it.F.some(has) : false; const f = it.G && it.G.length ? it.G.filter(g => g.some(has)).length / it.G.length : it.B.length ? it.B.filter(has).length / it.B.length : 0; return { ...it, st: (m || !it.F.length) && f >= 0.4 ? "got" : (m || f >= 0.4) ? "part" : "miss" }; });
-  const total = rows.length || 1, pts = rows.filter(r => r.st === "got").length + rows.filter(r => r.st === "part").length * 0.5;
-  return { rows, pct: Math.round(pts / total * 100) };
-}
-function startBlurt(deckId) {
-  openStudy("Blurt it"); noFab(); setProg(0);
-  const decks = Object.values(S.decks).filter(d => !d.hidden && blurtItems(d).length >= 4).sort((a, b) => a.name.localeCompare(b.name));
-  const B = S.meta.blurt = S.meta.blurt || {};
-  const pick = () => {
-    ST.stage.innerHTML = `<div class="blurt"><div class="bl-hero"><span class="bl-ic">${icon("pen")}</span><h2>Blurt it</h2><p class="muted">Pick a topic. Write everything you remember without looking, then see exactly what you recalled and what slipped. Pulling ideas out of memory is what makes them stick.</p></div>
-      ${decks.length ? `<div class="a3group">${decks.map(d => { const b = B[d.id]; return `<button class="a3row" data-d="${d.id}"><span class="a3sym" style="background:${capOf(d)}">${icon("layers")}</span><span class="a3rt"><b>${esc(d.name)}</b><small>${b ? `Best ${b.best}% · last ${b.last}%` : `${plural(blurtItems(d).length, "card")}`}</small></span><span class="a3chev">›</span></button>`; }).join("")}</div>` : `<p class="muted">Add a deck with a few cards first.</p>`}</div>`;
-    $$("[data-d]").forEach(b => b.onclick = () => write(S.decks[b.dataset.d]));
-  };
-  const write = d => {
-    const t0 = Date.now(); setProg(.33);
-    ST.stage.innerHTML = `<div class="blurt"><div class="kicker">${esc(d.name)}</div><h2>Write everything you remember</h2><p class="muted small">Terms, values, causes, look-alikes, what you’d do at the bench. Fragments are fine. Don’t peek.</p>
-      <textarea class="input bl-text" id="blT" rows="10" placeholder="Start anywhere…" aria-label="Everything you remember"></textarea>
-      <div class="row bl-bar"><span class="small muted" id="blC">0 words</span><span class="small muted" id="blTm">0:00</span><div class="spacer"></div><button class="btn primary" id="blDone" disabled>I’m done</button></div></div>`;
-    const ta = $("#blT"); ta.focus();
-    const tick = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000), el = $("#blTm"); if (el) el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; else clearInterval(tick); }, 1000); ST.timers.push(tick);
-    ta.addEventListener("input", () => { const n = (ta.value.match(/\S+/g) || []).length; $("#blC").textContent = plural(n, "word"); $("#blDone").disabled = n < 3; });
-    $("#blDone").onclick = () => { clearInterval(tick); results(d, ta.value); };
-    ST.confirmExit = () => !ta.value.trim() || confirm("Leave without checking what you wrote?");
-  };
-  const results = (d, text) => {
-    ST.confirmExit = null; setProg(1);
-    const { rows, pct } = scoreBlurt(d, text);
-    const prev = B[d.id]; B[d.id] = { best: Math.max(pct, (prev && prev.best) || 0), last: pct, at: Date.now(), n: ((prev && prev.n) || 0) + 1 }; saveMeta();
-    const grp = (st, title, open) => { const r = rows.filter(x => x.st === st); return r.length ? `<details class="bl-grp bl-${st}" ${open ? "open" : ""}><summary><b>${title}</b><span>${r.length}</span></summary><ul>${r.map(x => `<li>${escG(x.label)}</li>`).join("")}</ul></details>` : ""; };
-    const missed = rows.filter(x => x.st !== "got").map(x => x.c);
-    ST.stage.innerHTML = `<div class="results blurt-res">${ring(pct)}<h2>You recalled ${pct}% of ${esc(d.name)}</h2><p class="muted">${prev ? (pct > prev.last ? `Up from ${prev.last}% last time.` : pct === prev.last ? "Same as last time." : `Last time: ${prev.last}%.`) : "Your first blurt on this deck."} Matching is by key words, so treat it as a guide.</p>
-      <div class="bl-grps">${grp("miss", "Not yet", true)}${grp("part", "Partly there", false)}${grp("got", "Recalled", false)}</div>
-      <div id="blAI"></div>
-      <div class="row" style="justify-content:center;flex-wrap:wrap">${missed.length ? `<button class="btn primary" id="blStudy">Study the ${plural(missed.length, "card")} you missed</button>` : ""}${AI.state() === "ready" ? `<button class="btn" id="blCoach">${icon("sparkle")}Check it with the coach</button>` : ""}<button class="btn" id="blAgain">Blurt again</button><button class="btn" id="blDn">Done</button></div></div>`;
-    $("#blStudy") && ($("#blStudy").onclick = () => startFlash(d, missed));
-    $("#blAgain").onclick = () => write(d); $("#blDn").onclick = () => closeStudy();
-    $("#blCoach") && ($("#blCoach").onclick = async () => {
-      const box = $("#blAI"); $("#blCoach").disabled = true; box.innerHTML = `<div class="panel bl-ai">${THINK}</div>`;
-      const facts = shuffle(factsOf(d)).slice(0, 80).map(f => `- ${String(f.q).slice(0, 120)}: ${String(f.a).slice(0, 160)}`).join("\n");
-      try {
-        const r = await AI.ask({ json: true, prompt: `A student wrote everything they remember about "${d.name}" from memory. Compare it with the reference facts from their deck.\nReturn JSON only: {"summary": one encouraging sentence, "errors": [{"said": a short quote of something they wrote that is wrong or misleading, "fix": the correct version}], "gaps": [up to 5 important ideas they left out, each under 12 words], "next": one concrete next step}.\nOnly list errors that are actually wrong, not merely incomplete. If nothing is wrong, use an empty list.\n\nSTUDENT WROTE:\n"""${text.slice(0, 4000)}"""\n\nREFERENCE FACTS:\n${facts}` });
-        const errs = (Array.isArray(r.errors) ? r.errors : []).filter(x => x && x.said && x.fix).slice(0, 6), gaps = (Array.isArray(r.gaps) ? r.gaps : []).filter(Boolean).slice(0, 5);
-        box.innerHTML = `<div class="panel bl-ai"><h3>${icon("sparkle")} Coach’s check</h3>${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
-          ${errs.length ? `<h4 class="bl-fixh">Fix these</h4>${errs.map(x => `<div class="bl-fix"><p class="bl-said">“${esc(x.said)}”</p><p>${esc(x.fix)}</p></div>`).join("")}` : `<p class="bl-ok">Nothing you wrote was wrong.</p>`}
-          ${gaps.length ? `<h4>Worth adding next time</h4><ul>${gaps.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}${r.next ? `<p class="small muted">${esc(r.next)}</p>` : ""}</div>`;
-        $("#blCoach") && $("#blCoach").remove();
-        errs.forEach(x => { try { logMistake({ src: "Blurt: " + d.name, q: "What’s wrong with: " + x.said, yours: x.said, right: x.fix, why: x.fix }); } catch { } });
-      } catch (e) { box.innerHTML = `<div class="panel bl-ai err">${esc(e.message)}</div>`; $("#blCoach").disabled = false; }
-    });
-  };
-  if (deckId && S.decks[deckId]) write(S.decks[deckId]); else pick();
-}
-
-/* ---------- Notes to cards: paste notes or snap a photo ---------- */
-function shrinkImage(file, max = 1600) {
-  return new Promise((res, rej) => { const fr = new FileReader(); fr.onerror = rej; fr.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const cv = document.createElement("canvas"); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); const url = cv.toDataURL("image/jpeg", .82); res({ url, mime: "image/jpeg", b64: url.split(",")[1] }); }; im.src = fr.result; }; fr.readAsDataURL(file); });
-}
-function startNotesToCards() {
-  openStudy("Notes to cards"); noFab(); setProg(0);
-  if (AI.state() !== "ready") { ST.stage.innerHTML = coachGateHtml(); return bindGate(); }
-  let img = null;
-  ST.stage.innerHTML = `<div class="ntc"><h2>Turn notes into cards</h2><p class="muted">Paste lecture notes or snap a photo of a handout. The coach drafts cards only from what’s there, and you choose which to keep.</p>
-    <textarea class="input" id="ntT" rows="9" placeholder="Paste notes here" aria-label="Your notes"></textarea>
-    <div class="row ntc-bar"><label class="btn" for="ntF">${icon("camera")}Add a photo</label><input type="file" id="ntF" accept="image/*" hidden><span class="small muted" id="ntP"></span><div class="spacer"></div><button class="btn primary" id="ntGo">Draft cards</button></div><div id="ntOut"></div></div>`;
-  $("#ntF").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await shrinkImage(f); $("#ntP").innerHTML = `<img src="${img.url}" alt="Your photo" class="ntc-thumb"> Photo added`; } catch { $("#ntP").textContent = "That photo couldn’t be read."; } };
-  $("#ntGo").onclick = async () => {
-    const text = $("#ntT").value.trim(); if (!text && !img) { $("#ntT").focus(); return; }
-    const out = $("#ntOut"); $("#ntGo").disabled = true; out.innerHTML = `<div class="panel">${THINK}</div>`;
-    try {
-      const r = await AI.ask({ json: true, image: img, prompt: `Turn ${img ? "the notes in this photo" + (text ? " and the text below" : "") : "these notes"} into flashcards for an MLS student.\nRules: one fact per card. "front" is a short question or term. "back" is the precise answer in under 25 words. Skip anything trivial. Never add facts that aren’t in the notes. At most 20 cards.\nReturn JSON only: [{"front": "...", "back": "..."}]${text ? `\n\nNOTES:\n"""${text.slice(0, 12000)}"""` : ""}` });
-      const seen = new Set(); const cards = (Array.isArray(r) ? r : (r && r.cards) || []).filter(c => c && typeof c.front === "string" && typeof c.back === "string" && c.front.trim() && c.back.trim()).filter(c => { const k = norm(c.front); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 25);
-      if (!cards.length) throw new AIErr("The coach didn’t find any facts to make cards from.");
-      review(cards);
-    } catch (e) { out.innerHTML = `<div class="panel err">${esc(e.message)}</div>`; }
-    $("#ntGo").disabled = false;
-  };
-  const review = cards => {
-    const decks = Object.values(S.decks).filter(d => !d.hidden).sort((a, b) => (b.updated || 0) - (a.updated || 0));
-    $("#ntOut").innerHTML = `<div class="ntc-list"><div class="row" style="justify-content:space-between;margin:18px 0 8px"><h3>${plural(cards.length, "card")} drafted</h3><span class="small muted">Edit anything, untick what you don’t want</span></div>
-      ${cards.map((c, i) => `<div class="ntc-card"><input type="checkbox" checked data-k="${i}" aria-label="Keep card ${i + 1}"><div class="ntc-f"><input class="input" data-f="${i}" value="${esc(c.front)}" aria-label="Front"><textarea class="input" data-b="${i}" rows="2" aria-label="Back">${esc(c.back)}</textarea></div></div>`).join("")}
-      <div class="row ntc-save"><select class="input" id="ntD" aria-label="Deck">${decks.map(d => `<option value="${d.id}">${esc(d.name)}</option>`).join("")}<option value="__new">New deck…</option></select><input class="input hidden" id="ntN" placeholder="New deck name" aria-label="New deck name"><button class="btn primary" id="ntAdd">Add cards</button></div></div>`;
-    const sel = $("#ntD"); const nm = $("#ntN"); const sync = () => nm.classList.toggle("hidden", sel.value !== "__new"); sel.onchange = sync; if (!decks.length) { sel.value = "__new"; } sync();
-    const count = () => { const n = $$("[data-k]").filter(x => x.checked).length; $("#ntAdd").textContent = `Add ${plural(n, "card")}`; $("#ntAdd").disabled = !n; };
-    $$("[data-k]").forEach(x => x.onchange = count); count();
-    $("#ntAdd").onclick = () => {
-      let d = S.decks[sel.value];
-      if (!d) { const name = nm.value.trim() || "Notes"; d = normalizeDeck({ id: uid(), name, color: "lavender", fields: [], cards: [], created: Date.now() }); S.decks[d.id] = d; }
-      const keep = $$("[data-k]").filter(x => x.checked).map(x => +x.dataset.k);
-      keep.forEach(i => { const f = $(`[data-f="${i}"]`).value.trim(), b = $(`[data-b="${i}"]`).value.trim(); if (f && b) d.cards.push({ id: uid(), type: "basic", front: f, back: b, note: "Drafted by the coach from your notes", star: false }); });
-      saveDeck(d); toast(`Added ${plural(keep.length, "card")} to ${d.name}`); closeStudy(true); go("d-" + d.id);
-    };
-  };
-}
-
-/* ---------- Coach quiz: board-style questions written only from your own cards ---------- */
-function startCoachQuiz() {
-  openStudy("Coach quiz"); noFab(); setProg(0);
-  if (AI.state() !== "ready") { ST.stage.innerHTML = coachGateHtml(); return bindGate(); }
-  let weak = []; try { weak = weakFacts(null, 25) || []; } catch { }
-  const decks = Object.values(S.decks).filter(d => !d.hidden && factsOf(d).length >= 4).sort((a, b) => a.name.localeCompare(b.name));
-  ST.stage.innerHTML = `<div class="blurt"><div class="bl-hero"><span class="bl-ic cq">${icon("quiz")}</span><h2>Coach quiz</h2><p class="muted">Six board-style questions, written fresh from your own cards. Misses go to your mistake journal.</p></div>
-    <div class="a3group">${weak.length >= 4 ? `<button class="a3row" data-src="weak"><span class="a3sym" style="background:#E5484D">${icon("target")}</span><span class="a3rt"><b>My weak spots</b><small>${plural(weak.length, "shaky card")} across every deck</small></span><span class="a3chev">›</span></button>` : ""}
-    ${decks.map(d => `<button class="a3row" data-src="${d.id}"><span class="a3sym" style="background:${capOf(d)}">${icon("layers")}</span><span class="a3rt"><b>${esc(d.name)}</b><small>${plural(factsOf(d).length, "fact")}</small></span><span class="a3chev">›</span></button>`).join("")}</div><div id="cqOut"></div></div>`;
-  $$("[data-src]").forEach(b => b.onclick = async () => {
-    const src = b.dataset.src, facts = src === "weak" ? weak : shuffle(factsOf(S.decks[src])).slice(0, 40), name = src === "weak" ? "your weak spots" : S.decks[src].name;
-    $$("[data-src]").forEach(x => x.disabled = true); $("#cqOut").innerHTML = `<div class="panel cq-wait">${THINK}<p class="small muted">Writing questions on ${esc(name)}…</p></div>`; $("#cqOut").scrollIntoView({ block: "nearest" });
-    try {
-      const list = facts.map(f => `- ${String(f.q).slice(0, 140)}: ${String(f.a).slice(0, 180)}`).join("\n");
-      const r = await AI.ask({ json: true, prompt: `Write 6 board-style (ASCP BOC) multiple-choice questions for an MLS student, using ONLY the facts below. Frame most as short clinical or bench scenarios. One best answer, three plausible distractors drawn from the same topic. Vary which position holds the answer.\nReturn JSON only: [{"q": "...", "options": ["", "", "", ""], "answer": index 0-3, "why": "one or two sentences"}]\n\nFACTS:\n${list}` });
-      const items = (Array.isArray(r) ? r : (r && r.questions) || []).filter(x => x && typeof x.q === "string" && Array.isArray(x.options) && x.options.length === 4 && x.options.every(o => typeof o === "string" && o.trim()) && new Set(x.options.map(o => norm(o))).size === 4 && Number.isInteger(+x.answer) && +x.answer >= 0 && +x.answer < 4).slice(0, 8).map(x => [x.q, x.options, +x.answer, String(x.why || "")]);
-      if (items.length < 3) throw new AIErr("The coach’s questions didn’t pass the quality check. Try again.");
-      quizRunner(items, "Coach quiz", (score, missed) => { setProg(1); ST.stage.innerHTML = `<div class="results">${ring(score)}<h2>${score === 100 ? "Every one right" : `${score}% on the first try`}</h2><p class="muted">${missed.length ? `${plural(missed.length, "miss", "misses")} saved to your mistake journal.` : "Nothing to review."}</p><div class="row" style="justify-content:center"><button class="btn primary" id="cqA">New questions</button><button class="btn" id="cqD">Done</button></div></div>`; $("#cqA").onclick = () => startCoachQuiz(); $("#cqD").onclick = () => closeStudy(); });
-    } catch (e) { $("#cqOut").innerHTML = `<div class="panel err">${esc(e.message)}</div>`; $$("[data-src]").forEach(x => x.disabled = false); }
-  });
-}
-
-/* ---------- the Coach section in Lab tools ---------- */
-TOOL_SEC.coach = ["Coach", "AI help and free recall"];
-Object.assign(TOOL_FN, { coachChat: () => startCoachChat(), blurtBtn: () => startBlurt(), notesAI: () => startNotesToCards(), coachQuiz: () => startCoachQuiz() });
-Object.assign(TILE_SHORT, { coachChat: "Ask the coach", blurtBtn: "Blurt it", notesAI: "Notes to cards", coachQuiz: "Coach quiz" });
-Object.assign(TOOL_SYM, { coachChat: "#1D7FA8", blurtBtn: "#1D7FA8", notesAI: "#1D7FA8", coachQuiz: "#1D7FA8" });
-{ const ot = ORDERED_TOOLS; ORDERED_TOOLS = function () { const o = ot(); TOOL_SEC.coach = AI.shown() ? ["Coach", "AI help and free recall"] : ["Recall", "Write it from memory"]; const coach = AI.shown() ? [["coachChat", "bubble", "Ask the coach"], ["blurtBtn", "pen", "Blurt it"], ["notesAI", "cards", "Notes to cards"], ["coachQuiz", "quiz", "Coach quiz"]] : [["blurtBtn", "pen", "Blurt it"]];
-    const out = {}; Object.keys(o).forEach(k => { out[k] = o[k]; if (k === "test") out.coach = coach; }); if (!out.coach) out.coach = coach; return out; }; }
-
-/* ---------- Settings: Account and Coach panels ---------- */
-function accountPanelHtml() {
-  if (!FB.configured()) return `<div class="panel ac-panel"><h3>Account</h3><p class="small muted" style="margin-top:4px">Accounts aren’t set up on this copy of LabDeck yet. Everything still saves on this device, and GitHub sync works as before. To turn on sign-in and cloud sync, follow SETUP.md.</p></div>`;
-  if (!FB.loaded) return `<div class="panel ac-panel"><h3>Account</h3><p class="small muted" style="margin-top:4px">${FB.err ? "Couldn’t reach Firebase. Check your connection." : "Checking your account…"}</p>${FB.err ? `<button class="btn sm" id="acRetry" style="margin-top:8px">Try again</button>` : ""}</div>`;
+/* ---------- Settings: an Account card in “Sync and data”, matching the other cards ---------- */
+try { const g = SETTINGS_GROUPS.find(x => x[0] === "Sync and data"); if (g && !g[2].includes("Account")) g[2].unshift("Account", "GitHub sync"); } catch { }
+function accountCardHtml() {
   const u = FB.user;
-  if (u) return `<div class="panel ac-panel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Account</h3><span class="small row" style="gap:6px" id="cloudSt">${cloudLine()}</span></div>
-    <p class="small muted" style="margin-bottom:12px">Signed in as <b>${esc(u.email || u.displayName || "you")}</b>. Your decks and progress sync to your private cloud folder whenever they change.</p>
-    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary sm" id="acSync">Sync now</button><button class="btn sm" id="acOut">Sign out</button><button class="btn sm ghost danger" id="acWipe">Delete my cloud copy</button></div>
-    <p class="small muted" style="margin-top:10px">Signing out keeps everything on this device.</p></div>`;
-  return `<div class="panel ac-panel"><h3>Account</h3><p class="small muted" style="margin:4px 0 12px">Sign in to sync your phone and computer and to use the coach. Free, and your data stays in your own private folder.</p>
-    <div class="ac-form"><input class="input" id="acE" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input class="input" id="acP" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" aria-label="Password">
-    <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary" id="acIn">Sign in</button><button class="btn" id="acNew">Create account</button><button class="btn ghost sm" id="acReset">Forgot password?</button></div>
-    ${navigator.standalone ? "" : `<button class="btn ac-google" id="acG">Continue with Google</button>`}<p class="small ac-msg" id="acMsg" aria-live="polite"></p></div></div>`;
+  const head = right => `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Account</h3><span class="small row" style="gap:6px" id="cloudSt">${right}</span></div>`;
+  if (!FB.loaded) return `<div class="panel" id="acPanel">${head(`<span class="dot"></span>${FB.err ? "Offline" : "Checking…"}`)}<p class="small muted">${FB.err ? "Couldn’t reach your account. Your data is safe on this device." : "Checking whether you’re signed in."}</p>${FB.err ? `<div class="row" style="margin-top:12px"><button class="btn" id="acRetry">${icon("rotate")}Try again</button></div>` : ""}</div>`;
+  if (u) return `<div class="panel" id="acPanel">${head(cloudLine())}<p class="small muted">Signed in as <b>${esc(u.email || u.displayName || "you")}</b>. Changes sync on their own; signing out keeps everything on this device.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="acSync">${icon("rotate")}Sync now</button><button class="btn" id="acOut">Sign out</button><button class="btn danger" id="acWipe">${icon("trash")}Delete cloud copy…</button></div></div>`;
+  return `<div class="panel" id="acPanel">${head(`<span class="dot"></span>Not signed in`)}<p class="small muted">Sign in to keep your phone and computer in sync. Free, and your data stays in your own private folder.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="acIn">Sign in</button><button class="btn" id="acNew">${icon("plus")}Create account</button></div></div>`;
 }
-function coachPanelHtml() {
-  const s = AI.state(), k = AI.key();
-  const status = s === "ready" ? `<p class="small" style="margin:4px 0 10px"><span class="dot ok"></span> On. ${AI.left()} of ${AI.cap()} requests left today${k ? " (using your own key on this device)" : ""}.</p>` : s === "signin" ? `<p class="small muted" style="margin:4px 0 10px">Sign in above to use the coach.</p>` : s === "loading" ? `<p class="small muted" style="margin:4px 0 10px">Checking your account…</p>` : `<p class="small muted" style="margin:4px 0 10px">Not set up on this copy of LabDeck. You can still add your own Gemini key below.</p>`;
-  return `<div class="panel ac-panel"><h3>${icon("sparkle")} Coach</h3>${status}
-    <p class="small muted">The ✨ button on any study screen explains what you’re looking at. The Coach section in Lab tools has a tutor, Blurt it, Notes to cards and Coach quiz. What you send goes to Google’s Gemini, and on the free tier Google may use it to improve its products, so never include patient or personal information.</p>
-    <details class="ac-key"><summary class="small">Use your own Gemini key on this device</summary><p class="small muted" style="margin:8px 0">Only for you. The key is stored in this browser and is never synced or uploaded. Get one free at aistudio.google.com.</p>
-    <div class="linkbox"><input class="input" id="aiK" type="password" placeholder="${k ? "Key saved on this device" : "Paste a Gemini API key"}" autocomplete="off" aria-label="Gemini API key"><button class="btn primary" id="aiKs">Save</button>${k ? `<button class="btn" id="aiKx">Remove</button>` : ""}</div></details></div>`;
+function signInModal(create) {
+  modal(`<h3>${create ? "Create your account" : "Sign in"}</h3><p class="small muted" style="margin:4px 0 14px">${create ? "Use any email. Your decks on this device join your account." : "Your decks on this device merge with your account."}</p>
+    <div class="ac-form"><input class="input" id="acE" type="email" autocomplete="email" placeholder="Email" aria-label="Email"><input class="input" id="acP" type="password" autocomplete="${create ? "new-password" : "current-password"}" placeholder="${create ? "Password (6 or more characters)" : "Password"}" aria-label="Password"><p class="small ac-msg" id="acMsg" aria-live="polite"></p></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:4px">${create ? "" : `<button class="btn ghost sm" id="acReset">Forgot password?</button>`}<div class="spacer"></div><button class="btn" data-close>Cancel</button><button class="btn primary" id="acGo">${create ? "Create account" : "Sign in"}</button></div>
+    ${navigator.standalone ? "" : `<div class="ac-or"><span>or</span></div><button class="btn ac-google" id="acG">Continue with Google</button>`}`, (s, close) => {
+    const E = () => $("#acE", s).value.trim(), P = () => $("#acP", s).value, msg = t => { const m = $("#acMsg", s); m.textContent = t; m.className = "small ac-msg bad"; };
+    const go = fn => { if (!E()) return msg("Enter your email."); $$("button", s).forEach(b => b.disabled = true); Account.run(fn).then(ok => { $$("button", s).forEach(b => b.disabled = false); if (ok) { close(); if (route().v === "more") render(); } }); };
+    $("#acGo", s).onclick = () => go((A, auth) => create ? A.createUserWithEmailAndPassword(auth, E(), P()) : A.signInWithEmailAndPassword(auth, E(), P()));
+    $("#acP", s).addEventListener("keydown", e => { if (e.key === "Enter") $("#acGo", s).click(); });
+    $("#acG", s) && ($("#acG", s).onclick = () => go((A, auth) => A.signInWithPopup(auth, new A.GoogleAuthProvider())));
+    $("#acReset", s) && ($("#acReset", s).onclick = () => { if (!E()) return msg("Enter your email first, then choose Forgot password."); Account.run(async (A, auth) => { await A.sendPasswordResetEmail(auth, E()); }).then(ok => { if (ok) { const m = $("#acMsg", s); m.className = "small ac-msg"; m.textContent = "Check your email for a link to reset your password."; } }); });
+  });
 }
+Account.run = async function (fn) {
+  const out = $("#acMsg");
+  try { if (!(await FB.load())) throw { code: "auth/network-request-failed" }; await fn(FB.mods.authM, FB.auth); if (out) out.textContent = ""; return true; }
+  catch (e) { if (out) { out.textContent = authMsg(e); out.className = "small ac-msg bad"; } return false; }
+};
 { const rs = renderSettings; renderSettings = function (...a) {
     const out = rs.apply(this, a);
     try {
-      const h = [...$$("#view h3")].find(x => /Sync between devices/.test(x.textContent)); const anchor = h ? h.closest(".panel") : null;
-      const wrap = document.createElement("div"); wrap.className = "v55-panels"; wrap.innerHTML = accountPanelHtml() + coachPanelHtml();
-      if (anchor) anchor.parentElement.insertBefore(wrap, anchor); else ($("#view") || document.body).appendChild(wrap);
-      const re = () => { if (route().v === "more") render(); };
-      const E = () => $("#acE").value.trim(), P = () => $("#acP").value;
-      $("#acRetry") && ($("#acRetry").onclick = () => { FB.err = ""; FB.load().then(re); re(); });
-      $("#acIn") && ($("#acIn").onclick = () => Account.run((A, auth) => A.signInWithEmailAndPassword(auth, E(), P())));
-      $("#acNew") && ($("#acNew").onclick = () => Account.run((A, auth) => A.createUserWithEmailAndPassword(auth, E(), P())));
-      $("#acReset") && ($("#acReset").onclick = () => { if (!E()) { const m = $("#acMsg"); m.textContent = "Enter your email first."; m.className = "small ac-msg bad"; return; } Account.run(async (A, auth) => { await A.sendPasswordResetEmail(auth, E()); toast("Check your email for a reset link"); }); });
-      $("#acG") && ($("#acG").onclick = () => Account.run((A, auth) => A.signInWithPopup(auth, new A.GoogleAuthProvider())));
-      $("#acP") && $("#acP").addEventListener("keydown", e => { if (e.key === "Enter") $("#acIn").click(); });
+      /* the GitHub card: token steps tucked away like the rest of Settings */
+      const gh = [...$$("#view .panel")].find(x => /^Sync between devices/.test(((x.querySelector("h3") || {}).textContent || "").trim()));
+      if (gh) { const ol = gh.querySelector("ol.steps"); if (ol && !ol.closest("details")) { const d = document.createElement("details"); d.className = "gh-steps"; d.innerHTML = `<summary class="small">How to get a token</summary>`; ol.before(d); d.appendChild(ol); }
+        if (FB.configured()) { const h = gh.querySelector("h3"); if (h) h.textContent = "GitHub sync"; const p0 = gh.querySelector("p.small.muted"); if (p0 && gh.querySelector("#tok")) p0.textContent = FB.user ? "You’re already syncing through your account, so you don’t need this." : "An older way to sync, using a GitHub token on each device. If you sign in with an account above, you don’t need this."; } }
+      if (!FB.configured()) return out;
+      const tmp = document.createElement("div"); tmp.innerHTML = accountCardHtml(); const card = tmp.firstElementChild;
+      const group = [...$$("#view .setgroup")].find(g => /Sync and data/.test((g.querySelector("h2") || {}).textContent || ""));
+      if (group) group.querySelector(".sg-body").prepend(card);
+      else { const sync = [...$$("#view > .panel")].find(p => /^Sync between devices/.test(((p.querySelector("h3") || {}).textContent || "").trim())); sync ? sync.before(card) : ($("#view") || document.body).appendChild(card); }
+      $("#acRetry") && ($("#acRetry").onclick = () => { FB.err = ""; FB.load().then(() => route().v === "more" && render()); render(); });
+      $("#acIn") && ($("#acIn").onclick = () => signInModal(false));
+      $("#acNew") && ($("#acNew").onclick = () => signInModal(true));
       $("#acSync") && ($("#acSync").onclick = () => Cloud.now(true));
       $("#acOut") && ($("#acOut").onclick = async () => { await FB.mods.authM.signOut(FB.auth); toast("Signed out. Your data stays on this device."); });
-      $("#acWipe") && ($("#acWipe").onclick = () => modal(`<h3>Delete your cloud copy?</h3><p class="muted" style="margin:8px 0 16px">This removes your synced data from the cloud. Everything on this device stays. Your other devices keep their own copies too.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close>Cancel</button><button class="btn primary danger" id="wipeGo">Delete cloud copy</button></div>`, (s, close) => { $("#wipeGo", s).onclick = async () => { try { await Cloud.wipe(); toast("Cloud copy deleted"); } catch { toast("Couldn’t delete it. Try again online."); } close(); }; }));
-      $("#aiKs") && ($("#aiKs").onclick = () => { const v = $("#aiK").value.trim(); if (!v) return; LS.set("ai_key", v); toast("Key saved on this device"); re(); });
-      $("#aiKx") && ($("#aiKx").onclick = () => { LS.del("ai_key"); toast("Key removed"); re(); });
+      $("#acWipe") && ($("#acWipe").onclick = () => modal(`<h3>Delete your cloud copy?</h3><p class="small muted" style="margin:6px 0 16px">This removes your synced data from the cloud. Everything on this device stays, and your other devices keep their own copies.</p><div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" data-close>Cancel</button><button class="btn primary danger" id="wipeGo">Delete cloud copy</button></div>`, (s, close) => { $("#wipeGo", s).onclick = async () => { try { await Cloud.wipe(); toast("Cloud copy deleted"); } catch { toast("Couldn’t delete it. Try again when you’re online."); } close(); }; }));
     } catch (e) { console.warn(e); }
     return out; }; }
 
 /* ---------- start Firebase quietly after the app is up ---------- */
-setTimeout(() => { if (!FB.configured()) return; FB.load().then(ok => { if (ok && FB.user) Cloud.now(); if (!ST && !$(".scrim") && ["more", "home"].includes(route().v)) render(); }); }, 900);
+setTimeout(() => { if (!FB.configured()) return; FB.load().then(ok => { if (ok && FB.user) Cloud.now(); if (!ST && !$(".scrim") && route().v === "more") render(); }); }, 900);
 
 /* ===================== v54 · fixes and speed =====================
    Head start: finishing “Blood types from zero” unlocks ABO and Rh typing too. */
