@@ -5,7 +5,14 @@
 window.LABDECK_CONFIG = {
   // Step 2 of SETUP.md: paste the firebaseConfig object from the Firebase console here.
   // Leave it as null and LabDeck works exactly as before, with no accounts and no coach.
-  firebase: null,
+  firebase: {
+  apiKey: "AIzaSyCeGBxfnOUUMBCh3prnfqkPUPZVJw-044g",
+  authDomain: "labdeck-ac718.firebaseapp.com",
+  projectId: "labdeck-ac718",
+  storageBucket: "labdeck-ac718.firebasestorage.app",
+  messagingSenderId: "739624661258",
+  appId: "1:739624661258:web:10ee5608d6d3631f7b8af3"
+};
 
   // Step 5 of SETUP.md: your reCAPTCHA Enterprise site key, which turns on App Check.
   // The coach needs this; sign-in and sync work without it.
