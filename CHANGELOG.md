@@ -1,5 +1,16 @@
 # LabDeck changelog
 
+## 56.1
+
+### Fixed
+- **Pop-ups are back to their normal size.** In 56.0, the rule that stops pop-ups from scrolling sideways also replaced their maximum width (640 px). On a computer they stretched across the whole screen, and on a phone the bottom sheets lost their edge-to-edge fit. The sideways-scroll protection stays; the width override is gone.
+- On touch screens, a tapped tile could lose its shadow. Fixed.
+
+### Checked
+A visual comparison against 55.1, pixel by pixel, in light and dark mode, on a phone and a computer:
+- Every main screen, 22 pop-ups, every study mode and all 24 games.
+- Everything is identical except the two pop-ups whose wording changed on purpose (Storage protection and Sign in).
+
 ## 56.0
 
 ### Sync

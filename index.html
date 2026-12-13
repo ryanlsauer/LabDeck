@@ -3393,10 +3393,10 @@ body{background-image:none!important;background-attachment:scroll!important}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--paper-line) 1px,transparent 1px),linear-gradient(90deg,var(--paper-line) 1px,transparent 1px);background-size:26px 26px}
 /* Hover: quick and light on a mouse; no stuck “lifted” tiles after a tap on a phone */
 @media (hover:hover){.btn,.ttile,.hubcard,.hubrec,.tubeitem,.opt,.mode,a.a3deck.dtile,.a3row.hubtile{transition-duration:.12s!important}}
-@media (hover:none){.ttile:hover,.hubcard:hover,.hubrec:hover,.tubeitem:hover,a.a3deck.dtile:hover,.a3row.hubtile:hover,.mode:hover{transform:none!important;box-shadow:inherit}}
+@media (hover:none){.ttile:hover,.hubcard:hover,.hubrec:hover,.tubeitem:hover,a.a3deck.dtile:hover,.a3row.hubtile:hover,.mode:hover{transform:none!important}}
 /* Pop-ups and study screens never scroll sideways */
 .scrim,.modal,.study{overflow-x:hidden}
-.modal{overscroll-behavior:contain;max-width:calc(100vw - 16px)}
+.modal{overscroll-behavior:contain}
 .modal input,.modal select,.modal textarea{max-width:100%;min-width:0;box-sizing:border-box}
 @supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:44px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}}
 .ac-priv{margin-top:14px;line-height:1.45}
@@ -3516,7 +3516,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "56.0";
+const APP_VERSION = "56.1";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
