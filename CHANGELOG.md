@@ -1,5 +1,24 @@
 # LabDeck changelog
 
+## 60.0: lesson polish
+
+### Graphics, calmer and classier
+Every graphic now uses the same quiet line-art style: fine ink lines with a gentle hand-drawn wobble, your violet, a single warm clay accent for anything red, and clean labels in the app’s own font. Colors that carry meaning, like tube caps in the order of draw, keep their real colors.
+
+### Nothing jumps
+A step’s graphic stays in place, faint and blurred, on that step’s recall and question screens, so your place on the screen doesn’t shift when you move on.
+
+### Pick up at the checkpoint
+If you finish every step of a lesson but stop before the checkpoint, reopening it offers **Skip to the checkpoint**. Slips you made earlier still count toward the “first try” headline.
+
+### Memory hooks
+- The memory hooks inside lessons now appear in your **Memory hooks** bank, unlocked by the lesson that teaches them. That adds 24 hooks, such as CADET and SnNout; ones already in the library aren’t duplicated.
+- A new lightbulb icon in the lesson toolbar adds a memory hook. Highlight text first to fill it in.
+
+### Also
+- The Sources box on the results screen is now the same width as the other boxes.
+- Every add-on is now isolated, so if one ever fails to load, LabDeck still starts normally.
+
 ## 59.0: modules, part 3
 
 ### Hematology, rewritten

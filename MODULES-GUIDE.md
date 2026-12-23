@@ -63,11 +63,24 @@ Lines starting with `<!--` are notes for you and are ignored, like the unit divi
 - Leave out `why:`, `key:`, `hook:` or `diagram:` when there’s nothing worth saying.
 - In lessons from this file, your blanks are exactly what students see; LabDeck doesn’t add extra ones.
 
+## Graphics
+
+Graphics are drawn by LabDeck’s code, and the file decides **where** they go. A `diagram:` line on a step shows that graphic above the step’s text; it stays faintly in place on the step’s recall and question screens so nothing jumps, and it reappears in “Picture it again” before the checkpoint.
+
+- **Move a graphic:** cut its `diagram:` line and paste it under another step, in the same lesson or a different one.
+- **Remove one:** delete the line.
+- **Reuse one:** add the same `diagram:` line to another step.
+- **New graphics** (a new drawing) need a code change. Ask for them by name, describe what it should show, and they’ll become available as a new `diagram:` value.
+
+Use them sparingly: one where a picture explains faster than a sentence, not one per step.
+
 ## What you can change
 
 Everything inside an existing lesson: its title, minutes and “Explain it” prompt, and its steps. You can add, remove or reorder steps, rewrite text, move blanks, and change questions, answers, explanations, key points, memory hooks and diagrams.
 
-Brand-new lessons (a new `id:`) aren’t supported yet, because each lesson also has a place in your course map. If you add one, Settings reports it and LabDeck ignores it.
+Not yet from this file: adding brand-new lessons, deleting lessons, moving a lesson to another course, combining lessons, or reordering lessons and courses. Those live in your course map (the program structure in the code), so they need a code change for now. If you add a lesson with a new `id:`, Settings reports it and LabDeck ignores it.
+
+Renaming works: change the `#` title line and the new name shows everywhere the lesson appears.
 
 ## If something’s wrong
 

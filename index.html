@@ -3472,6 +3472,35 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .dg-recap .dg{margin:0 0 12px}
 .dg-svg .dg-nl{stroke:#5B3F99;stroke-width:2.4;fill:none}
 .dg-svg .dg-gran{stroke:none}
+
+/* ===================== v60 · diagrams as calm line art ===================== */
+.dg-svg{--dg-ink:color-mix(in srgb,var(--ink) 72%,transparent);--dg-accent:var(--violet);--dg-paper:var(--surface);
+  --dg-tint-1:color-mix(in srgb,var(--violet) 9%,var(--surface));--dg-tint-2:color-mix(in srgb,var(--violet) 20%,var(--surface));--dg-tint-3:color-mix(in srgb,var(--violet) 40%,var(--surface));
+  --dg-clay:#C8664A;--dg-warm-1:color-mix(in srgb,var(--dg-clay) 14%,var(--surface));--dg-warm-2:color-mix(in srgb,var(--dg-clay) 32%,var(--surface));--dg-warm-3:var(--dg-clay)}
+.dg{margin:-4px -4px 18px;padding:14px 12px 12px;border-radius:18px;background:color-mix(in srgb,var(--violet) 3%,var(--surface));border:1px solid var(--line-2)}
+.dg figcaption{margin:10px 4px 0;font-size:.84rem;line-height:1.45;color:var(--ink-3)}
+.dg-svg .dg-s{stroke:var(--dg-ink);stroke-width:1.45}
+.dg-svg .dg-thin{stroke-width:1.1}
+.dg-svg .dg-hi{fill:var(--dg-tint-1);stroke:var(--violet)}
+.dg-svg .dg-card{fill:var(--dg-paper)}
+.dg-svg .dg-glass{fill:var(--dg-paper)}
+.dg-svg .dg-blood{fill:var(--dg-clay);opacity:.85}
+.dg-svg .dg-fibrin{stroke:var(--dg-clay)}
+.dg-svg .dg-nl{stroke:var(--violet)}
+.dg-svg .dg-nuc{stroke:var(--violet)}
+.dg-svg .dg-warn{stroke:var(--violet)}
+.dg-svg .dg-bad{stroke:var(--dg-clay)}
+.dg-svg .dg-t{font-family:var(--font-body);font-weight:500;fill:var(--ink-2);letter-spacing:-.005em;stroke:color-mix(in srgb,var(--violet) 3%,var(--surface))}
+.dg-svg .dg-b{font-weight:650;fill:var(--ink)}
+.dg-svg .dg-h{font-weight:700;fill:var(--ink)}
+.dg-svg .dg-m{fill:var(--ink-3);font-weight:450}
+.dg-svg .dg-acc,.dg-svg .dg-num{fill:var(--violet);font-weight:650}
+.dg-svg .dg-badt{fill:var(--dg-clay)}
+.dg-svg .dg-warnt{fill:var(--violet)}
+/* a step’s diagram stays in place, faint, on its recall and question screens */
+.dg.dg-ghost{opacity:.2;filter:blur(1.6px) saturate(.6);pointer-events:none;user-select:none}
+/* Sources matches the width of the other boxes */
+.lsrc2{display:block;width:100%;max-width:none;box-sizing:border-box}
 .mod-probs{margin:10px 0 0;padding-left:1.1em;font-size:.85rem;line-height:1.45;color:var(--ink-2)}.mod-probs li+li{margin-top:4px}.mod-probs b{color:var(--bad)}
 </style></head><body><div id="app"></div><script>
 /* ===================== v53.2 · smoother scrolling =====================
@@ -3588,7 +3617,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "59.0";
+const APP_VERSION = "60.0";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -17024,7 +17053,7 @@ setTimeout(() => retireGitHub(false), 2500);
 const DG = (() => {
   let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const j = (v, a = 1.2) => +(v + (rnd() - .5) * 2 * a).toFixed(1);
-  const defs = `<defs><filter id="dgr" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+  const defs = `<defs><filter id="dgr" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G"/></filter>
     <marker id="dga" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5 1.5 8.5 5 1.5 8.5" class="dg-s" fill="none" stroke-width="1.6"/></marker></defs>`;
   const box = (x, y, w, h, cls = "dg-s", fill = "") => { const r = 7; const p = `M${j(x + r)} ${j(y)} L${j(x + w - r)} ${j(y)} Q${x + w} ${y} ${j(x + w)} ${j(y + r)} L${j(x + w)} ${j(y + h - r)} Q${x + w} ${y + h} ${j(x + w - r)} ${j(y + h)} L${j(x + r)} ${j(y + h)} Q${x} ${y + h} ${j(x)} ${j(y + h - r)} L${j(x)} ${j(y + r)} Q${x} ${y} ${j(x + r)} ${j(y)}Z`; return `<path d="${p}" class="${cls}" ${fill ? `style="fill:${fill}"` : ""}/>`; };
   const line = (x1, y1, x2, y2, cls = "dg-s", arrow = false) => { const mx = (x1 + x2) / 2 + (rnd() - .5) * 4, my = (y1 + y2) / 2 + (rnd() - .5) * 4; return `<path d="M${j(x1, .6)} ${j(y1, .6)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${j(x2, .6)} ${j(y2, .6)}" class="${cls}" fill="none" ${arrow ? 'marker-end="url(#dga)"' : ""}/>`; };
@@ -17562,6 +17591,77 @@ function lessonContentCard() {
 /* In lessons written in modules.md, the author’s blanks are final: no extra blanks are added on recall. */
 try { if (typeof moreBlanks === "function") { const mb2 = moreBlanks; moreBlanks = function (text, ...a) { return MOD_TEXTS.has(text) ? text : mb2.call(this, text, ...a); }; } } catch { }
 
+/* ===================== v60 · lesson polish ===================== */
+/* ---------- diagrams: one calm palette (ink, violet, a warm clay), applied to every diagram ---------- */
+function dgTone(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), L = (mx + mn) / 2, d = mx - mn, s = d === 0 ? 0 : (L > .5 ? d / (2 - mx - mn) : d / (mx + mn));
+  let h = 0; if (d) h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) * 60 : mx === g ? ((b - r) / d + 2) * 60 : ((r - g) / d + 4) * 60;
+  if (L > .94 && s < .5) return "var(--dg-paper)";
+  if (s > .3 && (h < 30 || h > 325)) return L > .8 ? "var(--dg-warm-1)" : L > .6 ? "var(--dg-warm-2)" : "var(--dg-warm-3)";
+  if (s > .3 && h >= 30 && h < 70) return L > .75 ? "var(--dg-warm-1)" : "var(--dg-warm-2)";
+  return L > .82 ? "var(--dg-tint-1)" : L > .66 ? "var(--dg-tint-2)" : L > .45 ? "var(--dg-tint-3)" : "var(--dg-accent)";
+}
+const dgPalette = svg => svg.replace(/fill:\s*(#[0-9a-fA-F]{6})/g, (m, hex) => "fill:" + dgTone(hex));
+try { DIAGRAMS.draw.keep = true; } catch { }           // tube cap colors are the lesson itself
+try { const dh = diagramHtml; diagramHtml = function (key, ...a) { const out = dh.call(this, key, ...a); const d = DIAGRAMS[key]; return d && !d.keep ? dgPalette(out) : out; }; } catch (e) { console.warn("LabDeck: a lesson add-on didn’t load", e); }
+
+/* ---------- steady screens: a step’s diagram stays put (faint) on its recall and question screens ---------- */
+try { const dl = decorateLesson; decorateLesson = function (l) {
+    dl.call(this, l);
+    try {
+      const st = ST.stage, isRead = st.querySelector(".bootcard") && !st.querySelector("input.blankin") && !st.querySelector("#opts");
+      if (isRead) { const f = st.querySelector(".bootcard .dg:not(.dg-ghost)"); ST.curDg = f ? f.dataset.dg : null; }
+      else if (ST.curDg && !st.querySelector(".dg") && (st.querySelector("input.blankin") || st.querySelector("#opts"))) {
+        const ghost = diagramHtml(ST.curDg).replace('<figure class="dg"', '<figure class="dg dg-ghost" aria-hidden="true"');
+        const card = st.querySelector(".bootcard"), label = st.querySelector(":scope > .steplabel");
+        if (card && st.querySelector("input.blankin")) card.insertAdjacentHTML("afterbegin", ghost);
+        else if (label) label.insertAdjacentHTML("afterend", ghost);
+      }
+      if (!st.querySelector(".bootcard, #opts")) ST.curDg = null;
+      /* remember that every step is done, so the lesson can reopen at its checkpoint */
+      if (/Ready for your checkpoint/i.test(st.textContent)) { const P = prep(); P.lessons = P.lessons || {}; const r = P.lessons[l.id] = P.lessons[l.id] || {}; if (!r.stepsDone) { r.stepsDone = Date.now(); r.slips = LESSON_SLIPS.id === l.id ? LESSON_SLIPS.n : 0; saveMeta(); } }
+      /* toolbar: add to memory hooks */
+      const top = ST.el.querySelector(".study-top"); if (top && !top.querySelector("#hkAdd")) { const g = top.querySelector("#gAdd"); const b = document.createElement("button"); b.className = "btn ghost icon"; b.id = "hkAdd"; b.setAttribute("aria-label", "Add to memory hooks"); b.title = "Add to memory hooks (select text first to fill it in)"; b.innerHTML = icon("bulb"); b.onclick = () => addHookFromLesson(l); if (g) g.before(b); else top.insertBefore(b, top.querySelector("#sr")); }
+    } catch (e) { console.warn(e); } }; } catch (e) { console.warn("LabDeck: a lesson add-on didn’t load", e); }
+
+/* ---------- reopening a lesson whose steps are done goes straight to the checkpoint, if you like ---------- */
+try { const sl = startLesson; startLesson = function (l, jump, ...a) {
+    const r = l && ((prep().lessons || {})[l.id] || {});
+    if (!jump && l && l.beats && r.stepsDone && !r.done) {
+      modal(`<h3>Pick up where you left off?</h3><p class="small muted" style="margin:6px 0 16px">You finished every step of “${esc(l.title)}”. Go straight to the checkpoint, or start again from the top.</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="rsTop">Start from the top</button><button class="btn primary" id="rsCp">Skip to the checkpoint</button></div>`, (s, close) => {
+        $("#rsCp", s).onclick = () => { close(); try { l._ready = false; prepBootLesson(l); } catch { } LESSON_SLIPS = { id: l.id, n: r.slips || 0 }; sl.call(this, l, true); };
+        $("#rsTop", s).onclick = () => { close(); delete r.stepsDone; saveMeta(); sl.call(this, l, false, ...a); };
+      });
+      return;
+    }
+    return sl.call(this, l, jump, ...a); }; } catch (e) { console.warn("LabDeck: a lesson add-on didn’t load", e); }
+
+/* ---------- memory hooks from lessons join the hook bank, unlocked by their lesson ---------- */
+function syncLessonHooks() {
+  if (typeof HOOK_LIB === "undefined" || typeof BEAT_NOTES === "undefined") return;
+  const known = new Set(HOOK_LIB.map(h => String(h.phrase || h.title || "").toLowerCase().slice(0, 24)));
+  LESSONS.forEach(l => (l.beats || []).forEach(b => {
+    const n = BEAT_NOTES.get(b[0]); const text = n && n.hook && String(n.hook).trim(); if (!text) return;
+    const ci = text.indexOf(":"), phrase = (ci > 0 && ci < 60 ? text.slice(0, ci) : text).trim(), rest = ci > 0 && ci < 60 ? text.slice(ci + 1).trim() : "";
+    const key = phrase.toLowerCase().slice(0, 24); const id = "lesson-" + cyrb(phrase);
+    if (known.has(key) && !HOOK_LIB.some(h => h.id === id)) return;
+    let h = HOOK_LIB.find(x => x.id === id);
+    if (!h) { h = { id, title: phrase.length > 40 ? l.title : phrase, items: rest ? rest.replace(/\.$/, "").split(/,\s*(?:and\s+)?|\s+and\s+/).map(x => x.trim()).filter(Boolean).slice(0, 10) : [], ordered: false, phrase, note: text, fromLesson: 1 }; HOOK_LIB.push(h); known.add(key); }
+    if (typeof STARTER_LESSONS !== "undefined") { const ls = STARTER_LESSONS[id] = STARTER_LESSONS[id] || []; if (!ls.includes(l.id)) ls.push(l.id); }
+  }));
+}
+/* lesson hooks are sayings, so when one is saved to your bank it’s stored as a “rule or saying” hook */
+try { const ss = Store.save; Store.save = function (key, val, ...a) {
+    if (key === "meta") try { ((val && val.hooks) || []).forEach(h => { if (h && String(h.libId || "").startsWith("lesson-") && h.method !== "rule") { const lib = HOOK_LIB.find(x => x.id === h.libId); h.method = "rule"; if (!h.items || !h.items.length) h.items = [(lib && lib.note) || h.phrase]; } }); } catch { }
+    return ss.call(this, key, val, ...a); }; } catch (e) { console.warn("LabDeck: a lesson add-on didn’t load", e); }
+function addHookFromLesson(l) {
+  const sel = String(window.getSelection ? window.getSelection() : "").trim();
+  const shown = ST && ST.stage && (ST.stage.querySelector(".bhook, .hookbox, [class*=hook] p") || {}).textContent;
+  const text = sel || (shown || "").trim();
+  hookModal({ title: text ? text.split(":")[0].slice(0, 60) : l.title, items: [], ordered: true, method: "rule", phrase: text, words: [], images: [], palace: "home", note: `From the lesson “${l.title}”` });
+}
+
 /* ===================== v54 · fixes and speed =====================
    Head start: finishing “Blood types from zero” unlocks ABO and Rh typing too. */
 try { if (GAME_REQ.abo && !GAME_REQ.abo.includes("b-abo")) GAME_REQ.abo.unshift("b-abo"); } catch { }
@@ -17599,6 +17699,6 @@ async function boot() {
   if (Sync.on()) Sync.now();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => { });
 }
-loadModulesFile().finally(() => boot());
+loadModulesFile().finally(() => { try { syncLessonHooks(); } catch (e) { console.warn(e); } boot(); });
 
 </script></body></html>
