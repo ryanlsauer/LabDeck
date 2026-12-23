@@ -2,7 +2,7 @@
 
 A free study app for Medical Laboratory Science students, built around the Sentara RMH School of Medical Laboratory Science program. It runs in any modern browser on a phone or a computer, works offline, and keeps your progress on your own device. There are no ads or fees, and accounts are optional (see [SETUP.md](SETUP.md)).
 
-Version 56.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
+Version 58.0. See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ---
 
@@ -131,10 +131,11 @@ Your level, your week in review, badges (173), focus time, a 14-day review chart
 
 ## Install and update
 
-LabDeck is a single web page hosted on GitHub Pages. The repository holds `index.html` (the whole app), `sw.js` (offline support), `labdeck-config.js` (account settings), `firestore.rules` (database security), `manifest.webmanifest`, the icons (`icon-192.png`, `apple-touch-icon.png`), `LabDeck-Widget.js` (the optional iPhone widget), this README and the documents below.
+LabDeck is a single web page hosted on GitHub Pages. The repository holds `index.html` (the whole app), `sw.js` (offline support), `labdeck-config.js` (account settings), `firestore.rules` (database security), `manifest.webmanifest`, the icons (`icon-192.png`, `apple-touch-icon.png`), `LabDeck-Widget.js` (the optional iPhone widget), `modules.md` (all lesson content, editable), `.nojekyll` (lets GitHub Pages serve modules.md), this README and the documents below.
 
 | File | What it’s for |
 |---|---|
+| [MODULES-GUIDE.md](MODULES-GUIDE.md) | Editing lessons in `modules.md` |
 | [SETUP.md](SETUP.md) | Turning on accounts and sync |
 | [WIDGET.md](WIDGET.md) | The iPhone calendar widget |
 | [PRIVACY.md](PRIVACY.md) | What data LabDeck keeps and where |

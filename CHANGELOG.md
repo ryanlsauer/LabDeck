@@ -1,5 +1,48 @@
 # LabDeck changelog
 
+## 58.0: modules, part 2
+
+### Edit your lessons yourself
+- Every lesson now lives in **modules.md** in your repository. Edit it on GitHub, commit, and every device updates the next time LabDeck opens. Progress is kept, because lessons are matched by id. See **MODULES-GUIDE.md**.
+- You can change titles, steps, blanks, questions, answers, explanations, key points, memory hooks and diagrams, and add, remove or reorder steps.
+- LabDeck checks the file on start-up. A lesson with a mistake keeps its built-in version, and **Settings → Your program → Lesson content** lists each problem with its line number and how to fix it. The same card can download the current lessons as modules.md.
+- If the file is missing or you’re offline, lessons use the last copy the device saw, or the built-in content.
+- Needs an empty **.nojekyll** file in the repository so GitHub Pages serves modules.md as-is.
+
+### Fixed
+- Checkpoint questions with calculated numbers could show a wrong option identical to the right answer (for example “0.9 g” twice), so tapping the duplicate was marked wrong. Duplicates are now removed. Checked across 4,338 generated questions.
+
+### Tested
+- modules.md reproduces all 96 lessons and 847 steps exactly: every question, explanation, key point, memory hook and diagram.
+- Edits, planted mistakes, diagram changes and a missing file all behave as described.
+- All lessons, study modes and games pass.
+
+## 57.0: modules, part 1
+
+### A calmer, clearer lesson screen
+- A centered reading column with larger, easier text, and buttons that stay within thumb reach on a phone.
+- Each step is labeled **Read**, **Recall it** or **Apply it** instead of a repeated instruction sentence.
+- Blanks look like a line to write on; a right answer gets a clear green “That’s right.”
+- The lesson title appears once, without the “Bootcamp:” prefix.
+- The “in a row” streak pill no longer covers the lesson title.
+
+### Hand-drawn diagrams, right where each idea is taught
+Eleven diagrams, drawn in a sketched style that matches LabDeck’s colors in light and dark mode. On iPhone and Mac they use the handwriting fonts built into your device. They cover:
+- order of draw, and the three testing phases
+- hemostasis in three steps, and the coagulation cascade with what the PT and aPTT cover
+- the blood cell family tree, and ABO antigens vs. antibodies
+- a Levey-Jennings chart showing 1-3s and 2-2s, and the Gram stain step by step
+- a 1:5 dilution, red cell size by MCV, and the three parts of a urinalysis
+
+### Blanks test ideas, not filler words
+Steps no longer ask you to recall words like “before,” “called,” “line” or “bleeding” when they have a real term to recall instead. The extra blank LabDeck adds on recall steps now skips filler words too. Every key point and memory hook stays attached to its step.
+
+### Tested
+- All 149 lessons, every study mode and all 24 games.
+- Phone layouts, and the “first try” headline for slips, clean runs and retakes.
+
+**Known issue:** one rare error appeared once in random-tap testing while the ID flowcharts game was open. It didn’t reproduce in repeated tests on this or the previous version.
+
 ## 56.1
 
 ### Fixed

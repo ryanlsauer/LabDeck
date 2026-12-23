@@ -3401,6 +3401,63 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:44px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}}
 .ac-priv{margin-top:14px;line-height:1.45}
 .ac-priv .linkbtn{font-size:inherit}
+/* ===================== v57 · lesson screens ===================== */
+.lessonmode #stage{max-width:640px;margin-left:auto;margin-right:auto}
+.lessonmode .studyhead{margin:0 0 2px}
+.lessonmode .studyhead b{display:none}
+.lessonmode .studyhead small{font-size:.72rem;letter-spacing:.06em}
+/* step label: Read / Recall it / Apply it */
+.coach.steplabel{display:inline-flex;align-self:flex-start;width:max-content;max-width:100%;align-items:center;gap:7px;margin:10px 0 10px;padding:5px 11px 5px 9px;border-radius:999px;font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:var(--violet-soft);color:var(--violet-ink)}
+.coach.steplabel::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.coach.steplabel[data-kind=recall]{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:color-mix(in srgb,var(--warn) 80%,var(--ink))}
+.coach.steplabel[data-kind=apply]{background:color-mix(in srgb,var(--good) 15%,var(--surface));color:color-mix(in srgb,var(--good) 85%,var(--ink))}
+/* the reading card */
+.lessonmode .bootcard{padding:26px 24px 24px;border-radius:22px;background:var(--surface);border:1px solid var(--line-2);box-shadow:0 1px 0 var(--line),0 14px 30px -24px rgba(33,27,48,.35)}
+.lessonmode .bootcard .tp{font-size:1.14rem;line-height:1.62;letter-spacing:-.003em;color:var(--ink)}
+@media (max-width:420px){.lessonmode .bootcard{padding:22px 18px 20px}.lessonmode .bootcard .tp{font-size:1.08rem}}
+/* blanks look like a line to write on */
+.lessonmode .blankin{border:0;border-bottom:2.5px solid color-mix(in srgb,var(--violet) 55%,transparent);border-radius:6px 6px 2px 2px;background:var(--violet-soft);padding:2px 6px;font:inherit;font-weight:700;color:var(--violet-ink);min-height:1.5em}
+.lessonmode .blankin.ok{border-bottom-color:var(--good);background:var(--good-soft);color:var(--good)}
+.lessonmode .blankin.bad{border-bottom-color:var(--bad);background:var(--bad-soft)}
+/* feedback reads as a result, not a footnote */
+.lessonmode #rfb .coach{display:flex;align-items:center;gap:8px;margin:14px 0 2px;padding:11px 14px;border-radius:14px;font-size:.95rem}
+.lessonmode #rfb .coach.good{background:var(--good-soft);color:var(--good)}
+.lessonmode #rfb .coach.good::before{content:"✓";font-weight:900}
+/* buttons stay within thumb reach on a phone */
+@media (max-width:700px){.lessonmode #stage>.row:last-child{position:sticky;bottom:0;z-index:2;margin-top:16px;padding:14px 0 calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 34%)}}
+.lessonmode #stage>.row:last-child{margin-top:18px}
+/* streak pill: below the content during lessons, never over the title */
+.in-lesson .combo-burst{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- hand-drawn diagrams ---------- */
+.dg{margin:-6px -6px 18px;padding:12px 10px 10px;border-radius:16px;background:color-mix(in srgb,var(--violet) 5%,var(--surface));border:1px dashed color-mix(in srgb,var(--violet) 28%,transparent)}
+.dg-svg{display:block;width:100%;height:auto;max-height:340px;--dg-ink:var(--ink);--dg-soft:color-mix(in srgb,var(--violet) 22%,var(--surface))}
+.dg figcaption{margin:8px 4px 0;font-size:.86rem;line-height:1.45;color:var(--ink-2)}
+.dg-svg .dg-s{stroke:var(--dg-ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.dg-svg .dg-card{fill:var(--surface)}
+.dg-svg .dg-hi{fill:color-mix(in srgb,var(--violet) 14%,var(--surface));stroke:var(--violet)}
+.dg-svg .dg-glass{fill:color-mix(in srgb,var(--surface) 80%,#cfe3f2)}
+.dg-svg .dg-thin{stroke-width:1.2}
+.dg-svg .dg-thick{stroke-width:3.2}
+.dg-svg .dg-wall{stroke-width:2.8}
+.dg-svg .dg-nuc{stroke:#6B3FC9;stroke-width:2.2}
+.dg-svg .dg-brk{stroke:var(--violet);stroke-width:2}
+.dg-svg .dg-blood{fill:#B5302A;opacity:.82;stroke:none}
+.dg-svg .dg-fibrin{stroke:#C0392B;stroke-width:1.6;fill:none;stroke-dasharray:5 3}
+.dg-svg .dg-grid{stroke-width:1.2;fill:none}
+.dg-svg .dg-faint{stroke:var(--ink-3);opacity:.45;stroke-dasharray:2 4}
+.dg-svg .dg-warn{stroke:#E39A2D;stroke-dasharray:6 4}
+.dg-svg .dg-bad{stroke:#D6453D;stroke-dasharray:6 4}
+.dg-svg .dg-ring{fill:none;stroke-width:2;stroke-dasharray:none}
+.dg-svg .dg-t{paint-order:stroke;stroke:color-mix(in srgb,var(--violet) 5%,var(--surface));stroke-width:3.5px;stroke-linejoin:round;fill:var(--ink);font-family:"Chalkboard SE","Noteworthy","Bradley Hand","Segoe Print","Comic Neue",var(--font-body);font-size:12px}
+.dg-svg .dg-b{font-weight:700}
+.dg-svg .dg-h{font-weight:800;font-size:15px}
+.dg-svg .dg-m{fill:var(--ink-3)}
+.dg-svg .dg-num{font-weight:800;font-size:13px;fill:var(--violet)}
+.dg-svg .dg-acc{fill:var(--violet);font-weight:700}
+.dg-svg .dg-badt{fill:#C0392B;font-weight:700}
+.dg-svg .dg-warnt{fill:#B8731B;font-weight:700}
+.mod-probs{margin:10px 0 0;padding-left:1.1em;font-size:.85rem;line-height:1.45;color:var(--ink-2)}.mod-probs li+li{margin-top:4px}.mod-probs b{color:var(--bad)}
 </style></head><body><div id="app"></div><script>
 /* ===================== v53.2 · smoother scrolling =====================
    Many small page watchers react to changes on the page. Instead of each one re-running on every tiny
@@ -3516,7 +3573,7 @@ Object.assign(ICONS, {
 });
 
 /* ---------- state ---------- */
-const APP_VERSION = "56.1";
+const APP_VERSION = "58.0";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -16943,6 +17000,409 @@ async function retireGitHub(manual) {
 }
 setTimeout(() => retireGitHub(false), 2500);
 
+/* ===================== v57 · modules: diagrams, cleaner steps, better blanks ===================== */
+/* ---------- hand-drawn diagram kit ----------
+   Shapes get a slight wobble from an SVG displacement filter; text uses the handwriting fonts
+   already on Apple devices (Chalkboard SE, Noteworthy), with plain fallbacks elsewhere. Colors
+   follow the app's theme through CSS classes, so diagrams work in light and dark mode. */
+const DG = (() => {
+  let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const j = (v, a = 1.2) => +(v + (rnd() - .5) * 2 * a).toFixed(1);
+  const defs = `<defs><filter id="dgr" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <marker id="dga" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1.5 1.5 8.5 5 1.5 8.5" class="dg-s" fill="none" stroke-width="1.6"/></marker></defs>`;
+  const box = (x, y, w, h, cls = "dg-s", fill = "") => { const r = 7; const p = `M${j(x + r)} ${j(y)} L${j(x + w - r)} ${j(y)} Q${x + w} ${y} ${j(x + w)} ${j(y + r)} L${j(x + w)} ${j(y + h - r)} Q${x + w} ${y + h} ${j(x + w - r)} ${j(y + h)} L${j(x + r)} ${j(y + h)} Q${x} ${y + h} ${j(x)} ${j(y + h - r)} L${j(x)} ${j(y + r)} Q${x} ${y} ${j(x + r)} ${j(y)}Z`; return `<path d="${p}" class="${cls}" ${fill ? `style="fill:${fill}"` : ""}/>`; };
+  const line = (x1, y1, x2, y2, cls = "dg-s", arrow = false) => { const mx = (x1 + x2) / 2 + (rnd() - .5) * 4, my = (y1 + y2) / 2 + (rnd() - .5) * 4; return `<path d="M${j(x1, .6)} ${j(y1, .6)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${j(x2, .6)} ${j(y2, .6)}" class="${cls}" fill="none" ${arrow ? 'marker-end="url(#dga)"' : ""}/>`; };
+  const circ = (cx, cy, r, cls = "dg-s", fill = "") => `<ellipse cx="${j(cx, .5)}" cy="${j(cy, .5)}" rx="${j(r, r * .06)}" ry="${j(r, r * .06)}" class="${cls}" ${fill ? `style="fill:${fill}"` : ""}/>`;
+  const t = (x, y, s, cls = "dg-t", anchor = "middle", size) => `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}" ${size ? `style="font-size:${size}px"` : ""}>${s}</text>`;
+  const svg = (w, h, body, label) => { seed = 7; return `<svg viewBox="0 0 ${w} ${h}" class="dg-svg" role="img" aria-label="${label}">${defs}<g filter="url(#dgr)">${body.shapes || ""}</g>${body.text || ""}</svg>`; };
+  return { box, line, circ, t, svg, j };
+})();
+const CAP = { culture: "#E9B949", blue: "#8EC5F0", red: "#D6453D", gold: "#E8B33A", green: "#3FA463", lav: "#A88BE0", gray: "#A3A7B0", pink: "#E6739F", purple: "#6B3FC9", amber: "#E39A2D", water: "#BFE0F5" };
+
+const DIAGRAMS = {
+  draw: { cap: "Order of draw: each tube’s additive can’t carry over into the tubes after it.", svg() {
+    const { box, line, t, svg } = DG; let s = "", x = "";
+    const tubes = [["culture", "Cultures", "sterile first"], ["blue", "Light blue", "citrate"], ["red", "Red / gold", "serum"], ["green", "Green", "heparin"], ["lav", "Lavender", "EDTA"], ["gray", "Gray", "fluoride"]];
+    tubes.forEach(([c, n, sub], i) => { const cx = 32 + i * 59;
+      if (c === "culture") { s += box(cx - 15, 46, 30, 66, "dg-s dg-glass"); s += box(cx - 11, 36, 22, 12, "dg-s", CAP.culture); }
+      else { s += box(cx - 10, 50, 20, 64, "dg-s dg-glass"); s += box(cx - 12, 38, 24, 14, "dg-s", c === "red" ? CAP.red : CAP[c]); if (c === "red") s += box(cx - 12, 38, 12, 14, "dg-s", CAP.gold); s += `<path d="M${cx - 9} 96 L${cx + 9} 96 L${cx + 9} 106 Q${cx} 116 ${cx - 9} 106Z" class="dg-blood"/>`; }
+      x += t(cx, 26, i + 1, "dg-t dg-num") + t(cx, 132, n, "dg-t dg-b", "middle", 11) + t(cx, 146, sub, "dg-t dg-m", "middle", 10.5); });
+    s += line(20, 166, 340, 166, "dg-s", true); x += t(20, 182, "first", "dg-t dg-m", "start", 11) + t(340, 182, "last", "dg-t dg-m", "end", 11);
+    return svg(360, 190, { shapes: s, text: x }, "Order of draw: blood cultures, light blue, red or gold, green, lavender, gray"); } },
+
+  phases: { cap: "Every result passes through three phases. Most errors happen before the sample reaches the analyzer.", svg() {
+    const { box, line, t, svg } = DG; let s = "", x = "";
+    const P = [["Before", "pre-analytical", ["order", "identify", "collect", "transport"]], ["During", "analytical", ["run the test", "run QC"]], ["After", "post-analytical", ["report", "call criticals", "interpret"]]];
+    P.forEach(([h, sub, items], i) => { const bx = 8 + i * 120; s += box(bx, 22, 104, 118, i === 0 ? "dg-s dg-hi" : "dg-s dg-card"); if (i < 2) s += line(bx + 106, 80, bx + 118, 80, "dg-s", true);
+      x += t(bx + 52, 44, h, "dg-t dg-h") + t(bx + 52, 60, sub, "dg-t dg-m", "middle", 10.5) + items.map((it, k) => t(bx + 14, 82 + k * 15, "· " + it, "dg-t", "start", 11.5)).join(""); });
+    x += t(12, 160, "↑ most errors happen here", "dg-t dg-acc", "start", 12);
+    return svg(360, 170, { shapes: s, text: x }, "Three phases of testing: pre-analytical, analytical, post-analytical"); } },
+
+  hemostasis: { cap: "Hemostasis in three steps: a platelet plug, a fibrin mesh that locks it, then cleanup.", svg() {
+    const { box, line, circ, t, svg } = DG; let s = "", x = "";
+    [0, 1, 2].forEach(i => { const bx = 6 + i * 118; s += box(bx, 18, 110, 118, "dg-s dg-card"); s += `<path d="M${bx + 8} 98 L${bx + 44} 98 M${bx + 66} 98 L${bx + 102} 98" class="dg-s dg-thick"/>`; });
+    for (let k = 0; k < 7; k++) s += circ(30 + (k % 4) * 9, 86 - Math.floor(k / 4) * 9, 4.5, "dg-s", CAP.lav);
+    for (let k = 0; k < 7; k++) s += circ(148 + (k % 4) * 9, 86 - Math.floor(k / 4) * 9, 4.5, "dg-s", CAP.lav);
+    [[136, 70, 186, 96], [140, 96, 184, 70], [134, 82, 190, 84], [150, 66, 172, 100]].forEach(a => s += line(...a, "dg-fibrin"));
+    [[262, 90], [276, 80], [292, 92], [308, 82]].forEach(([cx, cy]) => s += circ(cx, cy, 3.5, "dg-s", CAP.lav));
+    s += line(266, 76, 276, 70, "dg-fibrin") + line(296, 74, 306, 68, "dg-fibrin") + line(284, 86, 292, 78, "dg-fibrin");
+    x += t(61, 40, "1 · Platelet plug", "dg-t dg-b", "middle", 11.5) + t(61, 56, "primary", "dg-t dg-m", "middle", 10.5) + t(61, 124, "soft, temporary", "dg-t", "middle", 11);
+    x += t(179, 40, "2 · Fibrin mesh", "dg-t dg-b", "middle", 11.5) + t(179, 56, "secondary: factors", "dg-t dg-m", "middle", 10.5) + t(179, 124, "thrombin → fibrin", "dg-t", "middle", 11);
+    x += t(297, 40, "3 · Cleanup", "dg-t dg-b", "middle", 11.5) + t(297, 56, "fibrinolysis", "dg-t dg-m", "middle", 10.5) + t(297, 124, "plasmin → D-dimer", "dg-t", "middle", 11);
+    return svg(360, 150, { shapes: s, text: x }, "Hemostasis: platelet plug, fibrin mesh, fibrinolysis"); } },
+
+  cascade: { cap: "The aPTT checks the intrinsic and common pathways; the PT checks the extrinsic and common pathways.", svg() {
+    const { box, line, t, svg } = DG; let s = "", x = "";
+    const node = (cx, cy, label, cls = "dg-s dg-card", w = 64) => { s += box(cx - w / 2, cy - 12, w, 24, cls); x += t(cx, cy + 4.5, label, "dg-t dg-b", "middle", 12); };
+    node(80, 34, "XII"); node(80, 70, "XI"); node(80, 106, "IX + VIII", "dg-s dg-card", 76);
+    node(280, 70, "TF + VII", "dg-s dg-card", 76);
+    node(180, 142, "X + V", "dg-s dg-hi"); node(180, 178, "II → thrombin", "dg-s dg-hi", 112); node(180, 214, "I → fibrin", "dg-s dg-hi", 96);
+    s += line(80, 46, 80, 58, "dg-s", true) + line(80, 82, 80, 94, "dg-s", true) + line(96, 118, 150, 136, "dg-s", true) + line(268, 82, 210, 136, "dg-s", true) + line(180, 154, 180, 166, "dg-s", true) + line(180, 190, 180, 202, "dg-s", true);
+    s += `<path d="M18 22 L10 22 L10 226 L18 226" class="dg-s dg-brk"/>` + `<path d="M342 58 L350 58 L350 226 L342 226" class="dg-s dg-brk"/>`;
+    x += t(80, 14, "intrinsic", "dg-t dg-m", "middle", 11) + t(280, 50, "extrinsic", "dg-t dg-m", "middle", 11) + t(180, 124, "common", "dg-t dg-m", "middle", 11);
+    x += t(28, 246, "aPTT: intrinsic + common", "dg-t dg-acc", "start", 11.5) + t(334, 246, "PT: extrinsic + common", "dg-t dg-acc", "end", 11.5);
+    return svg(360, 254, { shapes: s, text: x }, "Coagulation cascade: intrinsic, extrinsic and common pathways, with PT and aPTT coverage"); } },
+
+  lineage: { cap: "Every blood cell starts as a stem cell in the marrow, then follows the myeloid or lymphoid line.", svg() {
+    const { box, line, circ, t, svg } = DG; let s = "", x = "";
+    s += circ(180, 26, 14, "dg-s", "var(--dg-soft)"); x += t(180, 52, "stem cell", "dg-t dg-b", "middle", 11.5);
+    s += line(170, 56, 96, 78, "dg-s", true) + line(190, 56, 266, 78, "dg-s", true);
+    s += box(46, 80, 100, 22, "dg-s dg-hi") + box(214, 80, 104, 22, "dg-s dg-card"); x += t(96, 95, "myeloid", "dg-t dg-b", "middle", 12) + t(266, 95, "lymphoid", "dg-t dg-b", "middle", 12);
+    const kids = [[22, "RBC"], [62, "platelets"], [102, "granulocytes"], [146, "monocyte"]];
+    kids.forEach(([cx, n], k) => { s += line(96, 104, cx + 8, 124, "dg-s dg-thin"); x += t(cx + 8, k % 2 ? 190 : 176, n, "dg-t", "middle", 10.5); });
+    s += circ(30, 140, 10, "dg-s", "#F2A7A0") + circ(30, 140, 4, "dg-s dg-thin", "#FBE3E0");
+    s += circ(64, 136, 3, "dg-s", CAP.lav) + circ(72, 144, 3, "dg-s", CAP.lav) + circ(78, 134, 3, "dg-s", CAP.lav);
+    s += circ(110, 140, 12, "dg-s", "#F6E7EE") + `<path d="M102 138 q3 -6 6 0 q3 6 6 0 q3 -6 5 1" class="dg-s dg-nuc" fill="none"/>`;
+    s += circ(154, 140, 13, "dg-s", "#E9E6F5") + `<path d="M147 134 q10 -4 12 4 q-4 4 -2 10 q-8 2 -10 -6z" class="dg-s" style="fill:#9C8FD6"/>`;
+    [[236, "B cell"], [276, "T cell"], [316, "NK cell"]].forEach(([cx, n]) => { s += line(266, 104, cx, 124, "dg-s dg-thin") + circ(cx, 140, 11, "dg-s", "#E6EEF9") + circ(cx, 140, 8.5, "dg-s", "#6F7FCB"); x += t(cx, 176, n, "dg-t", "middle", 10.5); });
+    return svg(360, 200, { shapes: s, text: x }, "Hematopoiesis: stem cell to myeloid and lymphoid lines"); } },
+
+  abo: { cap: "Your plasma carries antibodies against the ABO antigens your red cells don’t have.", svg() {
+    const { box, circ, t, svg } = DG; let s = "", x = "";
+    x += t(40, 18, "type", "dg-t dg-m", "middle", 11) + t(150, 18, "on red cells", "dg-t dg-m", "middle", 11) + t(280, 18, "in plasma", "dg-t dg-m", "middle", 11);
+    const rows = [["A", ["A"], "anti-B"], ["B", ["B"], "anti-A"], ["AB", ["A", "B"], "none"], ["O", [], "anti-A + anti-B"]];
+    const ag = (kind, cx, cy) => kind === "A" ? `<path d="M${cx} ${cy - 4} l4 7 h-8z" class="dg-s" style="fill:${CAP.purple}"/>` : `<rect x="${cx - 3.5}" y="${cy - 3.5}" width="7" height="7" class="dg-s" style="fill:${CAP.pink}"/>`;
+    rows.forEach(([ty, ags, ab], i) => { const y = 44 + i * 40;
+      s += box(18, y - 15, 44, 30, ty === "O" ? "dg-s dg-hi" : "dg-s dg-card"); x += t(40, y + 6, ty, "dg-t dg-h", "middle", 15);
+      s += circ(150, y, 15, "dg-s", "#F2A7A0");
+      const spots = [[-15, 0], [15, 0], [0, -15], [0, 15], [-11, -11], [11, 11]];
+      if (ags.length) spots.forEach(([dx, dy], k) => s += ag(ags[k % ags.length], 150 + dx, y + dy));
+      else x += t(150, y + 4, "none", "dg-t dg-m", "middle", 10.5);
+      x += t(280, y + 5, ab, ab === "none" ? "dg-t dg-m" : "dg-t dg-b", "middle", 12.5); });
+    x += t(150, 210, "▲ A antigen   ■ B antigen", "dg-t dg-m", "middle", 10.5);
+    return svg(360, 218, { shapes: s, text: x }, "ABO types: antigens on red cells and antibodies in plasma"); } },
+
+  lj: { cap: "A Levey-Jennings chart: one control beyond 3 SD (1-3s), or two in a row beyond the same 2 SD line (2-2s), means reject the run.", svg() {
+    const { line, circ, t, svg } = DG; let s = "", x = "";
+    const Y = sd => 116 - sd * 26, X = i => 52 + i * 21;
+    [[3, "dg-bad"], [2, "dg-warn"], [1, "dg-faint"], [0, "dg-s"], [-1, "dg-faint"], [-2, "dg-warn"], [-3, "dg-bad"]].forEach(([sd, c]) => { s += line(44, Y(sd), 344, Y(sd), "dg-grid " + c); x += t(38, Y(sd) + 4, sd === 0 ? "mean" : (sd > 0 ? "+" : "−") + Math.abs(sd) + "SD", "dg-t dg-m", "end", 10); });
+    const pts = [0.3, -0.6, 0.9, 3.3, -0.2, 0.5, 1.2, -0.9, 0.1, -0.4, 2.3, 2.5, 0.6, -0.3];
+    let d = ""; pts.forEach((v, i) => d += (i ? " L" : "M") + X(i) + " " + Y(v).toFixed(1)); s += `<path d="${d}" class="dg-s dg-thin" fill="none"/>`;
+    pts.forEach((v, i) => s += circ(X(i), Y(v), 3.6, "dg-s", i === 3 ? CAP.red : (i === 10 || i === 11) ? CAP.amber : "var(--dg-ink)"));
+    s += circ(X(3), Y(3.3), 10, "dg-bad dg-ring") + `<ellipse cx="${(X(10) + X(11)) / 2}" cy="${Y(2.4)}" rx="25" ry="11" class="dg-warn dg-ring"/>`;
+    x += t(X(3) + 14, Y(3.3) + 4, "1-3s: reject", "dg-t dg-badt", "start", 11.5) + t((X(10) + X(11)) / 2, Y(2.4) - 15, "2-2s: reject", "dg-t dg-warnt", "middle", 11.5);
+    x += t(194, 210, "control runs over time →", "dg-t dg-m", "middle", 10.5);
+    return svg(360, 218, { shapes: s, text: x }, "Levey-Jennings chart showing 1-3s and 2-2s rule violations"); } },
+
+  gram: { cap: "Gram stain: thick-walled (Gram-positive) cells hold the purple; thin-walled (Gram-negative) cells lose it and take the pink.", svg() {
+    const { box, line, circ, t, svg } = DG; let s = "", x = "";
+    const steps = [["Crystal violet", "stain"], ["Iodine", "lock in"], ["Alcohol", "decolorize"], ["Safranin", "counterstain"]];
+    const pos = [CAP.purple, CAP.purple, CAP.purple, CAP.purple], neg = [CAP.purple, CAP.purple, "#FFFFFF", CAP.pink];
+    steps.forEach(([n, v], i) => { const cx = 92 + i * 72; x += t(cx, 22, n, "dg-t dg-b", "middle", 11) + t(cx, 36, v, "dg-t dg-m", "middle", 10);
+      s += circ(cx - 8, 66, 9, "dg-s dg-wall", pos[i]) + circ(cx + 9, 70, 9, "dg-s dg-wall", pos[i]);
+      s += circ(cx - 8, 118, 8, "dg-s dg-thin", neg[i]) + circ(cx + 9, 122, 8, "dg-s dg-thin", neg[i]);
+      if (i < 3) s += line(cx + 24, 94, cx + 46, 94, "dg-s dg-thin", true); });
+    x += t(10, 72, "Gram +", "dg-t dg-b", "start", 12) + t(10, 86, "thick wall", "dg-t dg-m", "start", 10) + t(10, 124, "Gram −", "dg-t dg-b", "start", 12) + t(10, 138, "thin wall", "dg-t dg-m", "start", 10);
+    x += t(180, 166, "Come In And Stain", "dg-t dg-acc", "middle", 12.5);
+    return svg(360, 176, { shapes: s, text: x }, "Gram stain steps and the colors of Gram-positive and Gram-negative bacteria"); } },
+
+  dilution: { cap: "A 1:5 dilution is 1 part sample in 5 parts total. Multiply the result by 5 to get the real value.", svg() {
+    const { box, line, t, svg } = DG; let s = "", x = "";
+    for (let i = 0; i < 5; i++) s += box(40 + i * 58, 40, 50, 50, "dg-s", i === 0 ? CAP.amber : CAP.water);
+    x += t(65, 70, "1", "dg-t dg-h", "middle", 18) + t(65, 108, "sample", "dg-t", "middle", 11) + t(210, 108, "4 parts diluent", "dg-t", "middle", 11);
+    s += `<path d="M40 122 Q40 130 48 130 L320 130 Q328 130 328 122" class="dg-s dg-brk" fill="none"/>`;
+    x += t(184, 150, "5 parts total = 1:5", "dg-t dg-b", "middle", 13) + t(184, 24, "result × 5 = real value", "dg-t dg-acc", "middle", 12);
+    return svg(360, 160, { shapes: s, text: x }, "A 1 to 5 dilution: one part sample, four parts diluent"); } },
+
+  mcv: { cap: "MCV sorts red cells by size: under 80 fL is small (microcytic), over 100 fL is large (macrocytic).", svg() {
+    const { line, circ, t, svg } = DG; let s = "", x = "";
+    s += line(20, 112, 340, 112, "dg-s"); [[124, "80"], [236, "100"]].forEach(([px, n]) => { s += line(px, 104, px, 120, "dg-s"); x += t(px, 136, n + " fL", "dg-t dg-b", "middle", 11.5); });
+    [[72, 13, "microcytic", "iron deficiency, thalassemia"], [180, 19, "normocytic", "normal size"], [290, 25, "macrocytic", "B12 or folate deficiency"]].forEach(([cx, r, n, why]) => {
+      s += circ(cx, 64, r, "dg-s", "#F2A7A0") + circ(cx, 64, r * .38, "dg-s dg-thin", "#FBE3E0"); x += t(cx, 22 + (25 - r) * 0, n, "dg-t dg-b", "middle", 12) + t(cx, 158, why, "dg-t dg-m", "middle", 10); });
+    return svg(360, 166, { shapes: s, text: x }, "Red cell size by MCV: microcytic, normocytic, macrocytic"); } },
+
+  ua: { cap: "A complete urinalysis has three parts: look at it, test it with a strip, then look under the microscope.", svg() {
+    const { box, line, circ, t, svg } = DG; let s = "", x = "";
+    [0, 1, 2].forEach(i => s += box(8 + i * 118, 18, 108, 118, "dg-s dg-card"));
+    s += `<path d="M48 62 Q62 44 76 62 Q62 80 48 62Z" class="dg-s" style="fill:#FFF4C2"/>` + circ(62, 62, 6, "dg-s", "#E8C64A");
+    s += box(150, 52, 58, 14, "dg-s dg-glass"); ["#F3E27A", "#9FD08A", "#E7A1C4", "#B8A2E6"].forEach((c, k) => s += box(156 + k * 12, 55, 9, 8, "dg-s", c));
+    s += circ(298, 62, 24, "dg-s", "#FFFBEA") + circ(288, 56, 4, "dg-s", "#F2A7A0") + circ(304, 70, 4, "dg-s", "#F2A7A0") + box(290, 60, 18, 6, "dg-s dg-thin", "#E8D9B0");
+    x += t(62, 104, "Physical", "dg-t dg-b", "middle", 12) + t(62, 120, "color, clarity", "dg-t dg-m", "middle", 10.5);
+    x += t(180, 104, "Chemical", "dg-t dg-b", "middle", 12) + t(180, 120, "dipstick pads", "dg-t dg-m", "middle", 10.5);
+    x += t(298, 104, "Microscopic", "dg-t dg-b", "middle", 12) + t(298, 120, "cells, casts, crystals", "dg-t dg-m", "middle", 10.5);
+    return svg(360, 146, { shapes: s, text: x }, "Three parts of a urinalysis: physical, chemical, microscopic"); } }
+};
+/* Where each diagram appears: the first reading step in these lessons whose text matches. */
+const DIAGRAM_PLACES = [
+  ["draw", ["b-collect", "l-collect"], /order of draw/i],
+  ["phases", ["b-orient", "l-lab"], /three phases/i],
+  ["hemostasis", ["b-coag", "l-hemostasis", "w-mt400c"], /soft plug|Primary hemostasis is the platelet plug/i],
+  ["cascade", ["l-hemostasis", "l-coagtests"], /taught in pathways|PT \(prothrombin time\) tests/i],
+  ["lineage", ["l-blood"], /Stem cells split into two lines/i],
+  ["abo", ["b-abo"], /Type A has the A antigen/i],
+  ["lj", ["b-qc", "l-qc"], /Levey-Jennings/i],
+  ["gram", ["b-micro1", "w-mt405"], /crystal violet stains everything purple|safranin, a pink-red dye/i],
+  ["dilution", ["b-dil"], /written as a ratio like 1:5/i],
+  ["mcv", ["b-cbc", "l-rbc"], /MCV is the mean cell volume|MCV = Hct/i],
+  ["ua", ["b-ua", "l-ua1"], /urinalysis has three parts|A good urinalysis starts/i]
+];
+function diagramFor(lessonId, text) {
+  for (const [key, ids, re] of DIAGRAM_PLACES) if (ids.includes(lessonId) && re.test(text)) return key;
+  return null;
+}
+function diagramHtml(key) { const d = DIAGRAMS[key]; return d ? `<figure class="dg" data-dg="${key}">${d.svg()}<figcaption>${esc(d.cap)}</figcaption></figure>` : ""; }
+
+/* ---------- blanks should test ideas, not filler words ---------- */
+const FILLER_BLANKS = new Set("before after called cells cell line lines healing heal breaks break steps step first next then body part parts way place spot times time means makes keeps goes gets takes high low more less most some many much very also only same different right wrong bleeding clotting there here into onto from with without together somewhere something anything everything usually often other others another each every both either whole entire again".split(" "));
+let BLANKS_TIDIED = 0;
+function tidyBeatBlanks(text) {
+  const blanks = [...String(text).matchAll(/\{\{(.+?)\}\}/g)];
+  if (blanks.length < 2) return text;
+  let keep = blanks.filter(m => !FILLER_BLANKS.has(m[1].split("|")[0].trim().toLowerCase())).length;
+  if (!keep) return text;
+  return String(text).replace(/\{\{(.+?)\}\}/g, (all, w) => { if (FILLER_BLANKS.has(w.split("|")[0].trim().toLowerCase())) { BLANKS_TIDIED++; return w.split("|")[0]; } return all; });
+}
+function tidyLesson(l) { if (!l || !Array.isArray(l.beats)) return; l.beats.forEach(b => { if (b && typeof b[0] === "string" && !b._tidy) { const old = b[0]; b[0] = tidyBeatBlanks(b[0]);
+      /* key points and memory hooks are looked up by a step’s text, so they follow the tidied text */
+      if (b[0] !== old) try { if (typeof BEAT_NOTES !== "undefined" && BEAT_NOTES.has(old) && !BEAT_NOTES.has(b[0])) BEAT_NOTES.set(b[0], BEAT_NOTES.get(old)); } catch { } try { Object.defineProperty(b, "_tidy", { value: 1 }); } catch { } } }); }
+function tidyAllLessons() { try { [LESSONS, typeof BOOT !== "undefined" ? BOOT : []].forEach(list => list.forEach(tidyLesson)); } catch (e) { console.warn(e); } }
+tidyAllLessons(); setTimeout(tidyAllLessons, 0);
+/* the recall step can add a second blank on its own; it never picks a filler word now */
+try { if (typeof moreBlanks === "function") { const mb = moreBlanks; moreBlanks = function (...a) { const out = mb.apply(this, a); return typeof out === "string" ? tidyBeatBlanks(out) : out; }; } } catch { }
+/* lesson text can be (re)loaded after start-up, so tidy again right before any lesson opens */
+{ const sl = startLesson; startLesson = function (l, ...a) { tidyLesson(l); return sl.call(this, l, ...a); }; }
+{ const sb = startBootcamp; startBootcamp = function (l, ...a) { tidyLesson(l); return sb.call(this, l, ...a); }; }
+
+/* ---------- the lesson screen: one tidy layout, clear step labels, diagrams in place ---------- */
+const STEP_LABELS = [[/^read|new concept|new idea|^learn/i, "Read", "read"], [/missing|fill in|recall|from memory/i, "Recall it", "recall"], [/apply|check your understanding/i, "Apply it", "apply"]];
+function decorateLesson(l) {
+  if (!ST || !ST.stage) return;
+  const st = ST.stage, first = st.querySelector(":scope > .coach");
+  if (first && !first.dataset.done) {
+    const m = STEP_LABELS.find(([re]) => re.test(first.textContent.trim()));
+    if (m) { first.dataset.done = "1"; first.dataset.kind = m[2]; first.classList.add("steplabel"); first.textContent = m[1]; }
+  }
+  const card = st.querySelector(".bootcard");
+  if (card && !card.querySelector(".dg") && !st.querySelector("input.blankin") && !st.querySelector("#opts")) {
+    const tp = card.querySelector(".tp"); const key = tp && diagramFor(l.id, tp.textContent);
+    if (key) card.insertAdjacentHTML("afterbegin", diagramHtml(key));
+  }
+}
+/* Applied wherever a lesson screen appears, however it was opened (warm-up, skip, retake, from Modules or Today). */
+function lessonFromScreen() {
+  if (!ST) return null;
+  if (ST.lessonRef && ST.lessonRef.id) return ST.lessonRef;
+  if (LESSON_SLIPS && LESSON_SLIPS.id) return LESSONS.find(x => x.id === LESSON_SLIPS.id) || null;
+  return null;
+}
+function styleLessonScreen() {
+  if (!ST || !ST.stage || !ST.stage.querySelector(".bootcard, .studyhead")) return;
+  const l = lessonFromScreen(); if (!l) return;
+  if (!ST.el.classList.contains("lessonmode")) {
+    ST.el.classList.add("lessonmode"); document.body.classList.add("in-lesson");
+    const tt = ST.el.querySelector(".study-top .t"); if (tt) tt.textContent = String(l.title || tt.textContent).replace(/^Bootcamp:\s*/, "");
+  }
+  decorateLesson(l);
+}
+{ const os = openStudy; openStudy = function (...a) {
+    const out = os.apply(this, a);
+    try { if (ST && ST.stage) { const mo = new MutationObserver(() => styleLessonScreen()); mo.observe(ST.stage, { childList: true }); ST.lessonObs = mo; setTimeout(styleLessonScreen, 0); } } catch (e) { console.warn(e); }
+    return out; }; }
+{ const cs = closeStudy; closeStudy = function (...a) { try { document.body.classList.remove("in-lesson"); if (ST && ST.lessonObs) ST.lessonObs.disconnect(); } catch { } return cs.apply(this, a); }; }
+
+/* ===================== v58 · lesson content from modules.md =====================
+   modules.md in the repository is the editable source for every lesson. LabDeck reads it at
+   start-up, checks it, and applies each valid lesson over the built-in copy (which stays as the
+   offline fallback). A lesson with a problem keeps its built-in version; Settings lists the problem
+   with its line number. Lesson ids never change, so progress always carries over. */
+const MODFILE = { status: "builtin", lessons: 0, problems: [], at: 0 };
+const MOD_LESSON_IDS = new Set();
+const DG_BY_LESSON = new Map();          // lesson id → [[plain text prefix, diagram key]]
+const modPlain = t => String(t).replace(/\{\{(.+?)\}\}/g, (m, w) => w.split("|")[0]).replace(/\s+/g, " ").trim();
+
+function parseModules(src) {
+  const out = [], problems = [];
+  const lines = String(src || "").replace(/\r\n?/g, "\n").split("\n");
+  let L = null, step = null, q = null, para = [], inComment = false;
+  const flushPara = () => { if (step && para.length) { step.text = ((step.text ? step.text + " " : "") + para.join(" ")).trim(); } para = []; };
+  const endStep = () => { flushPara(); if (step) { if (q) step.q = q; L.steps.push(step); } step = null; q = null; };
+  const endLesson = () => { if (L) { endStep(); out.push(L); } L = null; };
+  lines.forEach((raw, i) => {
+    const n = i + 1, line = raw.trim();
+    if (inComment) { if (line.includes("-->")) inComment = false; return; }
+    if (line.startsWith("<!--")) { if (!line.includes("-->")) inComment = true; return; }
+    if (line.startsWith("//")) return;
+    let m;
+    if ((m = raw.match(/^#(?!#)\s*(.+)$/))) { endLesson(); L = { title: m[1].trim(), line: n, steps: [], f: {} }; return; }
+    if (!L) return;                                   // text before the first lesson is the file’s introduction
+    if (/^##\s*step\b/i.test(line)) { endStep(); step = { line: n, text: "" }; return; }
+    if (!step) {
+      if ((m = line.match(/^(id|unit|minutes|explain|answer)\s*:\s*(.*)$/i))) { L.f[m[1].toLowerCase()] = m[2].trim(); return; }
+      if (line) problems.push({ line: n, id: L.f.id || L.title, msg: `“${line.slice(0, 50)}” isn’t a lesson setting. Before the first “## Step”, use id:, unit:, minutes:, explain: or answer:.` });
+      return;
+    }
+    if ((m = line.match(/^\?\s*(.+)$/))) { flushPara(); if (q) problems.push({ line: n, id: L.f.id, msg: "A step can have only one question. Start a new “## Step” for another." }); q = { q: m[1].trim(), right: [], wrong: [], line: n }; return; }
+    if (q && (m = line.match(/^\*\s+(.+)$/))) { q.right.push(m[1].trim()); return; }
+    if (q && (m = line.match(/^-\s+(.+)$/))) { q.wrong.push(m[1].trim()); return; }
+    if ((m = line.match(/^(why|key|hook|diagram)\s*:\s*(.*)$/i))) { flushPara(); step[m[1].toLowerCase()] = m[2].trim(); return; }
+    if (!line) { flushPara(); return; }
+    if (q) { problems.push({ line: n, id: L.f.id, msg: `“${line.slice(0, 50)}” comes after the question. Answers start with * (right) or - (wrong); explanations start with why:.` }); return; }
+    para.push(line);
+  });
+  endLesson();
+  return { lessons: out, problems };
+}
+
+/* Check one parsed lesson and turn it into LabDeck’s own shape. Returns null and records problems if it isn’t usable. */
+function checkModuleLesson(L, problems, seen) {
+  const bad = (line, msg) => problems.push({ line, id: L.f.id || L.title, msg });
+  const before = problems.length, id = (L.f.id || "").trim();
+  if (!id) bad(L.line, `Lesson “${L.title}” needs an id: line (for example id: l-coagtests).`);
+  else if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) bad(L.line, `The id “${id}” can only use lowercase letters, numbers and dashes.`);
+  else if (seen.has(id)) bad(L.line, `The id “${id}” is used twice. Each lesson needs its own id.`);
+  const unit = (L.f.unit || "").trim(), known = LESSONS.find(x => x.id === id);
+  const units = new Set([...(typeof UNITS !== "undefined" ? UNITS.map(u => u.id) : []), ...LESSONS.map(x => x.unit)]);
+  if (id && !known) bad(L.line, `LabDeck can’t add new lessons yet, so “${id}” isn’t used. Edit an existing lesson (keep its id) instead.`);
+  if (unit && !units.has(unit)) bad(L.line, `“${unit}” isn’t a unit LabDeck knows. Use one of: ${[...units].join(", ")}.`);
+  const mins = L.f.minutes ? +L.f.minutes : 0; if (L.f.minutes && !(mins > 0 && mins < 120)) bad(L.line, `minutes: should be a number like 8.`);
+  if (!L.steps.length) bad(L.line, `Lesson “${L.title}” has no steps. Add at least one “## Step”.`);
+  const beats = [], notes = [], dg = [];
+  L.steps.forEach(s => {
+    if (!s.text) { bad(s.line, "This step has no text."); return; }
+    const opens = (s.text.match(/\{\{/g) || []).length, closes = (s.text.match(/\}\}/g) || []).length;
+    if (opens !== closes) bad(s.line, "A blank is missing its {{ or }}.");
+    if (/\{\{\s*\}\}/.test(s.text)) bad(s.line, "There’s an empty blank {{ }}.");
+    let q = null;
+    if (s.q) {
+      if (s.q.right.length !== 1) bad(s.q.line, s.q.right.length ? "Only one answer can be marked right with *." : "Mark the right answer with * at the start of its line.");
+      if (s.q.wrong.length < 1) bad(s.q.line, "Add at least one wrong answer, starting with -.");
+      const all = [...s.q.right, ...s.q.wrong].map(x => x.toLowerCase()); if (new Set(all).size !== all.length) bad(s.q.line, "Two answers are the same.");
+      if (s.q.right.length === 1) q = [s.q.q, [s.q.right[0], ...s.q.wrong], 0, s.why || ""];
+    } else if (s.why) bad(s.line, "why: explains a question’s answer, but this step has no question.");
+    if (s.diagram && !(typeof DIAGRAMS !== "undefined" && DIAGRAMS[s.diagram])) bad(s.line, `There’s no diagram called “${s.diagram}”. Available: ${Object.keys(DIAGRAMS).join(", ")}.`);
+    beats.push([s.text, q]); notes.push({ key: s.key || "", hook: s.hook || "" }); dg.push(s.diagram || "");
+  });
+  if (problems.length > before) return null;
+  seen.add(id);
+  return { id, unit: unit || known.unit, title: L.title, mins, explain: L.f.explain ? [L.f.explain, L.f.answer || ""] : null, beats, notes, dg };
+}
+
+function applyModules(list) {
+  const noteByText = new Map();
+  list.forEach(m => m.beats.forEach((b, k) => { const n = m.notes[k]; if (n.key || n.hook) noteByText.set(b[0], { key: n.key, hook: n.hook }); }));
+  list.forEach(m => {
+    let l = LESSONS.find(x => x.id === m.id);
+    if (!l) { l = { id: m.id, unit: m.unit, title: m.title, mins: m.mins || 8, steps: [], quiz: [], terms: [], beats: [] }; if (m.id.startsWith("b-")) { l.boot = 1; try { BOOT.push(l); } catch { } } LESSONS.push(l); }
+    l.title = m.title; l.unit = m.unit; if (m.mins) l.mins = m.mins; if (m.explain) l.explain = m.explain;
+    m.beats.forEach(b => { try { Object.defineProperty(b, "_tidy", { value: 1 }); } catch { } });   // the author chose these blanks
+    l.beats = m.beats; l._ready = false; l.rewritten = 1;
+    m.beats.forEach(b => { if (typeof BEAT_NOTES === "undefined") return; const n = noteByText.get(b[0]); if (n) BEAT_NOTES.set(b[0], n); else BEAT_NOTES.delete(b[0]); });
+    MOD_LESSON_IDS.add(m.id);
+    DG_BY_LESSON.set(m.id, m.beats.map((b, k) => [modPlain(b[0]), m.dg[k]]).filter(x => x[1]));
+  });
+}
+
+/* Diagrams: the file decides for lessons it contains; built-in placements cover the rest. */
+{ const df = diagramFor; diagramFor = function (lessonId, text) {
+    if (MOD_LESSON_IDS.has(lessonId)) {
+      /* match on shared words: the screen can expand abbreviations or split a step into a list */
+      const words = x => String(x).toLowerCase().match(/[a-z0-9%]+/g) || [], seen = new Set(words(text));
+      let best = null, score = 0;
+      (DG_BY_LESSON.get(lessonId) || []).forEach(([p, key]) => { const w = words(p); if (!w.length) return; const r = w.filter(x => seen.has(x)).length / w.length; if (r > score) { score = r; best = key; } });
+      return score >= 0.8 ? best : null; }
+    return df.call(this, lessonId, text); }; }
+
+function loadModulesText(src) {
+  const { lessons, problems } = parseModules(src), seen = new Set(), ok = [];
+  lessons.forEach(L => { const m = checkModuleLesson(L, problems, seen); if (m) ok.push(m); });
+  applyModules(ok);
+  Object.assign(MODFILE, { status: "file", lessons: ok.length, found: lessons.length, problems: problems.sort((a, b) => a.line - b.line), at: Date.now() });
+  return MODFILE;
+}
+async function loadModulesFile() {
+  try {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null; const timer = setTimeout(() => ctl && ctl.abort(), 3500);
+    const r = await fetch("modules.md", { cache: "no-cache", signal: ctl ? ctl.signal : undefined }); clearTimeout(timer);
+    if (!r.ok) { MODFILE.status = r.status === 404 ? "missing" : "error"; return; }
+    loadModulesText(await r.text());
+  } catch (e) { MODFILE.status = "offline"; }
+}
+
+/* Writes today’s lessons out in modules.md format (used to create the file, and by Settings → Download). */
+function exportModules() {
+  const head = `LabDeck lesson content
+======================
+
+This file is the source for every lesson in LabDeck. Edit it on GitHub (pencil icon), commit,
+and every device picks up the change the next time LabDeck opens. See MODULES-GUIDE.md for the format.
+
+`;
+  const unitOrder = []; LESSONS.forEach(l => { if (!unitOrder.includes(l.unit)) unitOrder.push(l.unit); });
+  const notes = typeof BEAT_NOTES !== "undefined" ? BEAT_NOTES : new Map();
+  let s = head;
+  unitOrder.forEach(u => {
+    s += `<!-- ======================= unit: ${u} ======================= -->\n\n`;
+    LESSONS.filter(l => l.unit === u).forEach(l => {
+      s += `# ${l.title}\nid: ${l.id}\nunit: ${l.unit}\n` + (l.mins ? `minutes: ${l.mins}\n` : "");
+      if (Array.isArray(l.explain) && l.explain[0]) s += `explain: ${l.explain[0]}\nanswer: ${l.explain[1] || ""}\n`;
+      s += "\n";
+      (l.beats || []).forEach(b => {
+        s += `## Step\n${b[0]}\n`;
+        const q = b[1]; if (q) { s += `\n? ${q[0]}\n`; q[1].forEach((o, k) => s += `${k === q[2] ? "*" : "-"} ${o}\n`); if (q[3]) s += `why: ${q[3]}\n`; }
+        const n = notes.get(b[0]); if (n && n.key) s += `key: ${n.key}\n`; if (n && n.hook) s += `hook: ${n.hook}\n`;
+        const d = diagramFor(l.id, modPlain(b[0])); if (d) s += `diagram: ${d}\n`;
+        s += "\n";
+      });
+    });
+  });
+  return s;
+}
+
+/* Settings → Your program: where the lesson content came from, and any problems in the file */
+try { const g = SETTINGS_GROUPS.find(x => x[0] === "Your program"); if (g && !g[2].includes("Lesson content")) g[2].push("Lesson content"); } catch { }
+function lessonContentCard() {
+  const st = MODFILE.status, P = MODFILE.problems || [];
+  const right = st === "file" ? (P.length ? `<span class="dot bad"></span>${plural(P.length, "problem")}` : `<span class="dot ok"></span>From modules.md`) : `<span class="dot"></span>Built in`;
+  const msg = st === "file" ? `${plural(MODFILE.lessons, "lesson")} loaded from modules.md.${P.length ? " Lessons with a problem keep their built-in version until it’s fixed:" : ""}`
+    : st === "missing" ? "There’s no modules.md in this copy of LabDeck yet, so lessons use the built-in content. Download one below to start editing (see MODULES-GUIDE.md)."
+    : st === "offline" ? "Couldn’t check modules.md (you may be offline), so lessons use the last copy this device saw, or the built-in content." : "Lessons use the built-in content.";
+  return `<div class="panel" id="modPanel"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>Lesson content</h3><span class="small row" style="gap:6px">${right}</span></div>
+    <p class="small muted">${msg}</p>${P.length ? `<ul class="mod-probs">${P.slice(0, 8).map(p => `<li><b>Line ${p.line}</b>${p.id ? ` (${esc(p.id)})` : ""}: ${esc(p.msg)}</li>`).join("")}</ul>${P.length > 8 ? `<p class="small muted">…and ${P.length - 8} more.</p>` : ""}` : ""}
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="modDl">${icon("download")}Download modules.md</button></div></div>`;
+}
+{ const rs = renderSettings; renderSettings = function (...a) {
+    const out = rs.apply(this, a);
+    try {
+      const tmp = document.createElement("div"); tmp.innerHTML = lessonContentCard(); const card = tmp.firstElementChild;
+      const group = [...$$("#view .setgroup")].find(g => /Your program/.test((g.querySelector("h2") || {}).textContent || ""));
+      if (group) group.querySelector(".sg-body").appendChild(card); else { const v = $("#view"); v && v.appendChild(card); }
+      $("#modDl") && ($("#modDl").onclick = () => { const blob = new Blob([exportModules()], { type: "text/markdown" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "modules.md"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); });
+    } catch (e) { console.warn(e); }
+    return out; }; }
+
+/* Generated questions can produce a wrong option identical to the right answer (randomized numbers).
+   Duplicates are dropped so every option on screen is different and the right one is always right. */
+{ const vi = varyItem; varyItem = function (it) {
+    const r = vi.call(this, it);
+    try {
+      if (Array.isArray(r) && Array.isArray(r[1]) && r[2] >= 0 && r[2] < r[1].length) {
+        const key = o => String(o).trim().toLowerCase(), right = r[1][r[2]], seen = new Set([key(right)]), opts = [right];
+        r[1].forEach((o, k) => { if (k !== r[2] && !seen.has(key(o))) { seen.add(key(o)); opts.push(o); } });
+        if (opts.length !== r[1].length) { const out = r.slice(); out[1] = opts; out[2] = 0; return out; }
+      }
+    } catch { }
+    return r; }; }
+
 /* ===================== v54 · fixes and speed =====================
    Head start: finishing “Blood types from zero” unlocks ABO and Rh typing too. */
 try { if (GAME_REQ.abo && !GAME_REQ.abo.includes("b-abo")) GAME_REQ.abo.unshift("b-abo"); } catch { }
@@ -16980,6 +17440,6 @@ async function boot() {
   if (Sync.on()) Sync.now();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => { });
 }
-boot();
+loadModulesFile().finally(() => boot());
 
 </script></body></html>
