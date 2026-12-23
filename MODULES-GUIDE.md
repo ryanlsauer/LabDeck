@@ -50,7 +50,7 @@ diagram: hemostasis
 | `why:` | Explains the right answer after the student picks. |
 | `key:` | A key point, shown as a highlighted takeaway. |
 | `hook:` | A memory hook (mnemonic or image). |
-| `diagram:` | Shows a diagram above the step: `draw`, `phases`, `hemostasis`, `cascade`, `lineage`, `abo`, `lj`, `gram`, `dilution`, `mcv` or `ua`. |
+| `diagram:` | Shows a diagram above the step. Lab basics: `draw`, `phases`, `dilution`, `lj`, `ua`, `gram`, `abo`. Hematology: `wbc5`, `smear`, `cbc`, `hctspin`, `serum`, `lineage`, `mcv`, `rbcshapes`, `hgbmol`, `hbelectro`, `anemiatree`, `iron`, `leftshift`, `leuk4`. Hemostasis: `hemostasis`, `cascade`. |
 
 Lines starting with `<!--` are notes for you and are ignored, like the unit dividers in the file.
 
@@ -61,6 +61,7 @@ Lines starting with `<!--` are notes for you and are ignored, like the unit divi
 - **Questions should make the student use the idea,** not just recognize it: a short case beats a definition.
 - **Wrong answers should be tempting:** real look-alikes from the same topic, never jokes.
 - Leave out `why:`, `key:`, `hook:` or `diagram:` when there’s nothing worth saying.
+- In lessons from this file, your blanks are exactly what students see; LabDeck doesn’t add extra ones.
 
 ## What you can change
 

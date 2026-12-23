@@ -1,5 +1,32 @@
 # LabDeck changelog
 
+## 59.0: modules, part 3
+
+### Hematology, rewritten
+The 12 core lessons of MT 400 Clinical Hematology, from “Meet the blood cells” to “Leukemia basics,” are rewritten in modules.md:
+- Fuller explanations that include *why* each idea matters at the bench.
+- Blanks on the key terms only.
+- More case-style questions, each with an explanation.
+- Two or three diagrams in every lesson.
+Lesson ids are unchanged, so progress carries over.
+
+### 12 new diagrams
+The five white cells; where to read a smear; a CBC report; a spun tube; plasma vs. serum; red cell shapes; hemoglobin’s four chains; anemia by MCV; iron studies; the four leukemias; neutrophil maturation and the left shift; and hemoglobin electrophoresis. There are now 23 diagrams in all.
+
+### Every screen of a lesson matches
+- The warm-up, checkpoint intro, checkpoint questions and results now share the lesson design.
+- The checkpoint intro shows **Picture it again**, the lesson’s diagrams, right before you’re tested.
+- Blanks size themselves to the word and grow as you type, so letters are never cut off.
+- In lessons from modules.md, the author’s blanks are final; LabDeck no longer adds extra ones.
+
+### Lessons always load
+LabDeck now carries a built-in copy of modules.md. If the live file can’t be read (for example, when the `.nojekyll` file is missing or misnamed), lessons still use the latest content, and Settings explains what to fix.
+
+### Tested
+- All 149 lessons pass.
+- The rewritten lessons load from the file with zero problems.
+- Recall blanks match the author’s choices and fit their boxes.
+
 ## 58.0: modules, part 2
 
 ### Edit your lessons yourself

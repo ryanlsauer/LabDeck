@@ -3818,1022 +3818,733 @@ Herpes-family viruses, like HSV, varicella and EBV, can hide in the body and {{r
 # Meet the blood cells
 id: b-heme1
 unit: mt400
-minutes: 14
-explain: Describe how you’d tell a neutrophil, a lymphocyte and a monocyte apart.
-answer: A neutrophil has a nucleus split into 2 to 5 lobes. A lymphocyte is small with a round dark nucleus and a thin rim of blue cytoplasm. A monocyte is the biggest, with a folded kidney-bean nucleus and gray-blue cytoplasm.
+minutes: 10
+explain: Describe how you’d tell a neutrophil, a lymphocyte and a monocyte apart on a smear.
+answer: A neutrophil has a nucleus split into 2 to 5 lobes and pale pink cytoplasm. A lymphocyte is small, with a round, dark nucleus filling most of the cell and a thin rim of sky-blue cytoplasm. A monocyte is the largest, with a folded or kidney-shaped nucleus and gray-blue cytoplasm that often has vacuoles.
 
 ## Step
-In hematology you look at blood under a microscope on a {{blood smear}}: a drop of blood spread thin on a glass slide and stained with Wright’s stain.
+Hematology starts at the microscope. A {{blood smear}} is a drop of blood spread thin on a glass slide and stained with Wright’s stain, so every cell can be seen and counted.
+diagram: smear
+key: Read and count in the monolayer, just behind the feathered edge.
+
+? Where on a smear do you count cells?
+* Where the cells just stop touching, behind the feathered edge
+- In the thick end, where the drop was placed
+- At the very tip of the feathered edge
+- Anywhere, since the cells are evenly spread
+why: In the monolayer, cells lie side by side. In the thick end they pile up; at the tip they’re distorted.
 
 ## Step
-Red blood cells look like pink discs with a pale center, called {{central pallor}}, because they’re thinner in the middle.
-
-? A red cell with no pale center might be:
-* An abnormal cell called a spherocyte
-- Normal
-- A white cell
-- A platelet
-why: Losing central pallor means the cell has become a sphere. You’ll study why later.
+Red blood cells are pink discs, thinner in the middle than at the edge. That thin middle looks pale, and the pale spot is called {{central pallor}}. It should take up about a third of the cell.
 
 ## Step
-There are five normal white cells. From most to least common: {{neutrophils}}, lymphocytes, monocytes, eosinophils and basophils.
+There are five normal white cells. From most to least common they are {{neutrophils}}, lymphocytes, monocytes, eosinophils and basophils.
+diagram: wbc5
+hook: Never Let Monkeys Eat Bananas: neutrophils, lymphocytes, monocytes, eosinophils, basophils.
 
-? A memory hook for that order is:
-* Never Let Monkeys Eat Bananas
-- Every Good Boy Does Fine
-- My Very Educated Mother
-- Please Excuse My Dear Aunt
-
-## Step
-Neutrophils fight bacteria. Their nucleus is split into 2 to 5 lobes, so they’re also called “{{segs}},” short for segmented.
-
-? A patient with a bacterial infection would likely have more:
-* Neutrophils
-- Basophils
-- Platelets
-- Red cells
+? On a normal adult smear, which white cell do you see most?
+* Neutrophil
+- Lymphocyte
+- Monocyte
+- Eosinophil
+why: Neutrophils are usually 50 to 70% of white cells.
 
 ## Step
-A young neutrophil with a curved, unsplit nucleus is a {{band}}. More bands than normal is called a left shift, and it usually means an active infection.
-
-? “Left shift” on a report means:
-* More young neutrophils than usual
-- Fewer cells
-- The smear was moved left
-- The patient is left-handed
+Neutrophils are the bacteria fighters. Their nucleus is split into 2 to 5 lobes joined by thin strands, so they’re also called {{segs}}, short for segmented.
 
 ## Step
-{{Lymphocytes}} are small round cells with a big dark nucleus and a thin rim of sky-blue cytoplasm. They fight viruses and make antibodies.
+A young neutrophil with a curved, unsplit nucleus is a {{band}}. More bands than usual is a left shift, a sign the marrow is rushing out neutrophils to fight an infection.
 
-? Cytoplasm means:
-* The material inside the cell around the nucleus
-- The nucleus
-- The cell wall
-- The plasma
-why: Cyto means cell. Cytoplasm is the cell’s body outside the nucleus.
+? A smear shows many bands and toxic-looking neutrophils. The likeliest cause is:
+* A bacterial infection
+- A viral cold
+- An allergy
+- Normal aging
+why: Bacterial infection pulls young neutrophils out of the marrow early.
 
 ## Step
-{{Monocytes}} are the biggest normal white cell, with a folded, kidney-bean nucleus. In tissues they become macrophages, the body’s cleanup crew.
+{{Lymphocytes}} are small round cells with a big, dark nucleus and a thin rim of sky-blue cytoplasm. They run immunity: B cells make antibodies, T cells and NK cells kill infected cells.
 
-? The largest normal white cell on a smear is the:
+## Step
+{{Monocytes}} are the largest normal white cell. The nucleus is folded like a kidney bean, and the gray-blue cytoplasm often has small vacuoles. In tissue they become macrophages, the cleanup crew.
+
+? A large cell with a folded nucleus and gray-blue, vacuolated cytoplasm is a:
 * Monocyte
 - Lymphocyte
 - Basophil
-- Neutrophil
+- Band
+why: Size, the folded nucleus and gray-blue cytoplasm point to a monocyte.
 
 ## Step
-{{Eosinophils}} have bright orange-red granules. They go up with allergies and parasite infections.
-
-? A patient with a parasitic worm might show more:
-* Eosinophils
-- Monocytes
-- Bands
-- Platelets
+{{Eosinophils}} carry bright orange-red granules and usually a two-lobed nucleus. They rise with allergies, asthma and parasite infections.
 
 ## Step
-{{Basophils}} are packed with dark purple-black granules. They’re the rarest, under 1%, and release histamine.
-
-? Granules are:
-* Tiny packets of chemicals inside the cytoplasm
-- Nuclei
-- Bacteria
-- Parasites
+{{Basophils}} are the rarest, under 1%. Their dark purple-black granules hold histamine and often hide the nucleus. Many basophils on a smear can point toward chronic myeloid leukemia.
 
 ## Step
-Platelets aren’t full cells. They’re small purple fragments broken off from a giant marrow cell called a {{megakaryocyte}}.
+Platelets aren’t whole cells. They’re small purple fragments broken off a giant marrow cell, the {{megakaryocyte}}. They plug leaks in blood vessels.
 
 ## Step
-A {{differential}}, or “diff,” means counting 100 white cells on a smear and sorting them by type to get percentages.
+A {{differential}}, or “diff,” means counting 100 white cells and sorting them by type to get percentages. Analyzers do it automatically; people check the smear when results look unusual.
 
-? You count 100 white cells and 62 are neutrophils. Neutrophils are:
-* 62%
-- 38%
-- 100%
-- 6.2%
+? Why does a tech still look at smears when analyzers count cells?
+* To confirm flagged or unusual results and see cell shapes
+- Because analyzers can’t count white cells
+- To measure hemoglobin
+- Because smears are faster than analyzers
+why: The analyzer flags; the trained eye confirms abnormal cells and shapes.
 
 # The CBC, line by line
 id: b-cbc
 unit: mt400
-minutes: 14
+minutes: 10
 explain: What does a low hemoglobin with a low MCV and high RDW suggest, and why?
-answer: Iron deficiency anemia. Without enough iron the body makes small (low MCV), pale red cells, and the mix of old normal cells and new small ones raises the RDW.
+answer: It suggests iron deficiency. Without iron, red cells are made small (low MCV) and the newer cells are smaller than the older ones, so the sizes vary (high RDW), and less hemoglobin is made (low Hgb).
 
 ## Step
-The CBC is run on an analyzer using blood from a {{lavender}}-top tube. Lavender tubes contain EDTA, an anticoagulant that keeps cells looking their best.
+The CBC, or complete blood count, is run on an analyzer using blood from a {{lavender}}-top tube. The EDTA in it stops clotting and keeps cells looking their best.
+diagram: cbc
 
 ## Step
-WBC is the white cell count. Normal is about 4.5 to 11.0 ×10³/µL. {{High}} often means infection or inflammation.
+WBC is the white cell count, about 4.5 to 11.0 ×10³/µL. A high count, {{leukocytosis}}, usually means infection or inflammation. A low count is leukopenia.
 
-? A WBC of 18.5 ×10³/µL is:
-* High
-- Low
-- Normal
-- Impossible
-
-## Step
-Hgb is hemoglobin, measured in grams per deciliter (g/dL). A low hemoglobin is the definition of {{anemia}}.
-
-? Hgb 8.1 g/dL in an adult woman (normal 12.0 to 15.5) means:
-* Anemia
-- Infection
-- Dehydration
-- Normal
+? A WBC of 18.5 ×10³/µL is called:
+* Leukocytosis
+- Leukopenia
+- Anemia
+- Thrombocytopenia
+why: High white count = leukocytosis.
 
 ## Step
-Hct is the {{hematocrit}}: the percent of the blood’s volume made of red cells. A quick check is the rule of three: Hct ≈ Hgb × 3.
-
-? Hgb is 13. The Hct should be about:
-* 39%
-- 13%
-- 26%
-- 52%
-why: 13 × 3 = 39.
+Hgb is hemoglobin, in grams per deciliter. A hemoglobin below the reference range is the definition of {{anemia}}. It means less oxygen can be carried.
 
 ## Step
-MCV is the mean cell volume: the average red cell size, in fL. Normal is 80 to 100. Under 80 is {{microcytic}} (small cells).
+Hct is the {{hematocrit}}: the percent of blood volume made of red cells. A quick check is the rule of three: hematocrit is about hemoglobin × 3.
+key: Rule of three: Hct ≈ Hgb × 3. A big mismatch is worth a second look.
 
-? An MCV of 68 fL means the red cells are:
-* Small
-- Large
-- Normal size
-- Missing
-why: Micro means small.
+? Hgb is 12 g/dL. By the rule of three, the Hct should be about:
+* 36%
+- 12%
+- 24%
+- 48%
+why: 12 × 3 = 36.
+
+## Step
+MCV is the average red cell size, in femtoliters. Normal is about 80 to 100 fL. Under 80 is {{microcytic}}, over 100 is macrocytic.
 diagram: mcv
 
 ## Step
-Over 100 fL is {{macrocytic}}, meaning big cells. Big cells often mean low vitamin B12 or folate.
-
-? A patient with MCV 118 fL might be low in:
-* Vitamin B12 or folate
-- Iron
-- Calcium
-- Sodium
+Small cells most often mean {{iron}} deficiency, the most common anemia in the world. Big cells often mean low vitamin B12 or folate.
 
 ## Step
-Small cells most often mean {{iron}} deficiency, the most common anemia in the world.
+MCHC is how concentrated the hemoglobin is inside red cells. A low MCHC means pale, {{hypochromic}} cells. A high MCHC usually means spherocytes, or a sample problem like lipemia or cold agglutinins.
 
 ## Step
-MCHC is how concentrated the hemoglobin is inside red cells. A low MCHC means pale, or {{hypochromic}}, cells.
-
-? “Hypochromic” means:
-* Pale, with less hemoglobin color
-- Very red
-- Large
-- Clumped
-why: Hypo means under; chromic means color.
+RDW measures how much red cells vary in size, called {{anisocytosis}}. A high RDW means a mix of big and small cells, often early in iron deficiency.
 
 ## Step
-RDW measures how different in {{size}} the red cells are. A high RDW means a mix of big and small cells.
+PLT is the platelet count, about 150 to 450 ×10³/µL. A low count, {{thrombocytopenia}}, raises the risk of bleeding. Always check the smear for clumps, which falsely lower the count.
+
+? An unexpectedly low platelet count with no bleeding. First step:
+* Check the smear for platelet clumps
+- Report it as critical right away
+- Repeat the hemoglobin
+- Ask for a new lavender tube without looking
+why: Clumped platelets are counted as fewer, larger particles. The smear tells you if it’s real.
 
 ## Step
-PLT is the platelet count. Normal is about 150 to 450 ×10³/µL. Too {{low}} raises the risk of bleeding.
+Putting it together: low Hgb, low MCV and a high RDW is the classic pattern of {{iron deficiency}} anemia.
 
-? Platelets of 40 ×10³/µL means:
-* Low, with bleeding risk
-- High, with clotting risk
-- Normal
-- Infection
-
-## Step
-Putting it together: low Hgb, low MCV and high RDW is the classic pattern of {{iron deficiency}} anemia.
-
-? Low Hgb and a high MCV. First thought?
-* B12 or folate deficiency
-- Iron deficiency
-- Infection
-- Normal
+? Low Hgb, MCV 72 fL, RDW high. Most likely:
+* Iron deficiency anemia
+- B12 deficiency
+- Acute blood loss from an hour ago
+- Thalassemia trait with normal RDW
+why: Small cells plus varied sizes is the iron deficiency picture.
 
 # Blood and where it comes from
 id: l-blood
 unit: mt400
 minutes: 9
 explain: Explain the difference between plasma and serum.
-answer: Plasma comes from anticoagulated blood and still has clotting factors, including fibrinogen. Serum is left after blood clots, so fibrinogen and other factors have been used up.
+answer: Plasma is the liquid part of blood that was kept from clotting, so it still has its clotting factors. Serum is the liquid left after blood clots, so the clotting factors were used up in the clot.
 
 ## Step
-Blood is {{plasma}} (about 55%, mostly water with proteins, salts and nutrients) plus cells (about 45%).
-
-? Plasma makes up about how much of blood?
-* 55%
-- 10%
-- 90%
-- 25%
-why: Cells are the other ~45%.
+Blood is {{plasma}} plus cells. Plasma is about 55% of the volume: mostly water carrying proteins, salts, sugars and hormones. The cells make up the other 45%.
+diagram: hctspin
 
 ## Step
-Spin {{anticoagulated}} blood and you get plasma on top. Let blood {{clot}} and you get serum, which is plasma without the clotting factors.
+Spin {{anticoagulated}} blood and you get plasma on top. Let blood clot first and the liquid on top is serum: plasma without the clotting factors.
+diagram: serum
+key: Serum = plasma minus the clotting factors.
 
-? Serum differs from plasma because it lacks:
-* Clotting factors like fibrinogen
-- Water
-- Glucose
-- Electrolytes
-why: Clotting uses up fibrinogen.
-
-## Step
-The {{hematocrit}} is the percent of blood volume made of red cells, about 40–50% in adults.
-
-? Hematocrit measures:
-* The percent of blood that is red cells
-- Hemoglobin concentration
-- White cell count
-- Plasma proteins
-why: It’s the packed red cell fraction.
+? Which specimen is used for most coagulation tests?
+* Citrated plasma
+- Serum
+- Whole clotted blood
+- EDTA serum
+why: Coag tests measure clotting factors, so they need plasma where the factors are still there.
 
 ## Step
-All blood cells come from {{hematopoietic stem cells}} in the bone marrow, a process called hematopoiesis.
-
-? Where are adult blood cells made?
-* Bone marrow
-- Liver
-- Spleen
-- Kidney
-why: Marrow is the adult factory.
+The {{hematocrit}} is the percent of blood volume made of red cells, about 40 to 50% in adults. In the spun tube, it’s the red layer.
 
 ## Step
-Stem cells split into two lines: {{myeloid}} (red cells, platelets, granulocytes, monocytes) and {{lymphoid}} (lymphocytes).
+All blood cells come from {{hematopoietic stem cells}} in the bone marrow. Making blood cells is called hematopoiesis.
 
-? Lymphocytes come from the:
-* Lymphoid line
-- Myeloid line
-- Erythroid line
-- Megakaryocyte line
-why: Everything else is myeloid.
+## Step
+Stem cells split into two lines: {{myeloid}}, which makes red cells, platelets, granulocytes and monocytes, and lymphoid, which makes lymphocytes.
 diagram: lineage
 
-## Step
-{{Erythropoietin}} (EPO), made by the kidneys when oxygen is low, tells the marrow to make more red cells.
-
-? Which organ makes erythropoietin?
-* Kidney
-- Liver
-- Bone marrow
-- Spleen
-why: Kidneys sense low oxygen.
+? Platelets come from which cell line?
+* Myeloid
+- Lymphoid
+- Both equally
+- Neither: they come from the spleen
+why: Megakaryocytes, which shed platelets, are myeloid.
 
 ## Step
-Red cells live about {{120 days}}; platelets about 7–10 days; neutrophils only hours in the blood.
-
-? Red cell lifespan:
-* About 120 days
-- About 7 days
-- About 1 year
-- About 24 hours
-why: That’s why A1c reflects ~3 months.
+{{Erythropoietin}}, or EPO, is a hormone made by the kidneys when oxygen is low. It tells the marrow to make more red cells. That’s why kidney disease often causes anemia.
 
 ## Step
-Old red cells are removed by the {{spleen}}, which recycles iron and turns heme into bilirubin.
+Red cells live about {{120 days}}. Platelets last 7 to 10 days, and neutrophils only hours in the blood before moving into tissue.
 
-? Heme is broken down into:
-* Bilirubin
-- Urea
-- Creatinine
-- Albumin
-why: Bilirubin is the yellow pigment of jaundice.
+? Why do neutrophil counts change so fast during an infection?
+* They spend only hours in the blood
+- They live 120 days
+- The spleen stores them for months
+- EPO controls them
+why: A short life in the blood means counts respond quickly.
+
+## Step
+Old red cells are removed by the {{spleen}}. Their iron is recycled to make new red cells, and the heme is turned into bilirubin.
 
 ## Step
 A {{CBC}} counts and sizes the cells: WBC, RBC, hemoglobin, hematocrit, indices and platelets, often with a differential.
 
-? A CBC is drawn in which tube?
-* Lavender (EDTA)
-- Light blue
-- Gold
-- Gray
-why: EDTA preserves cell shape.
-key: Serum = plasma minus the clotting factors.
-
 # RBC indices and morphology
 id: l-rbc
 unit: mt400
-minutes: 11
+minutes: 10
 explain: Explain how the MCV classifies an anemia and give an example of each class.
-answer: MCV is average cell size. Under 80 fL is microcytic, like iron deficiency; 80 to 100 is normocytic, like acute blood loss; over 100 is macrocytic, like B12 deficiency.
+answer: Microcytic (MCV under 80 fL), such as iron deficiency or thalassemia; normocytic (80–100 fL), such as acute blood loss or kidney disease; macrocytic (over 100 fL), such as B12 or folate deficiency.
 
 ## Step
-Red cell {{indices}} describe the average red cell: MCV (size), MCH (hemoglobin per cell) and MCHC (hemoglobin concentration).
-
-? MCV tells you the average red cell’s:
-* Size
-- Color
-- Lifespan
-- Shape
-why: Mean cell volume.
+Red cell {{indices}} describe the average red cell: MCV for size, MCH for hemoglobin per cell, and MCHC for how concentrated that hemoglobin is.
 
 ## Step
-{{MCV}} = Hct × 10 ÷ RBC. Normal is about 80–100 fL. Under 80 is microcytic, over 100 is macrocytic.
-
-? MCV of 72 fL is:
-* Microcytic
-- Normocytic
-- Macrocytic
-- Hyperchromic
-why: Below 80 is small.
+{{MCV}} = Hct × 10 ÷ RBC. Normal is about 80 to 100 fL. Under 80 is microcytic, over 100 is macrocytic.
 diagram: mcv
 
-## Step
-{{MCHC}} = Hgb ÷ Hct × 100, normally about 32–36 g/dL. Low means hypochromic (pale); high usually means spherocytes.
+? Hct 30%, RBC 5.0 ×10⁶/µL. The MCV is:
+* 60 fL
+- 30 fL
+- 150 fL
+- 600 fL
+why: 30 × 10 ÷ 5.0 = 60 fL, which is microcytic.
 
-? A high MCHC suggests:
-* Spherocytes
+## Step
+{{MCHC}} = Hgb ÷ Hct × 100, normally about 32 to 36 g/dL. Low means hypochromic, pale cells. High usually means spherocytes, or a sample problem such as lipemia or cold agglutinins.
+key: An MCHC over 37 is a cue to look for spherocytes or a sample problem, not a reason to report.
+
+## Step
+The {{RDW}} measures variation in size, called anisocytosis. It’s often high early in iron deficiency, when new small cells mix with older normal ones.
+
+## Step
+{{Poikilocytosis}} means variation in shape, and the shape often names the cause.
+diagram: rbcshapes
+
+## Step
+{{Schistocytes}} are red cell fragments torn apart in damaged small vessels: DIC, TTP, HUS or mechanical heart valves. Report them promptly: they can signal an emergency.
+
+? Many schistocytes on a smear point to:
+* Red cells being torn in small vessels, as in DIC or TTP
 - Iron deficiency
-- B12 deficiency
-- Normal cells
-why: Spherocytes are dense with no central pallor.
+- A normal newborn
+- Vitamin B12 deficiency
+why: Fragments come from mechanical damage in vessels.
 
 ## Step
-The {{RDW}} measures variation in size (anisocytosis). A high RDW means the cells are mixed sizes, common in early iron deficiency.
-
-? A high RDW means:
-* Variable cell sizes
-- Large cells
-- Pale cells
-- Too many cells
-why: RDW = spread of sizes.
+{{Target cells}} have a bull’s-eye look: extra membrane bunches in the middle. Think liver disease, thalassemia and hemoglobin C.
 
 ## Step
-{{Poikilocytosis}} means variation in shape. The shape often names the cause.
-
-? Poikilocytosis describes changes in red cell:
-* Shape
-- Size
-- Color
-- Number
-why: Poikilo = varied.
+{{Spherocytes}} are small, round and dense, with no pale center. They’re seen in hereditary spherocytosis and in immune hemolysis.
 
 ## Step
-{{Schistocytes}} are fragments sheared in damaged vessels: DIC, TTP, HUS or mechanical valves. They’re an urgent finding.
+Inclusions have meanings: {{Howell-Jolly}} bodies (no spleen), basophilic stippling (lead poisoning, thalassemia), and Heinz bodies (G6PD deficiency, seen only with a supravital stain).
 
-? Schistocytes suggest:
-* Microangiopathic hemolysis (DIC, TTP)
-- Iron deficiency
-- Normal aging
-- Vitamin C deficiency
-why: Red cells torn apart in small vessels.
-
-## Step
-{{Target cells}} have a bull’s-eye look: liver disease, thalassemia and hemoglobin C.
-
-? Target cells are common in:
-* Thalassemia and liver disease
-- Iron overload only
-- Lead poisoning only
-- Normal smears
-why: Extra membrane relative to hemoglobin.
-
-## Step
-{{Inclusions}} have meanings: Howell-Jolly bodies (no spleen), basophilic stippling (lead, thalassemia), Heinz bodies (G6PD; need a supravital stain).
-
-? Howell-Jolly bodies suggest:
-* No functioning spleen
+? Howell-Jolly bodies in a patient suggest:
+* The spleen is missing or not working
 - Lead poisoning
 - Iron deficiency
-- Infection
-why: The spleen normally pits them out.
+- A clumped sample
+why: The spleen normally removes these nuclear remnants.
 
 ## Step
-A {{reticulocyte}} count shows marrow response. High = the marrow is replacing lost cells (bleeding, hemolysis). Low = the marrow isn’t keeping up.
-
-? Anemia with a high retic count points to:
-* Blood loss or hemolysis
-- Marrow failure
-- B12 deficiency
-- Kidney disease
-why: The marrow is working hard to replace cells.
-key: MCV sorts anemias into microcytic, normocytic and macrocytic.
+A {{reticulocyte}} count shows how hard the marrow is working. High means it’s replacing lost cells (bleeding or hemolysis). Low means it isn’t keeping up.
+key: MCV sorts the anemia; the retic count tells whether the marrow is responding.
 
 # Hemoglobin from zero
 id: b-hgb
 unit: mt400
-minutes: 11
+minutes: 9
 explain: Explain the difference between sickle cell trait and sickle cell disease.
-answer: Trait means one Hb S gene and one normal gene; the person is usually healthy but can pass Hb S on. Disease means two Hb S genes, so red cells sickle and cause anemia and painful crises.
+answer: Trait means one sickle gene and one normal gene (Hb AS). People with trait are usually healthy but can pass the gene on. Disease means two sickle genes (Hb SS), so most of the hemoglobin is Hb S, causing anemia and painful sickling crises.
 
 ## Step
-{{Hemoglobin}} is the protein that fills red cells and carries oxygen. Each molecule has four protein chains.
+{{Hemoglobin}} is the protein that fills red cells and carries oxygen. Each molecule is built from four protein chains.
+diagram: hgbmol
 
 ## Step
-Each chain holds a heme group with an {{iron}} atom in the center. The iron grabs oxygen.
-
-? What atom in heme binds oxygen?
-* Iron
-- Calcium
-- Sodium
-- Copper
+Each chain holds a heme group with an {{iron}} atom at its center. The iron is what grabs oxygen in the lungs and lets it go in the tissues.
 
 ## Step
-Adult hemoglobin, Hb {{A}}, has two alpha and two beta chains. Babies make mostly fetal hemoglobin, Hb F.
+Adult hemoglobin, Hb A, has two {{alpha}} and two beta chains. Small amounts of Hb A₂ and fetal hemoglobin, Hb F, are normal in adults.
+
+? Hb A is made of:
+* Two alpha and two beta chains
+- Four alpha chains
+- Two alpha and two gamma chains
+- Two beta and two delta chains
+why: Hb A = α₂β₂. Hb F is α₂γ₂.
 
 ## Step
-Fetal hemoglobin holds oxygen more {{tightly}}, which helps a baby pull oxygen from the mother’s blood.
+Babies make mostly {{fetal hemoglobin}}, Hb F. It holds oxygen more tightly than Hb A, which helps a baby pull oxygen from the mother’s blood. Hb F falls over the first year of life.
 
 ## Step
-In sickle cell disease, one tiny change in the {{beta}} chain makes Hb S. Low oxygen makes Hb S stiffen and bend cells into sickles.
+In sickle cell disease, one change in the {{beta}} chain makes Hb S. When oxygen is low, Hb S stiffens into rods and bends red cells into sickles that block small vessels.
 
-? Sickle cell disease affects which globin chain?
-* Beta
-- Alpha
-- Gamma
-- Delta
-
-## Step
-One Hb S gene plus one normal gene is sickle cell {{trait}}. People with trait are usually healthy but can pass it on.
-
-? Two parents with sickle trait: the chance each child has sickle cell disease is:
-* 25%
-- 50%
-- 0%
-- 100%
-why: Each parent passes Hb S half the time: ½ × ½.
+? Sickle cells form mainly when:
+* Oxygen is low
+- Oxygen is high
+- The patient is well hydrated
+- Hb F is high
+why: Deoxygenated Hb S polymerizes. High Hb F protects against sickling.
 
 ## Step
-{{Thalassemias}} are inherited conditions where the body makes too little of a normal globin chain, so red cells are small and pale.
+One Hb S gene plus one normal gene is sickle cell {{trait}}, Hb AS. People with trait are usually healthy but can pass the gene to their children.
 
 ## Step
-Labs separate hemoglobin types with {{electrophoresis}}, moving them through a gel with electricity.
+{{Thalassemias}} are inherited conditions where the body makes too little of a normal globin chain. Red cells come out small and pale, but the hemoglobin itself is normal.
 
 ## Step
-When hemoglobin breaks down, the heme becomes {{bilirubin}} and the iron is recycled to make new red cells.
+Labs separate hemoglobin types with {{electrophoresis}}: hemoglobins move through a gel at different speeds in an electric field.
+diagram: hbelectro
+
+## Step
+When red cells are broken down, the heme becomes {{bilirubin}}, and the iron is saved and recycled to make new red cells.
+
+? A patient is breaking down red cells too fast. Which rises in the blood?
+* Bilirubin
+- Iron-binding capacity
+- Hb A₂
+- EPO only
+why: Extra heme breakdown makes extra bilirubin.
 
 # Hemoglobin and hemoglobinopathies
 id: l-hgb
 unit: mt400
-minutes: 12
+minutes: 9
 explain: Explain the difference between a hemoglobinopathy and a thalassemia.
-answer: A hemoglobinopathy is a qualitative defect where the globin chain has an abnormal structure, like Hb S. A thalassemia is a quantitative defect where a normal chain is made in reduced amounts.
+answer: A hemoglobinopathy is a change in the structure of a globin chain, such as Hb S. A thalassemia is a decrease in how much of a normal globin chain is made, such as beta thalassemia.
 
 ## Step
-Adult hemoglobin is mostly {{Hb A}} (two alpha and two beta chains), with a little Hb A₂ and fetal Hb F.
-
-? Normal adult hemoglobin is mostly:
-* Hb A
-- Hb F
-- Hb S
-- Hb C
-why: Two alpha, two beta chains.
+Adult hemoglobin is mostly {{Hb A}} (two alpha, two beta chains), with a little Hb A₂ (alpha and delta) and Hb F (alpha and gamma).
+diagram: hgbmol
 
 ## Step
-{{Hemoglobinopathies}} are changes in the globin chain structure, like sickle cell; thalassemias are changes in how much chain is made.
+{{Hemoglobinopathies}} change the structure of a chain, like Hb S or Hb C. Thalassemias change how much normal chain is made.
+key: Wrong chain = hemoglobinopathy. Too little chain = thalassemia.
 
-? Sickle cell disease is a problem of hemoglobin:
-* Structure
-- Quantity
-- Iron
-- Heme
-why: One amino acid swap in the beta chain.
-
-## Step
-{{Hb S}} (sickle) polymerizes when oxygen is low, bending red cells into sickles that block small vessels.
-
-? Sickling is triggered by:
-* Low oxygen
-- High oxygen
-- Cold only
-- Iron
-why: Deoxygenated Hb S polymerizes.
+? Beta thalassemia is a problem with:
+* How much beta chain is made
+- The structure of the beta chain
+- Iron absorption
+- Heme production
+why: Thalassemias are quantity problems.
 
 ## Step
-Sickle {{trait}} (Hb AS) usually causes no symptoms; sickle cell disease (Hb SS) causes anemia and painful crises.
-
-? Hb AS is called:
-* Sickle cell trait
-- Sickle cell disease
-- Thalassemia major
-- Hb C disease
-why: One normal gene protects.
-hook: CADET, face right: CO₂, Acid, 2,3-DPG, Exercise, Temperature.
+{{Hb S}} polymerizes when oxygen is low, bending red cells into sickles that block small vessels. Dehydration, acidosis, cold and infection make it worse.
 
 ## Step
-A {{solubility test}} screens for Hb S, but electrophoresis or HPLC is needed to tell trait from disease and find other variants.
-
-? To tell sickle trait from disease, use:
-* Hemoglobin electrophoresis or HPLC
-- A solubility test alone
-- A CBC alone
-- A blood smear alone
-why: Solubility is positive in both.
+Sickle {{trait}}, Hb AS, usually causes no symptoms. Sickle cell disease, Hb SS, causes anemia, painful crises and organ damage.
 
 ## Step
-{{Hb C}} forms crystals and target cells; Hb SC disease is a milder sickling disorder.
-
-? Target cells and hexagonal crystals in red cells suggest:
-* Hb C
-- Iron deficiency
-- B12 deficiency
-- Lead poisoning
-why: Hb C crystals.
-
-## Step
-{{Thalassemias}} are named for the missing chain: alpha or beta. Beta-thal trait shows a raised Hb A₂.
-
-? Beta-thalassemia trait typically shows:
-* Raised Hb A₂
-- Raised Hb S
-- Absent Hb A
-- Normal everything
-why: Extra A₂ makes up for less beta chain.
-
-## Step
-{{Hb F}} is high at birth and falls over the first year; persistently high Hb F reduces sickling.
-
-? Why do newborns with sickle cell rarely sickle?
-* High fetal hemoglobin
-- Low iron
-- Low oxygen
-- Small cells
-why: Hb F doesn’t sickle.
+A {{solubility test}} screens for Hb S: deoxygenated Hb S makes the solution cloudy. It can’t tell trait from disease, so electrophoresis or HPLC confirms.
 key: Solubility screens; electrophoresis confirms.
-hook: Alkaline electrophoresis order: A Fat Santa Claus (A, F, S, C).
+
+? A positive sickle solubility test. Next step to tell AS from SS:
+* Hemoglobin electrophoresis or HPLC
+- Repeat the solubility test
+- A reticulocyte count
+- Iron studies
+why: Only separating the hemoglobins shows how much is Hb S.
+
+## Step
+On alkaline {{electrophoresis}}, hemoglobins move toward the positive end at different speeds. From fastest to slowest: A, F, S, then C (with A₂).
+diagram: hbelectro
+hook: A Fat Santa Claus: A, F, S, C from the anode back toward the origin.
+
+? A patient shows bands at the S and C positions and none at A. This is:
+* Hb SC disease
+- Sickle trait
+- Normal
+- Beta thalassemia trait
+why: Two abnormal hemoglobins and no Hb A means SC disease.
+
+## Step
+{{Hb C}} forms crystals and causes target cells. Hb SC disease is a milder sickling disorder than SS, but still serious.
+
+## Step
+{{Thalassemias}} are named for the missing chain: alpha or beta. Beta thalassemia trait shows small cells with a raised Hb A₂.
+
+## Step
+{{Hb F}} is high at birth and falls over the first year. A persistently high Hb F lessens sickling, which is why some sickle cell treatments raise it.
+hook: CADET, face right: CO₂, acid, 2,3-DPG, exercise and temperature shift the oxygen curve right, releasing more oxygen.
 
 # White blood cells
 id: l-wbc
 unit: mt400
 minutes: 10
 explain: Why do clinicians care about absolute counts rather than percentages?
-answer: A percentage depends on the total WBC count. Multiplying the WBC count by the percentage gives the actual number of each cell type, which shows real deficits or excesses.
+answer: A percentage depends on the other cells. An absolute count (WBC × percent) shows how many cells of each type are really there. A high lymphocyte percentage might just mean neutrophils are low, which only the absolute counts reveal.
 
 ## Step
-White cells fight infection. The five normal types are {{neutrophils}}, {{lymphocytes}}, {{monocytes}}, eosinophils and basophils.
+White cells defend the body. The five normal types are {{neutrophils}}, lymphocytes, monocytes, eosinophils and basophils.
+diagram: wbc5
+hook: Never Let Monkeys Eat Bananas: the five white cells from most to least common.
 
-? Which is NOT a normal white cell?
-* Reticulocyte
+## Step
+{{Neutrophils}} are the most common, about 50 to 70%. They have 3 to 5 nuclear lobes and lead the attack on bacteria.
+
+## Step
+A {{band}} is a young neutrophil with a curved, unsegmented nucleus. More bands, a left shift, suggests an acute bacterial infection.
+diagram: leftshift
+
+## Step
+{{Lymphocytes}}, about 20 to 40%, are small, with a round dense nucleus and a thin blue rim. B cells make antibodies; T cells and NK cells kill infected cells.
+
+? Which cell makes antibodies?
+* B lymphocyte
 - Neutrophil
 - Monocyte
 - Basophil
-why: Reticulocytes are young red cells.
+why: B cells, as plasma cells, make antibodies.
 
 ## Step
-{{Neutrophils}} are the most common (about 50–70%). They have 3–5 nuclear lobes and fight bacteria.
-
-? The most common white cell in adults:
-* Neutrophil
-- Lymphocyte
-- Monocyte
-- Eosinophil
-why: Over half of adult WBCs.
+{{Reactive lymphocytes}} are larger, with plenty of blue cytoplasm that hugs neighboring red cells. Think viral infection, especially infectious mononucleosis.
 
 ## Step
-A {{band}} is a young neutrophil with a curved, unsegmented nucleus. More bands (a left shift) suggests acute infection.
-
-? Increased bands suggest:
-* Acute bacterial infection
-- Allergy
-- Viral infection
-- Normal aging
-why: The marrow releases young cells under demand.
+{{Monocytes}} are the largest, with a folded nucleus and gray-blue, vacuolated cytoplasm. In tissue they become macrophages.
 
 ## Step
-{{Lymphocytes}} (about 20–40%) are small, with a round dense nucleus and a thin blue rim. They drive immunity: B cells, T cells, NK cells.
-
-? A small cell with a round, dense nucleus and thin blue rim:
-* Lymphocyte
-- Monocyte
-- Neutrophil
-- Basophil
-why: Classic lymph look.
+{{Eosinophils}} have bright orange-red granules and a two-lobed nucleus. They rise with allergies, asthma and parasites.
 
 ## Step
-{{Reactive lymphocytes}} are larger with abundant blue cytoplasm that hugs neighboring red cells. Think viral infection, like mono.
+{{Basophils}} are rare, with dark purple granules full of histamine. A high basophil count is a clue to chronic myeloid leukemia.
 
-? Reactive lymphocytes are classic in:
-* Infectious mononucleosis
+? A smear shows many basophils with a very high WBC. Which condition should you think of?
+* Chronic myeloid leukemia
+- A cold
 - Iron deficiency
-- Bacterial pneumonia
-- Allergy
-why: EBV drives them.
+- Asthma alone
+why: Basophilia with a very high WBC is a classic CML clue.
 
 ## Step
-{{Monocytes}} are the largest, with a folded nucleus and gray-blue cytoplasm with vacuoles. In tissue they become macrophages.
+The {{absolute count}} = WBC × percent. A WBC of 10 ×10³/µL with 60% neutrophils means 6.0 ×10³/µL neutrophils.
+key: Percentages compare; absolute counts tell you what’s really there.
 
-? Monocytes become ______ in tissue.
-* Macrophages
-- Plasma cells
-- Mast cells
-- Platelets
-why: Same cell, different address.
-
-## Step
-{{Eosinophils}} have bright orange-red granules and a bilobed nucleus. They rise with allergies and parasites.
-
-? High eosinophils suggest:
-* Allergy or parasites
-- Bacterial infection
-- Viral infection
-- Bleeding
-why: Think allergy or worms.
-
-## Step
-{{Basophils}} are rare, with dark purple granules full of histamine. Many basophils point toward CML.
-
-? Basophil granules contain:
-* Histamine
-- Hemoglobin
-- Fibrinogen
-- Bilirubin
-why: Histamine drives allergic reactions.
-
-## Step
-The {{absolute count}} = WBC × percent. A 10 ×10³/µL WBC with 60% neutrophils means 6.0 ×10³/µL neutrophils.
-
-? WBC 8.0, lymphs 25%. Absolute lymphs:
-* 2.0 ×10³/µL
+? WBC 2.0 ×10³/µL with 25% neutrophils. The absolute neutrophil count is:
+* 0.5 ×10³/µL
 - 25 ×10³/µL
-- 0.32 ×10³/µL
-- 8.25 ×10³/µL
-why: 8.0 × 0.25 = 2.0.
-hook: Never Let Monkeys Eat Bananas: the five WBCs in order of how common they are.
+- 2.5 ×10³/µL
+- 0.25 ×10³/µL
+why: 2.0 × 0.25 = 0.5, which is severe neutropenia.
 
 # Anemia from zero
 id: b-anemia
 unit: mt400
-minutes: 13
+minutes: 9
 explain: How would you tell iron deficiency from B12 deficiency using the CBC?
-answer: Iron deficiency makes small cells (low MCV); B12 deficiency makes big cells (high MCV). Ferritin (low in iron deficiency) or B12 and methylmalonic acid (abnormal in B12 deficiency) confirm it.
+answer: Look at the MCV. Iron deficiency makes small cells (MCV under 80 fL), often with a high RDW. B12 deficiency makes large cells (MCV over 100 fL), and the smear may show hypersegmented neutrophils.
 
 ## Step
-{{Anemia}} means too little hemoglobin, so less oxygen reaches the body. People feel tired, weak and short of breath.
+{{Anemia}} means too little hemoglobin, so less oxygen reaches the body. People feel tired, weak and short of breath, and may look pale.
 
 ## Step
-Anemia has three big causes: losing blood, {{destroying}} red cells too fast, or not making enough.
+Anemia has three big causes: losing blood, destroying red cells too fast (called {{hemolysis}}), or not making enough.
 
-? A patient with a bleeding stomach ulcer has which cause?
-* Losing blood
-- Destroying red cells
-- Not making enough
-- None
-
-## Step
-Labs sort anemia by red cell size using the MCV. Small cells are {{microcytic}}, normal-sized cells are normocytic, and big cells are macrocytic.
-
-## Step
-The most common small-cell anemia is {{iron}} deficiency. Without iron, the body can’t make enough hemoglobin, so cells come out small and pale.
-
-? Which test best shows iron stores?
-* Ferritin
-- WBC
-- Platelets
-- Glucose
-why: Ferritin is stored iron.
-
-## Step
-In iron deficiency, {{ferritin}} is low. Ferritin is the body’s stored iron, like a savings account.
-
-## Step
-Big-cell anemias often come from low vitamin {{B12}} or folate. These are needed to copy DNA, so cells grow large but divide poorly.
-
-? Big red cells and numb, tingly feet suggest low:
-* Vitamin B12
-- Iron
-- Folate only
-- Calcium
-why: B12 deficiency can damage nerves; folate deficiency doesn’t.
-
-## Step
-When red cells are destroyed too fast, it’s called {{hemolysis}}. The marrow works harder, so young red cells called reticulocytes go up.
-
-? A high reticulocyte count means the marrow is:
-* Working hard to replace cells
-- Failing
-- Making white cells
-- Resting
-
-## Step
-Signs of hemolysis: high bilirubin, high LD, and low {{haptoglobin}}, a protein that mops up free hemoglobin.
-
-## Step
-Some anemias are inherited, like {{sickle cell}} disease, where abnormal hemoglobin bends red cells into a crescent.
-
-? Sickle cell disease is caused by:
-* An abnormal hemoglobin
-- Low iron
+? A patient whose marrow isn’t making enough red cells has which kind of cause?
+* Decreased production
 - Blood loss
-- An infection
+- Hemolysis
+- High EPO
+why: The three causes are loss, destruction and underproduction.
+
+## Step
+Labs sort anemia by red cell size with the {{MCV}}: small cells are microcytic, normal-sized cells are normocytic, and big cells are macrocytic.
+diagram: anemiatree
+
+## Step
+The most common small-cell anemia is {{iron deficiency}}. Without iron, the body can’t make enough hemoglobin, so cells come out small and pale.
+
+## Step
+In iron deficiency, {{ferritin}} is low. Ferritin is the body’s stored iron, like a savings account, and it’s the first thing to drop.
+key: Ferritin is the best single test for iron stores.
+
+? The first lab value to fall in iron deficiency is usually:
+* Ferritin
+- Hemoglobin
+- MCV
+- Platelet count
+why: Stores empty before hemoglobin and cell size change.
+
+## Step
+Big-cell anemias often come from low vitamin {{B12}} or folate. Both are needed to copy DNA, so cells grow large but divide poorly.
+
+## Step
+In hemolysis, the marrow works harder, so young red cells called {{reticulocytes}} go up.
+
+## Step
+Other signs of hemolysis: high bilirubin, high LD, and low {{haptoglobin}}, a protein that mops up free hemoglobin and gets used up.
+
+? Which pattern fits hemolysis?
+* High retics, high bilirubin, low haptoglobin
+- Low retics, low bilirubin, high haptoglobin
+- Low ferritin and low MCV
+- High MCV and hypersegmented neutrophils
+why: Destroyed cells release hemoglobin, which uses up haptoglobin and raises bilirubin.
+
+## Step
+Some anemias are inherited, like {{sickle cell disease}}, where abnormal hemoglobin bends red cells into crescents.
+diagram: rbcshapes
 
 # Working up an anemia
 id: l-anemia
 unit: mt400
-minutes: 12
+minutes: 11
 explain: Walk through how you’d tell iron deficiency from anemia of chronic disease.
-answer: Both can be microcytic. Iron deficiency has low ferritin and high TIBC because stores are empty. Anemia of chronic disease has normal or high ferritin and low TIBC because iron is trapped in storage.
+answer: Both can be microcytic with low serum iron. In iron deficiency, ferritin is low and TIBC is high, because stores are empty and the body is hungry for iron. In anemia of chronic disease, ferritin is normal or high and TIBC is low or normal, because iron is stored but locked away by inflammation.
 
 ## Step
-{{Anemia}} means low hemoglobin or red cell mass, which means less oxygen delivery: fatigue, pallor, shortness of breath.
-
-? Anemia is defined by low:
-* Hemoglobin or red cell mass
-- White count
-- Platelets
-- Iron only
-why: It’s about oxygen-carrying capacity.
+{{Anemia}} means low hemoglobin or red cell mass, so less oxygen gets delivered: fatigue, pallor, shortness of breath.
 
 ## Step
-Start the workup with the {{MCV}}: microcytic, normocytic or macrocytic narrows the causes fast.
-
-? The first index to sort an anemia:
-* MCV
-- RDW
-- Platelet count
-- WBC
-why: Size points to the cause.
-
-## Step
-{{Microcytic}} anemias: iron deficiency, thalassemia, anemia of chronic disease (sometimes) and sideroblastic anemia.
-
-? Which is a microcytic anemia?
-* Iron deficiency
-- B12 deficiency
-- Folate deficiency
-- Acute blood loss
-why: Not enough iron, so smaller cells.
+Start the workup with the {{MCV}}. Microcytic, normocytic or macrocytic narrows the causes to a short list.
+diagram: anemiatree
+hook: TAILS for microcytic anemia: Thalassemia, Anemia of chronic disease, Iron deficiency, Lead poisoning, Sideroblastic anemia.
 
 ## Step
 Iron deficiency: low {{ferritin}} (the earliest sign), low serum iron, high TIBC and a high RDW.
+diagram: iron
+key: Ferritin is the best single test for iron stores.
 
-? The earliest lab sign of iron deficiency:
-* Low ferritin
-- High MCV
-- Low TIBC
-- High reticulocytes
-why: Stores empty first.
+? Ferritin is low and TIBC is high. This points to:
+* Iron deficiency
+- Anemia of chronic disease
+- Thalassemia trait
+- B12 deficiency
+why: Empty stores (low ferritin) and a body hungry for iron (high TIBC).
 
 ## Step
-{{Thalassemia}} trait: very microcytic, but the RBC count is normal or high and the RDW is usually normal. Iron studies are normal.
+In {{anemia of chronic disease}}, inflammation locks iron away in storage. Ferritin is normal or high, but serum iron and TIBC are low.
 
-? Microcytic, high RBC count, normal ferritin:
+## Step
+{{Thalassemia}} trait: very small cells, but the RBC count is normal or high and the RDW is usually normal. Iron studies are normal.
+
+? MCV 64 fL, RBC count high, RDW normal, ferritin normal. Think:
 * Thalassemia trait
 - Iron deficiency
-- B12 deficiency
-- Aplastic anemia
-why: Lots of small cells, iron is fine.
+- Anemia of chronic disease
+- Folate deficiency
+why: Many small, uniform cells with normal iron is the thal trait picture.
 
 ## Step
-{{Macrocytic}} anemias: B12 or folate deficiency (megaloblastic, with hypersegmented neutrophils), and also liver disease and alcohol.
+Macrocytic anemias: B12 or folate deficiency are {{megaloblastic}}, with oval macrocytes and hypersegmented neutrophils (6 or more lobes). Liver disease and alcohol cause non-megaloblastic macrocytosis.
 
-? Hypersegmented neutrophils point to:
-* B12 or folate deficiency
+## Step
+{{B12 deficiency}} can cause nerve damage; folate deficiency doesn’t. Pernicious anemia is B12 deficiency from missing intrinsic factor, needed to absorb B12.
+
+? Which finding points to B12 rather than folate deficiency?
+* Numbness and tingling in the feet
+- Macrocytic red cells
+- Hypersegmented neutrophils
+- Low hemoglobin
+why: Both cause megaloblastic anemia, but only B12 deficiency damages nerves.
+
+## Step
+Normocytic anemias: acute blood loss, hemolysis, kidney disease (low EPO) and marrow failure. The {{reticulocyte count}} splits them: high means loss or destruction, low means the marrow isn’t producing.
+
+## Step
+{{Hemolysis}} clues: high retics, high indirect bilirubin, high LD and low haptoglobin. Spherocytes or schistocytes on the smear hint at the cause.
+diagram: rbcshapes
+
+? A normocytic anemia with schistocytes and low platelets is urgent because it may be:
+* DIC or TTP, red cells torn in damaged vessels
 - Iron deficiency
-- Thalassemia
-- Hemolysis
-why: Faulty DNA synthesis.
-
-## Step
-{{B12 deficiency}} can cause nerve damage; folate deficiency doesn’t. Pernicious anemia is B12 deficiency from missing intrinsic factor.
-
-? Which deficiency can cause neurologic problems?
-* B12
-- Folate
-- Iron
-- Vitamin C
-why: B12 is needed for myelin.
-
-## Step
-{{Normocytic}} anemias: acute blood loss, hemolysis, kidney disease (low EPO), marrow failure. The retic count splits them.
-
-? Normocytic anemia with low retics in kidney disease is from:
-* Low erythropoietin
-- Hemolysis
-- Iron overload
-- Bleeding
-why: Kidneys make EPO.
-
-## Step
-{{Hemolysis}} clues: high retics, high indirect bilirubin, high LD, low haptoglobin. Spherocytes or schistocytes hint at the cause.
-
-? Low haptoglobin with high LD and bilirubin suggests:
-* Hemolysis
-- Iron deficiency
-- B12 deficiency
-- Marrow failure
-why: Haptoglobin is used up mopping free hemoglobin.
-key: Ferritin is the best single test for iron stores.
-hook: TAILS for microcytic anemia: Thalassemia, Anemia of chronic disease, Iron deficiency, Lead poisoning, Sideroblastic.
+- Thalassemia trait
+- Folate deficiency
+why: Fragments with low platelets suggest a microangiopathic process.
 
 # When white cells go wrong
 id: b-wbcdis
 unit: mt400
-minutes: 12
+minutes: 9
 explain: How would you tell an infection picture from leukemia on a smear?
-answer: Infection gives more neutrophils with bands and toxic granules, or reactive lymphocytes in viral illness, with mostly mature cells. Leukemia shows abnormal or immature cells, like many blasts, crowding out normal ones, often with low red cells and platelets.
+answer: Infection usually shows mature neutrophils with more bands, toxic granules and Döhle bodies: a range of normal-looking cells. Leukemia shows many abnormal or immature cells, often blasts, and may crowd out red cells and platelets.
 
 ## Step
-A high white count, or {{leukocytosis}}, is most often the body’s normal response to infection or inflammation.
+A high white count, {{leukocytosis}}, is most often the body’s normal response to infection, inflammation, stress or steroids.
 
 ## Step
-In bacterial infection, neutrophils rise and young bands appear, called a left {{shift}}. Neutrophils may show dark toxic granules.
+In bacterial infection, neutrophils rise and younger bands appear: a left {{shift}}. Neutrophils may also show dark toxic granules.
+diagram: leftshift
 
 ## Step
-In viral infections like mono, lymphocytes grow large and stretched. These are {{reactive}} lymphocytes.
+In viral infections like mono, lymphocytes grow large and stretched around red cells. These are {{reactive lymphocytes}}.
 
-? Large reactive lymphocytes in a teen with a sore throat suggest:
+? Large lymphocytes with blue cytoplasm hugging red cells, in a teenager with a sore throat, suggest:
 * Infectious mononucleosis
 - Bacterial pneumonia
 - Iron deficiency
 - An allergy
+why: Reactive lymphocytes are the hallmark of mono.
 
 ## Step
-{{Leukemia}} is cancer of the blood-forming cells. Abnormal cells fill the marrow and crowd out normal ones.
+{{Leukemia}} is cancer of the blood-forming cells. Abnormal cells fill the marrow and crowd out normal red cells, white cells and platelets.
 
 ## Step
-{{Acute}} leukemias are full of immature cells called blasts and get worse quickly. Chronic leukemias have more mature cells and move slowly.
-
-? Many blasts on a smear suggest:
-* Acute leukemia
-- Chronic leukemia
-- Infection
-- Normal blood
+{{Acute}} leukemias are full of immature cells called blasts and get worse quickly. Chronic leukemias have more mature cells and progress slowly.
+diagram: leuk4
 
 ## Step
-Leukemias are also {{myeloid}} or lymphoid, depending on which cell line went wrong. That gives four main types: AML, ALL, CML and CLL.
+Leukemias are also myeloid or {{lymphoid}}, depending on which cell line went wrong. Together that gives four main types: AML, ALL, CML and CLL.
 
-## Step
-ALL is the most common cancer in {{children}}. CLL mostly affects older adults.
-
-? The most common childhood leukemia is:
+? A leukemia full of blasts from the lymphoid line is:
 * ALL
-- CLL
-- CML
 - AML
+- CML
+- CLL
+why: Acute (blasts) + lymphoid = acute lymphoblastic leukemia.
 
 ## Step
-CML has a special marker, the {{Philadelphia}} chromosome, where pieces of chromosomes 9 and 22 swap places.
+{{ALL}} is the most common cancer in children. CLL mostly affects older adults.
 
 ## Step
-Not every very high count is cancer. A very high count from severe infection is a {{leukemoid}} reaction.
+CML has a special marker, the {{Philadelphia chromosome}}: pieces of chromosomes 9 and 22 swap places, creating the BCR-ABL gene.
+
+## Step
+Not every very high count is cancer. A very high count from severe infection is a {{leukemoid reaction}}: the cells look mature and the cause goes away when the infection does.
+
+? WBC 52 ×10³/µL in a patient with severe pneumonia, with mature neutrophils and toxic granules. Most likely:
+* A leukemoid reaction
+- Chronic lymphocytic leukemia
+- Acute lymphoblastic leukemia
+- A clumped sample
+why: A big but mature, reactive response tied to an infection.
 
 # WBC disorders and cytochemistry
 id: l-wbcdis
 unit: mt400
-minutes: 12
+minutes: 9
 explain: How would you use stains to tell AML from ALL?
-answer: Myeloid blasts are positive with myeloperoxidase or Sudan black B, while lymphoblasts are negative. Lymphoblasts are TdT positive and may show block PAS positivity. Today flow cytometry confirms the lineage.
+answer: Myeloperoxidase (MPO) and Sudan black B stain myeloid blasts, so they’re positive in AML and negative in ALL. TdT is positive in lymphoblasts, supporting ALL. Flow cytometry confirms the line with surface markers.
 
 ## Step
-{{Leukocytosis}} (high WBC) is usually reactive: infection, inflammation, stress or steroids.
-
-? The most common cause of high WBC:
-* Infection or inflammation
-- Leukemia
-- Lab error
-- Anemia
-why: Reactive causes are far more common.
+{{Leukocytosis}} is usually reactive: infection, inflammation, stress or steroids. The pattern of cells tells you which.
 
 ## Step
-A {{left shift}} means more young neutrophils (bands, metamyelocytes) in blood, typical of bacterial infection.
-
-? A left shift suggests:
-* Bacterial infection
-- Viral infection
-- Allergy
-- Normal
-why: The marrow releases younger cells.
+A {{left shift}} means more young neutrophils, like bands and metamyelocytes, in the blood. It’s typical of bacterial infection.
+diagram: leftshift
 
 ## Step
-{{Toxic changes}} in neutrophils (toxic granulation, Döhle bodies, vacuoles) also point to severe infection.
+{{Toxic changes}} in neutrophils, like toxic granulation, Döhle bodies and vacuoles, also point to severe infection.
 
-? Döhle bodies and toxic granulation suggest:
-* Severe infection
-- Leukemia
-- Allergy
+## Step
+A {{leukemoid reaction}} is a very high reactive WBC that can mimic leukemia. The LAP score is high in a leukemoid reaction and low in CML.
+key: High LAP = reactive. Low LAP = CML.
+
+? A very high WBC with a low LAP score suggests:
+* Chronic myeloid leukemia
+- A leukemoid reaction
+- Infectious mononucleosis
 - Iron deficiency
-why: Neutrophils working overtime.
+why: CML neutrophils have little alkaline phosphatase.
 
 ## Step
-A {{leukemoid reaction}} is a very high reactive WBC that can mimic leukemia; the LAP score is high (low in CML).
-
-? High LAP score with a very high WBC suggests:
-* Leukemoid reaction
-- CML
-- ALL
-- CLL
-why: CML has a low LAP.
+{{Cytochemical stains}} help classify leukemias. Myeloperoxidase (MPO) and Sudan black B stain myeloid blasts, not lymphoblasts.
+diagram: leuk4
 
 ## Step
-{{Cytochemical stains}} help classify leukemias: myeloperoxidase (MPO) and Sudan black stain myeloid blasts.
+{{Nonspecific esterase}} marks monocytic cells. TRAP positivity is classic for hairy cell leukemia, and TdT tags lymphoblasts.
+hook: TRAP the Hairy cell; TdT Tags lymphoblasts.
 
-? MPO-positive blasts are:
+? Blasts are MPO positive. They belong to which line?
 * Myeloid
 - Lymphoid
-- Erythroid
-- Megakaryocytic
-why: Lymphoblasts are MPO negative.
+- Erythroid only
+- Plasma cell
+why: MPO is found in myeloid cells.
 
 ## Step
-{{Nonspecific esterase}} marks monocytic cells; {{TRAP}} positivity is classic for hairy cell leukemia.
-
-? TRAP-positive cells suggest:
-* Hairy cell leukemia
-- CML
-- AML M3
-- Normal lymphocytes
-why: Tartrate-resistant acid phosphatase.
-
-## Step
-Inherited anomalies: {{Pelger-Huët}} (bilobed ‘pince-nez’ neutrophils), May-Hegglin (Döhle-like bodies, giant platelets), Chédiak-Higashi (giant granules).
-
-? Bilobed ‘pince-nez’ neutrophils describe:
-* Pelger-Huët anomaly
-- May-Hegglin anomaly
-- Chédiak-Higashi syndrome
-- Alder-Reilly anomaly
-why: Two lobes linked like glasses.
+Inherited anomalies to recognize: {{Pelger-Huët}} (two-lobed “pince-nez” neutrophils), May-Hegglin (Döhle-like bodies and giant platelets), Chédiak-Higashi (giant granules) and Alder-Reilly (dark granules).
 
 ## Step
 {{Infectious mononucleosis}} shows reactive lymphocytes and a positive heterophile (Monospot) test.
-
-? A positive Monospot points to:
-* Infectious mononucleosis
-- Leukemia
-- Strep throat
-- Allergy
-why: EBV infection.
-hook: TRAP the Hairy cell; TdT Tags lymphoblasts.
 
 # Leukemia basics
 id: l-leuk
 unit: mt400
 minutes: 9
 explain: How would you tell CML from a leukemoid reaction?
-answer: Both have very high WBC counts with immature granulocytes. CML has basophilia, a low LAP score and the BCR::ABL1 fusion; a leukemoid reaction has toxic changes, a high LAP score and no BCR::ABL1.
+answer: Both have a very high WBC with immature granulocytes. CML often shows basophilia, a low LAP score and the Philadelphia chromosome (BCR-ABL). A leukemoid reaction has a high LAP score, toxic changes, a clear cause such as infection, and no BCR-ABL.
 
 ## Step
 {{Leukemia}} is cancer of blood-forming cells. Acute leukemias have many immature {{blasts}}; chronic ones have more mature cells.
-
-? Acute leukemia is defined by many:
-* Blasts
-- Mature neutrophils
-- Platelets
-- Red cells
-why: Immature cells crowd the marrow.
+diagram: leuk4
 
 ## Step
-Acute leukemia needs at least {{20% blasts}} in the marrow or blood (WHO).
+Acute leukemia needs at least {{20%}} blasts in the marrow or blood, by WHO criteria.
 
-? The WHO blast threshold for acute leukemia:
+? Under WHO criteria, acute leukemia requires blasts of at least:
 * 20%
 - 5%
 - 50%
 - 2%
-why: 20% or more.
+why: 20% blasts in blood or marrow.
 
 ## Step
-{{AML}} (acute myeloid) is common in adults; {{Auer rods}} in blasts are a giveaway.
-
-? Auer rods point to:
-* AML
-- ALL
-- CLL
-- Reactive lymphocytes
-why: Fused myeloid granules.
+{{AML}}, acute myeloid leukemia, is more common in adults. Auer rods, pink needle-like rods in blasts, are a giveaway that the blasts are myeloid.
+key: Auer rods = myeloid. Philadelphia chromosome = CML.
 
 ## Step
-{{ALL}} (acute lymphoblastic) is the most common childhood leukemia.
-
-? The most common leukemia in children:
-* ALL
-- AML
-- CML
-- CLL
-why: Peak age around 2–5.
+{{ALL}}, acute lymphoblastic leukemia, is the most common childhood leukemia.
 
 ## Step
-{{APL}} (acute promyelocytic, AML M3) is an emergency because it causes DIC; it carries t(15;17).
+{{APL}}, acute promyelocytic leukemia, is an emergency because it causes DIC. It carries t(15;17), and the lab should flag it fast.
 
-? Which leukemia is linked to DIC and t(15;17)?
-* APL
-- CML
-- CLL
-- ALL
-why: Granules trigger clotting.
-
-## Step
-{{CML}} shows a very high WBC with all stages of granulocytes and the {{Philadelphia chromosome}}, t(9;22), BCR-ABL.
-
-? The Philadelphia chromosome is:
-* t(9;22)
-- t(15;17)
-- t(8;14)
-- t(14;18)
-why: BCR-ABL fusion.
+? Why is APL treated as an emergency?
+* It often causes DIC and serious bleeding
+- It only affects children
+- It never responds to treatment
+- It causes iron overload
+why: APL promyelocytes trigger DIC.
 
 ## Step
-{{CLL}} is the most common adult leukemia in Western countries: many small mature lymphocytes and {{smudge cells}}.
+{{CML}} shows a very high WBC with granulocytes at every stage, often basophilia, and the Philadelphia chromosome, t(9;22), which makes BCR-ABL.
+diagram: leftshift
 
-? Smudge cells are typical of:
+## Step
+{{CLL}} is the most common adult leukemia in Western countries: many small, mature lymphocytes and fragile smudge cells on the smear.
+
+? An older adult with many small mature lymphocytes and smudge cells most likely has:
 * CLL
+- ALL
 - AML
 - APL
-- CML
-why: Fragile lymphocytes smear apart.
+why: Mature lymphocytes and smudge cells in an older adult = CLL.
 
 ## Step
-{{Flow cytometry}} confirms the cell line by surface markers, like CD19/CD20 for B cells and CD13/CD33 for myeloid cells.
-
-? CD13 and CD33 indicate a:
-* Myeloid line
-- B-cell line
-- T-cell line
-- Red cell line
-why: Myeloid markers.
-key: Auer rods = myeloid. Philadelphia chromosome = CML.
+{{Flow cytometry}} confirms the cell line by its surface markers, such as CD19 and CD20 for B cells, and CD13 and CD33 for myeloid cells.
 
 # DNA testing from zero
 id: b-mol
