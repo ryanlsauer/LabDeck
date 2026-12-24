@@ -1,6 +1,6 @@
 // Only cache the static LabDeck shell. User data belongs to the app.
 const SCOPE = self.registration.scope;
-const CACHE = "labdeck-shell-v70-0|" + SCOPE;
+const CACHE = "labdeck-shell-v71-0|" + SCOPE;
 const SHELL = ["index.html","labdeck-config.js","modules.md","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 const files = new Set(SHELL.map(x=>new URL(x,SCOPE).href));
 self.addEventListener("install",e=>{
