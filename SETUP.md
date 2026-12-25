@@ -82,7 +82,7 @@ When you’re happy, merge `test` into `main` and set **Settings → Pages** bac
 |---|---|---|---|
 | Firestore | 50,000 reads and 20,000 writes a day; 1 GiB stored | Each sync reads 1–4 documents and writes only when something changed. A heavy study day is roughly 20–60 writes per person | Sync pauses until tomorrow; nothing is lost on the device |
 | Authentication | Email and Google sign-in are free | Sign-ins | — |
-| GitHub Pages | 1 GB site, 100 GB a month bandwidth (soft) | About 2.3 MB for a first visit, then mostly cached | GitHub may slow the site or email you; there are no charges |
+| GitHub Pages | 1 GB site, 100 GB a month bandwidth (soft) | About 5.6 MB before compression, including offline images | GitHub may slow the site or email you; there are no charges |
 
 ## Troubleshooting
 

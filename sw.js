@@ -1,7 +1,29 @@
 // Only cache the static LabDeck shell. User data belongs to the app.
 const SCOPE = self.registration.scope;
-const CACHE = "labdeck-shell-v74-0|" + SCOPE;
-const SHELL = ["index.html","labdeck-config.js","modules.md","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
+const CACHE = "labdeck-shell-v75-0|" + SCOPE;
+const SHELL = [
+  "v75/app.js",
+  "v75/base.css",
+  "v75/curriculum.js",
+  "v75/design.css",
+  "v75/home.js",
+  "v75/lessons.js",
+  "v75/plates/bas2.png",
+  "v75/plates/bas3.png",
+  "v75/plates/eos1.png",
+  "v75/plates/eosb0.png",
+  "v75/plates/kid2.jpg",
+  "v75/plates/liv3.png",
+  "v75/plates/lun1.jpg",
+  "v75/plates/ly0.jpg",
+  "v75/plates/ly3.jpg",
+  "v75/plates/mon0.png",
+  "v75/plates/neu.png",
+  "v75/plates/pan0.jpg",
+  "v75/plates/pla1.png",
+  "v75/plates/spl0.jpg",
+  "v75/plates/thy2.jpg",
+  "index.html","labdeck-config.js","modules.md","manifest.webmanifest","icon-192.png","icon-512.png","apple-touch-icon.png"];
 const files = new Set(SHELL.map(x=>new URL(x,SCOPE).href));
 self.addEventListener("install",e=>{
   // Keep the current worker if a required asset is unavailable.
@@ -19,6 +41,10 @@ self.addEventListener("fetch",e=>{
   if(!page&&!files.has(url.href))return;
   const key=page?new URL("index.html",SCOPE).href:url.href;
   const cached=()=>caches.match(key,{cacheName:CACHE}).catch(()=>undefined);
+  if(key.startsWith(new URL("v75/",SCOPE).href)){
+    e.respondWith(cached().then(hit=>hit||fetch(req)));
+    return;
+  }
   const net=fetch(req);
   e.waitUntil(net.then(async res=>{
     if(!res.ok||res.redirected||res.status!==200)return;

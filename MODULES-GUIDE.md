@@ -1,15 +1,14 @@
 # Editing LabDeck’s lessons
 
-Every lesson in LabDeck lives in one file, **`modules.md`**, in your GitHub repository. Change it, commit, and every device picks up the change the next time LabDeck opens. Nobody loses progress: progress is tied to each lesson’s `id`, not to its wording.
+Edit **modules.md** and keep the first line `<!-- LabDeck-75 -->` intact. Each lesson and step has a permanent ID so saved progress can follow wording changes.
 
-## Editing on GitHub
+## Updating lessons
 
-1. Open your repository on GitHub and switch to your `test` branch.
-2. Click **modules.md**, then the pencil icon. Use **Ctrl+F** (**⌘F** on a Mac) to find the lesson you want.
-3. Make your change, then choose **Commit changes**.
-4. Wait for the green check under **Actions**, then open LabDeck. Check **Settings → Your program → Lesson content**. It says “From modules.md” when everything loaded, or lists any problem with its line number.
+1. Edit the text, questions or diagrams in `modules.md`. Keep every existing lesson and step ID in its original lesson.
+2. In the project directory run `node tools/check.mjs --sync`. This checks the file before updating `v75/lessons.js`, the built-in copy. Then run `node tools/check.mjs` to verify the project.
+3. Open the local site, check the changed lessons and confirm that **Settings → Your program → Lesson content** says **From modules.md**. See the [release checklist](README.md#release-checklist) for the cache version and deployment steps.
 
-The repository also needs an empty file named **`.nojekyll`** next to `index.html`. Without it, GitHub Pages turns `modules.md` into a web page instead of serving the file, and LabDeck falls back to its built-in lessons. To create it: **Add file → Create new file**, name it `.nojekyll`, and commit.
+Keep `.nojekyll` next to `index.html` on GitHub Pages to serve the Markdown as text.
 
 ## The format
 
@@ -20,6 +19,7 @@ unit: mt400c
 minutes: 8
 
 ## Step
+// step-id: example-001
 When a blood vessel is cut, the body stops bleeding in steps.
 This process is called {{hemostasis}}.
 
@@ -42,15 +42,16 @@ diagram: hemostasis
 | `minutes:` | About how long the lesson takes. |
 | `explain:` and `answer:` | Optional. A prompt for the “Explain it” teach-back and a model answer. |
 | `## Step` | Starts a step. A lesson is a series of steps. |
+| `// step-id: example-001` | Give a new step a unique ID with lowercase letters, digits or dashes. Keep that ID stable. |
 | *text* | What the student reads. It can span several lines; they’re joined into one paragraph. |
 | `{{word}}` | A blank. On the recall screen, the student types it from memory. Use one or two per step, on the words that matter most. |
 | `? question` | An optional question for the step. |
 | `* answer` | The right answer. Exactly one. The order of answers doesn’t matter; LabDeck shuffles them. |
 | `- answer` | A wrong answer. Use three. |
-| `why:` | Explains the right answer after the student picks. |
+| `why:` | Required for every question in this project. Explain the reason behind the answer. |
 | `key:` | A key point, shown as a highlighted takeaway. |
 | `hook:` | A memory hook (mnemonic or image). |
-| `diagram:` | Shows a diagram above the step. Lab basics: `draw`, `phases`, `dilution`, `lj`, `ua`, `gram`, `abo`. Hematology: `wbc5`, `smear`, `cbc`, `hctspin`, `serum`, `lineage`, `mcv`, `rbcshapes`, `hgbmol`, `hbelectro`, `anemiatree`, `iron`, `leftshift`, `leuk4`. Hemostasis: `hemostasis`, `cascade`. |
+| `diagram:` | Shows a diagram above the step. Lab basics: `metricScale`, `metricVolume`, `spread`, `draw`, `phases`, `dilution`, `lj`, `ua`, `gram`, `abo`. Hematology: `wbc5`, `smear`, `cbc`, `hctspin`, `serum`, `lineage`, `mcv`, `rbcshapes`, `hgbmol`, `hbelectro`, `anemiatree`, `iron`, `leftshift`, `leuk4`. Hemostasis: `hemostasis`, `cascade`. Other topics: `absorbance`, `binding`, `cellforms`, `halfseries`, `igclasses`, `lightpath`, `phscale`, `repeatability`, `scatter`. |
 
 Lines starting with `<!--` are notes for you and are ignored, like the unit dividers in the file.
 
@@ -60,7 +61,7 @@ Lines starting with `<!--` are notes for you and are ignored, like the unit divi
 - **Blank the idea, not the filler.** “The aPTT tests the {{intrinsic}} pathway” teaches; “The aPTT tests the intrinsic {{pathway}}” doesn’t.
 - **Questions should make the student use the idea,** not just recognize it: a short case beats a definition.
 - **Wrong answers should be tempting:** real look-alikes from the same topic, never jokes.
-- Leave out `why:`, `key:`, `hook:` or `diagram:` when there’s nothing worth saying.
+- Leave out `key:`, `hook:` or `diagram:` when there’s nothing worth saying.
 - In lessons from this file, your blanks are exactly what students see; LabDeck doesn’t add extra ones.
 
 ## Graphics
@@ -76,15 +77,15 @@ Use them sparingly: one where a picture explains faster than a sentence, not one
 
 ## What you can change
 
-Everything inside an existing lesson: its title, minutes and “Explain it” prompt, and its steps. You can add, remove or reorder steps, rewrite text, move blanks, and change questions, answers, explanations, key points, memory hooks and diagrams.
+Everything inside an existing lesson: its title, minutes and “Explain it” prompt, and its steps. You can add or reorder steps, rewrite text, move blanks, and change questions, answers, explanations, key points, memory hooks and diagrams.
 
-Not yet from this file: adding brand-new lessons, deleting lessons, moving a lesson to another course, combining lessons, or reordering lessons and courses. Those live in your course map (the program structure in the code), so they need a code change for now. If you add a lesson with a new `id:`, Settings reports it and LabDeck ignores it.
+Not yet from this file: adding brand-new lessons, deleting lessons, moving a lesson to another course, combining lessons, or reordering lessons and courses. Those live in your course map (the program structure in the code), so they need a code change for now. If you add a lesson with a new `id:`, validation fails and the app keeps its previous lesson set.
 
 Renaming works: change the `#` title line and the new name shows everywhere the lesson appears.
 
 ## If something’s wrong
 
-LabDeck checks the whole file when it opens. A lesson with a problem keeps its built-in version, and **Settings → Your program → Lesson content** shows the line number and what to fix. Common ones:
+LabDeck checks the whole file when it opens. If any lesson fails validation, LabDeck loads the last compatible, validated set or the built-in copy. **Settings → Your program → Lesson content** lists problems and their line numbers.
 
 - “Mark the right answer with *”: a question needs exactly one `*` line.
 - “A blank is missing its {{ or }}”: check the braces in that step.
@@ -94,6 +95,6 @@ To start over, choose **Download modules.md** in that same Settings card. It sav
 
 ## Good to know
 
-- Removing a lesson from the file doesn’t delete it from LabDeck; it falls back to its built-in version.
+- Deleting an existing lesson or step invalidates the update.
 - The order of lessons in the file doesn’t change their order in the app.
-- Copies of LabDeck that are offline use the last version of the file they saw.
+- Offline devices use a cached, validated or built-in copy.

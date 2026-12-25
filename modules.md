@@ -1,9 +1,9 @@
-<!-- LabDeck-74 -->
+<!-- LabDeck-75 -->
 LabDeck lesson content
 ======================
 
-This file is the source for every lesson in LabDeck. Edit it on GitHub (pencil icon), commit,
-and every device picks up the change the next time LabDeck opens. See MODULES-GUIDE.md for the format.
+Edit lessons here. Preserve the version marker and the lesson and step IDs.
+See MODULES-GUIDE.md for the format and how to refresh the offline copy.
 
 <!-- ======================= unit: bb ======================= -->
 
@@ -446,6 +446,7 @@ The basic unit of volume is the {{liter}}, written L. A liter is about the size 
 
 ## Step
 // step-id: s0038
+diagram: metricScale
 “Milli” means one thousandth, so a {{milliliter}} (mL) is 1/1000 of a liter. “Deci” means one tenth, so a deciliter (dL) is 1/10 of a liter, which is {{100}} mL.
 
 ? How many mL are in 1 dL?
@@ -664,6 +665,7 @@ why: Each antibody fits one specific antigen.
 
 ## Step
 // step-id: s0057
+diagram: metricVolume
 The {{metric}} prefixes tell you the scale of a measurement. One milliliter contains one thousand microliters.
 
 ? Which pair describes the same volume?
@@ -1047,6 +1049,7 @@ Biosafety levels (BSL) go from 1 to 4. Most hospital labs work at BSL-{{2}}. Tub
 - BSL-1
 - BSL-2
 - BSL-3
+why: The scale runs from 1 to 4. The question asks for the highest level on that scale. Actual requirements depend on the work and the institution’s risk assessment.
 
 # Lab safety
 id: l-safety
@@ -1599,6 +1602,7 @@ why: Even acceptable QC cannot detect every error, such as a specimen collected 
 
 ## Step
 // step-id: s0138
+diagram: spread
 Each control has a {{mean}} and a {{standard deviation}} (SD) from repeated runs. The SD measures how much results normally wobble.
 
 ? The SD of a control describes:
@@ -2591,6 +2595,7 @@ Too much antibody can block clumping and give a false negative. That’s the {{p
 - A false positive
 - Contamination
 - Hemolysis
+why: The clue is the reversal of the result. In the prozone effect, an excess of antibody interferes with the visible reaction.
 
 ## Step
 // step-id: s0232
@@ -2938,6 +2943,7 @@ Step 1: {{crystal violet}} stains everything purple. Step 2: iodine locks the pu
 - Pink
 - Colorless
 - Green
+why: This question is about the shared starting color. At this point, the color alone cannot distinguish the two groups.
 diagram: gram
 
 ## Step
@@ -2949,6 +2955,7 @@ Step 3: alcohol, the {{decolorizer}}, washes purple out of bacteria with thin wa
 - Thick-walled (Gram-positive)
 - All of them
 - None
+why: The word negative refers to loss of the primary color. Think of the distinction as retention versus loss.
 
 ## Step
 // step-id: s0268
@@ -2979,6 +2986,7 @@ Blood agar contains sheep blood. Some bacteria break the red cells around their 
 - Alpha hemolysis
 - No hemolysis
 - Contamination
+why: Beta means complete red cell breakdown. The clear appearance distinguishes it from the partial change called alpha hemolysis.
 
 ## Step
 // step-id: s0272
@@ -2989,6 +2997,7 @@ MacConkey agar grows mostly Gram-negative rods and turns colonies {{pink}} if th
 - Doesn’t ferment lactose
 - Is Gram-positive
 - Is a fungus
+why: The question asks what the color represents. It is a clue about one metabolic property, and several species can share that property.
 
 # Microbiology foundations
 id: l-micro
@@ -3104,6 +3113,7 @@ A culture starts with a good {{specimen}}: the right site, collected before anti
 - Antibiotics change blood type
 - It’s faster
 - It doesn’t matter
+why: The key distinction is between the original infection and what a test can detect after treatment. A negative result then has more than one possible explanation.
 
 ## Step
 // step-id: s0282
@@ -3122,6 +3132,7 @@ In the lab, the specimen is spread on {{media}}, the food bacteria grow on, in p
 - Enriched
 - Plain
 - Only differential
+why: Selective describes which organisms are excluded. Differential describes how the ones that remain can be distinguished.
 
 ## Step
 // step-id: s0285
@@ -3136,6 +3147,7 @@ Plates are incubated at about {{35}} °C, usually overnight. Some organisms need
 - Aerobes
 - Fungi
 - Viruses
+why: The prefix an- means without. The word only in the question narrows this to an obligate anaerobe.
 
 ## Step
 // step-id: s0287
@@ -3169,6 +3181,7 @@ The {{catalase}} test separates them: drop hydrogen peroxide on a colony. Bubble
 - Streptococcus
 - Enterococcus
 - E. coli
+why: The comparison here is between the two groups in this lesson. A single enzyme result cannot establish a species identity.
 
 ## Step
 // step-id: s0292
@@ -3183,6 +3196,7 @@ Among staph, the {{coagulase}} test finds Staphylococcus aureus, the most danger
 - S. epidermidis
 - S. pyogenes
 - Enterococcus
+why: The second clue narrows the broad group suggested by the first. Treat the answer as a match to the example in the lesson, pending confirmation.
 
 ## Step
 // step-id: s0294
@@ -3197,6 +3211,7 @@ Strep are sorted by how they break red cells on blood agar. {{Beta}} hemolysis m
 - Alpha hemolysis
 - Gamma hemolysis
 - Contamination
+why: A clear zone represents complete red cell breakdown. Partial breakdown has a different appearance.
 
 ## Step
 // step-id: s0296
@@ -3207,6 +3222,7 @@ Group A strep (Streptococcus pyogenes) causes strep throat. In the lab, a {{baci
 - Group B strep
 - S. aureus
 - E. coli
+why: The term strep throat refers specifically to group A streptococcal pharyngitis. Many sore throats have other causes.
 
 ## Step
 // step-id: s0297
@@ -3221,6 +3237,7 @@ Streptococcus pneumoniae causes pneumonia. It’s {{alpha}} hemolytic (greenish)
 - Beta
 - Gamma
 - Delta
+why: Alpha describes partial red cell breakdown. Beta describes complete clearing, and gamma describes no visible hemolysis.
 
 # Gram-positive cocci
 id: l-gpc
@@ -3343,6 +3360,7 @@ The {{oxidase}} test is an early clue. Enterobacterales are oxidase negative; Ps
 - E. coli
 - Salmonella
 - Klebsiella
+why: This is a textbook association, not a definitive identification. Odor is not a reliable diagnostic test. Never sniff a culture.
 
 ## Step
 // step-id: s0310
@@ -3357,6 +3375,7 @@ E. coli is the most common cause of {{urinary}} tract infections. It ferments la
 - Salmonella
 - S. aureus
 - Shigella
+why: Most common asks for a population pattern. An individual infection can have a different cause.
 
 ## Step
 // step-id: s0312
@@ -3371,6 +3390,7 @@ Salmonella and {{Shigella}} cause diarrhea from contaminated food or water. Neit
 - E. coli
 - Klebsiella
 - Strep
+why: The two choices in the correct pair share the feature in the question. That feature alone cannot distinguish them or establish the cause of illness.
 
 ## Step
 // step-id: s0314
@@ -3385,6 +3405,7 @@ On special stool plates, Salmonella has black centers because it makes {{hydroge
 - Klebsiella
 - E. coli
 - Staph
+why: The term for the spreading pattern in this example is swarming. It describes movement rather than the shape of a single cell.
 
 # Gram-negative rods
 id: l-gnr
@@ -3502,6 +3523,7 @@ Susceptibility testing tells the provider which drugs will work. {{Susceptible}}
 - Ampicillin will work
 - The infection is gone
 - The test failed
+why: Resistant is a prediction about the likelihood of treatment success. It is different from a statement about how severe the infection is.
 
 ## Step
 // step-id: s0326
@@ -3520,6 +3542,7 @@ The bacteria must be spread at a standard thickness, matched to a {{McFarland}} 
 - Bigger
 - Disappear
 - Unchanged
+why: The issue is comparability. A change in the starting amount can bias the apparent result even when the organism’s susceptibility has not changed.
 
 ## Step
 // step-id: s0329
@@ -3538,6 +3561,7 @@ Some bacteria make enzymes called {{beta-lactamases}} that break down penicillin
 - All antibiotics
 - Antifungals
 - Antivirals
+why: The name points to the target. The beta-lactam ring is the shared structural feature of the drug class in this question.
 
 ## Step
 // step-id: s0332
@@ -3660,6 +3684,7 @@ They’re stained with an {{acid-fast}} stain. The organisms hold a red dye even
 - Purple
 - Green
 - Colorless
+why: Acid-fast refers to retention of the primary color. The contrasting background helps mark the distinction in the example.
 
 ## Step
 // step-id: s0343
@@ -3674,6 +3699,7 @@ TB cultures are handled in a biosafety cabinet at {{BSL-3}} because the organism
 - It has a strong odor
 - It grows quickly
 - It’s harmless
+why: The question pairs a route of exposure with the potential severity of illness. Both matter in a risk assessment.
 
 ## Step
 // step-id: s0345
@@ -3692,6 +3718,7 @@ Some fungi are {{dimorphic}}: mold at room temperature and yeast at body tempera
 - Mold
 - Bacterium
 - Virus
+why: Dimorphic means two forms. The question refers to the common yeast and mold example in the lesson. This pattern has exceptions.
 
 ## Step
 // step-id: s0348
@@ -3822,6 +3849,7 @@ Some viruses have an outer fatty {{envelope}}. Enveloped viruses are easier to k
 - Soap is an antibiotic
 - It doesn’t work
 - Water kills all viruses
+why: The envelope is a lipid layer. That makes it vulnerable to the action of soap. Physical removal also matters.
 
 ## Step
 // step-id: s0361
@@ -3985,6 +4013,7 @@ Most intestinal parasites are found with an O&P exam: looking at stool for {{ova
 - To check hydration
 - It’s required for every test
 - To grow bacteria
+why: A single sample represents one point in time. Intermittent shedding means that point can miss the evidence being sought.
 
 ## Step
 // step-id: s0379
@@ -3999,6 +4028,7 @@ Pinworm eggs are found with a {{tape}} test: clear tape pressed on the skin arou
 - Giardia
 - Malaria
 - Tapeworm
+why: The timing and location of the itching make this the best match among the choices. A symptom alone does not establish a diagnosis.
 
 ## Step
 // step-id: s0381
@@ -4013,6 +4043,7 @@ Malaria is found on blood smears: a {{thick}} smear to find parasites and a thin
 - Thin smear
 - Urine smear
 - Gram stain
+why: This question is about detection. Distinguish finding a parasite from studying its appearance in detail.
 
 ## Step
 // step-id: s0383
@@ -4153,6 +4184,7 @@ The {{catalase}} test separates them: drop hydrogen peroxide on a colony. Bubble
 - Streptococcus
 - Enterococcus
 - E. coli
+why: The comparison here is between the two groups in this lesson. A single enzyme result cannot establish a species identity.
 
 ## Step
 // step-id: s0395
@@ -4163,6 +4195,7 @@ Group A strep (Streptococcus pyogenes) causes strep throat. In the lab, a {{baci
 - Group B strep
 - S. aureus
 - E. coli
+why: The term strep throat refers specifically to group A streptococcal pharyngitis. Many sore throats have other causes.
 
 ## Step
 // step-id: s0396
@@ -4173,6 +4206,7 @@ The {{oxidase}} test is an early clue. Enterobacterales are oxidase negative; Ps
 - E. coli
 - Salmonella
 - Klebsiella
+why: This is a textbook association, not a definitive identification. Odor is not a reliable diagnostic test. Never sniff a culture.
 
 ## Step
 // step-id: s0397
@@ -4183,6 +4217,7 @@ The {{oxidase}} test is an early clue. Enterobacterales are oxidase negative; Ps
 - Klebsiella
 - E. coli
 - Staph
+why: The term for the spreading pattern in this example is swarming. It describes movement rather than the shape of a single cell.
 
 ## Step
 // step-id: s0398
@@ -4193,6 +4228,7 @@ A culture starts with a good {{specimen}}: the right site, collected before anti
 - Antibiotics change blood type
 - It’s faster
 - It doesn’t matter
+why: The key distinction is between the original infection and what a test can detect after treatment. A negative result then has more than one possible explanation.
 
 ## Step
 // step-id: s0399
@@ -4203,6 +4239,7 @@ Plates are incubated at about {{35}} °C, usually overnight. Some organisms need
 - Aerobes
 - Fungi
 - Viruses
+why: The prefix an- means without. The word only in the question narrows this to an obligate anaerobe.
 
 ## Step
 // step-id: s0400
@@ -4213,6 +4250,7 @@ Susceptibility testing tells the provider which drugs will work. {{Susceptible}}
 - Ampicillin will work
 - The infection is gone
 - The test failed
+why: Resistant is a prediction about the likelihood of treatment success. It is different from a statement about how severe the infection is.
 
 ## Step
 // step-id: s0401
@@ -4223,6 +4261,7 @@ Some bacteria make enzymes called {{beta-lactamases}} that break down penicillin
 - All antibiotics
 - Antifungals
 - Antivirals
+why: The name points to the target. The beta-lactam ring is the shared structural feature of the drug class in this question.
 
 ## Step
 // step-id: s0402
@@ -4233,6 +4272,7 @@ Most intestinal parasites are found with an O&P exam: looking at stool for {{ova
 - To check hydration
 - It’s required for every test
 - To grow bacteria
+why: A single sample represents one point in time. Intermittent shedding means that point can miss the evidence being sought.
 
 ## Step
 // step-id: s0403
@@ -4243,6 +4283,7 @@ Malaria is found on blood smears: a {{thick}} smear to find parasites and a thin
 - Thin smear
 - Urine smear
 - Gram stain
+why: This question is about detection. Distinguish finding a parasite from studying its appearance in detail.
 
 ## Step
 // step-id: s0404
@@ -4253,6 +4294,7 @@ They’re stained with an {{acid-fast}} stain. The organisms hold a red dye even
 - Purple
 - Green
 - Colorless
+why: Acid-fast refers to retention of the primary color. The contrasting background helps mark the distinction in the example.
 
 ## Step
 // step-id: s0405
@@ -4263,6 +4305,7 @@ Some fungi are {{dimorphic}}: mold at room temperature and yeast at body tempera
 - Mold
 - Bacterium
 - Virus
+why: Dimorphic means two forms. The question refers to the common yeast and mold example in the lesson. This pattern has exceptions.
 
 ## Step
 // step-id: s0406
@@ -4273,6 +4316,7 @@ Some viruses have an outer fatty {{envelope}}. Enveloped viruses are easier to k
 - Soap is an antibiotic
 - It doesn’t work
 - Water kills all viruses
+why: The envelope is a lipid layer. That makes it vulnerable to the action of soap. Physical removal also matters.
 
 ## Step
 // step-id: s0407

@@ -1,6 +1,28 @@
 # Third-party notices
 
-LabDeck's repository contains no third-party libraries, fonts, images or audio files. Sounds are generated in the browser, and emoji are drawn by each device's own system font.
+LabDeck uses system fonts and browser-generated sound. The supplied microscopy images are included locally for offline study.
+
+## Microscopy images
+
+The files in `v75/plates/` preserve the bytes and attribution information supplied with the original LabDeck images. Their individual licenses are listed below.
+
+| Local file | Original page | Credit | License |
+|---|---|---|---|
+| `neu.png` | [Blood-neutrophil3.jpg](https://commons.wikimedia.org/wiki/File:Blood-neutrophil3.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `ly0.jpg` | [Blood-lymphocytes2.jpg](https://commons.wikimedia.org/wiki/File:Blood-lymphocytes2.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `ly3.jpg` | [Blood-rbcs.jpg](https://commons.wikimedia.org/wiki/File:Blood-rbcs.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `pla1.png` | [Micrograph of a red blood cells with an overlying platelet on a peripheral blood smear.jpg](https://commons.wikimedia.org/wiki/File:Micrograph_of_a_red_blood_cells_with_an_overlying_platelet_on_a_peripheral_blood_smear.jpg) | Mikael Häggström, MD | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `mon0.png` | [Hem1Monocyte.jpg](https://commons.wikimedia.org/wiki/File:Hem1Monocyte.jpg) | El*Falaf | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `bas2.png` | [Blood-basophil2.jpg](https://commons.wikimedia.org/wiki/File:Blood-basophil2.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `bas3.png` | [PBBasophil.jpg](https://commons.wikimedia.org/wiki/File:PBBasophil.jpg) | CS99, German Wikipedia | Public domain |
+| `eosb0.png` | [Blood-eosonophil2.jpg](https://commons.wikimedia.org/wiki/File:Blood-eosonophil2.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `eos1.png` | [PBEosinophil.jpg](https://commons.wikimedia.org/wiki/File:PBEosinophil.jpg) | CS99, German Wikipedia | Public domain |
+| `kid2.jpg` | [Histology-kidney.jpg](https://commons.wikimedia.org/wiki/File:Histology-kidney.jpg) | Uwe Gille | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `pan0.jpg` | [Langerhanssche Insel.jpg](https://commons.wikimedia.org/wiki/File:Langerhanssche_Insel.jpg) | Polarlys | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| `thy2.jpg` | [Follicular Arrangement of the Human Thyroid Gland (47435785522).jpg](https://commons.wikimedia.org/wiki/File:Follicular_Arrangement_of_the_Human_Thyroid_Gland_(47435785522).jpg) | Berkshire Community College Bioscience Image Library | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `lun1.jpg` | [Normal lung Alveoli (3678762542).jpg](https://commons.wikimedia.org/wiki/File:Normal_lung_Alveoli_(3678762542).jpg) | Yale Rosen | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| `liv3.png` | [Liver-H&E.jpg](https://commons.wikimedia.org/wiki/File:Liver-H%26E.jpg) | Paulo Abrahamsohn | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `spl0.jpg` | [Histology of Spleen.jpg](https://commons.wikimedia.org/wiki/File:Histology_of_Spleen.jpg) | Bhavya akula | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 ## Icons
 

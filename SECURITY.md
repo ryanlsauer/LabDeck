@@ -2,7 +2,7 @@
 
 ## How LabDeck is protected
 
-LabDeck is a static website: one HTML file, a service worker and a settings file. There is no server, no admin page, no database password and no API secret anywhere in the repository.
+LabDeck is a static website with versioned scripts, styles and local images, a service worker and a settings file. There is no server, no admin page, no database password and no API secret anywhere in the repository.
 
 - **Firebase settings are public by design.** The `apiKey` in `labdeck-config.js` identifies the Firebase project; it isn’t a password. What protects your data is `firestore.rules`: signed-out visitors can’t read or write anything, and each signed-in person can only reach their own folder.
 - **No secrets in the code.** The GitHub token used by the retired GitHub sync is deleted from each device after its final merge. It was never in the repository.

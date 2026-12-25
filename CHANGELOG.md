@@ -1,5 +1,16 @@
 # LabDeck changelog
 
+## 75.0
+
+- Reworked Home around one recommendation and three study tabs. Moved optional setup to Program and grouped awards in Progress. The new blood-cell illustration, quieter colors and clearer typography adapt to small screens and dark mode.
+- Linked previously disconnected lessons, added a route to objective practice for units without lessons, and added diagrams for metric scale, volume and statistical spread.
+- Filled 41 gaps in question feedback. First attempts, assisted recall, corrections and retries now have clearer labels. Missed concepts are collected at the checkpoint.
+- Repaired the empty review screen, made first ratings and undo easier to follow, and fixed exam-specific progress. Folded longer task and exam lists.
+- Split the original page into a small entry point, versioned scripts and styles, and 15 local images. Kept the existing browser database, lesson and step identifiers, backup format and sync configuration.
+- Fixed the version marker in exported lessons. Added a dependency-free project check and a command to refresh the built-in lesson copy.
+
+The following older notes are preserved from the supplied project and skip some intervening versions.
+
 ## 60.0: lesson polish
 
 ### Graphics, calmer and classier
