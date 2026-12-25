@@ -36,6 +36,39 @@ function illustration64(){
  </g></g></svg>`;
 }
 
+// A specimen slide for review sessions, a dated sheet for exam practice.
+function reviewArt76(exam){
+ const cells=[[128,84,12],[208,80,15],[164,126,15],[189,112,8],[212,142,10],[135,124,7],[175,79,7],[190,148,6],[149,102,9]];
+ return `<svg class="art64 reviewArt76" viewBox="0 0 360 238" aria-hidden="true">
+ <defs>
+ <linearGradient id="glass76" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e6e2ff"/></linearGradient>
+ <linearGradient id="ink76" x2=".7" y2="1"><stop stop-color="#ad98f5"/><stop offset="1" stop-color="#6948cc"/></linearGradient>
+ <radialGradient id="stain76"><stop stop-color="#ffd8d6"/><stop offset=".72" stop-color="#fc959a"/><stop offset="1" stop-color="#e66582"/></radialGradient>
+ </defs>
+ <g fill="none" stroke="#9781d7" opacity=".36">
+ <circle cx="194" cy="119" r="105"/><circle cx="194" cy="119" r="114" stroke-dasharray="1.5 6" stroke-width="5"/>
+ <path d="M49 119H90M298 119H339M194 0V20M194 218V238"/>
+ </g>
+ <g transform="translate(16 2)">
+ <rect x="89" y="54" width="181" height="131" rx="18" fill="#563bae" opacity=".16" transform="translate(0 10) rotate(-16 180 110)"/>
+ <rect x="89" y="54" width="181" height="131" rx="18" fill="url(#ink76)" stroke="#a28cd8" transform="rotate(-16 180 110)"/>
+ <rect x="87" y="50" width="181" height="131" rx="18" fill="#cbbff6" stroke="#927bda" transform="rotate(-4 180 110)"/>
+ <g transform="rotate(10 180 110)">
+ <rect x="87" y="48" width="181" height="131" rx="18" fill="url(#glass76)" stroke="#a996eb" stroke-width="1.7"/>
+ <path d="M92 85H263" stroke="#fff" opacity=".8"/>
+ ${exam?`<path d="M87 82V66Q87 48 105 48H250Q268 48 268 66V82Z" fill="url(#ink76)"/>
+ <path d="M125 41V60M230 41V60" stroke="#7554cf" stroke-width="10" stroke-linecap="round"/>
+ ${[0,1,2].map(j=>`<rect x="108" y="${95+j*23}" width="13" height="13" rx="4" fill="#ddd3fa"/><path d="M135 ${102+j*23}h${[88,63,92][j]}" stroke="#bbadeb" stroke-width="6" stroke-linecap="round"/>`).join("")}`:
+ `<rect x="104" y="64" width="145" height="98" rx="10" fill="#edeafd" stroke="#d6cdf4"/>
+ ${cells.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#stain76)"/>`).join("")}
+ <circle cx="220" cy="112" r="16" fill="#bfaaea"/><circle cx="217" cy="111" r="10" fill="#7152c3"/>
+ <g stroke="#8867d9" opacity=".6"><path d="M149 75v6m-3-3h6M230 135v8m-4-4h8"/></g>`}
+ </g>
+ <circle cx="263" cy="170" r="29" fill="#138d83" stroke="#f5f2ff" stroke-width="5"/>
+ <path d="m251 170 8 8 16-18" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+ </g></svg>`;
+}
+
 const Workspace64=(()=>{
  const nav=[["home","home","Home"],["review","brain","Review"],["program","school","Program"],["stats","chart","Progress"],["more","gear","Settings"]];
  function shell(page){
@@ -43,7 +76,7 @@ const Workspace64=(()=>{
    return `<div class="frame64"><header class="rail64"><div class="width64">
      <a class="mark64" href="#home">${BRAND}LabDeck</a>
      <nav aria-label="Main navigation">${nav.map(([h,i,t])=>`<a ${h==="review"?'id="review67"':""} href="#${h}" ${active===h?'aria-current="page"':""}>${icon(i)}<span>${t}</span></a>`).join("")}</nav>
-     <button class="find64" id="global64" aria-label="Search lessons and cards" title="Search" aria-keyshortcuts="Control+k Meta+k">${icon("search")}<span>Search</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?"⌘ K":"Ctrl K"}</kbd></button>
+     <button class="find64" id="global64" aria-label="Search LabDeck" title="Search" aria-keyshortcuts="Control+k Meta+k">${icon("search")}<span>Search</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform)?"⌘ K":"Ctrl K"}</kbd></button>
    </div></header><main class="main"><div class="wrap" id="view"></div></main></div>`;
  }
  function actionRow(key,i,t,sub=""){
@@ -104,12 +137,13 @@ const Workspace64=(()=>{
  }
  function homeModel(decks){
    const l=nextLesson(), ex=upcomingExams()[0], history=S.meta.history[dayKey()]||0,goal=GOAL();
-   const due=decks.reduce((n,d)=>n+deckCounts(d).due,0);
-   const fresh=Math.min(newLeftToday(),decks.reduce((n,d)=>n+deckCounts(d).nw,0));
-   const actions={review:()=>startLearn(null),lesson:()=>l&&startLesson(l,Boolean(prep().lessons[l.id]?.stepsDone&&!prep().lessons[l.id]?.resumeId)),plan:()=>startPlan(),add:()=>examModal(),newDeck:()=>editDeckModal(),packs:()=>packsModal(),import:()=>pickDeckFile(),setup:()=>prepSetupModal(),progress:()=>go("stats"),program:()=>go("program"),weak:()=>startWeakSpots(),games:()=>startGamesHub()};
+   const counts=decks.map(deckCounts);
+   const due=counts.reduce((n,d)=>n+d.due,0);
+   const fresh=Math.min(newLeftToday(),counts.reduce((n,d)=>n+d.nw,0));
+   const actions={review:()=>startLearn(null),lesson:()=>l&&startLesson(l,Boolean((rec?.stepsDone||rec?.attempt70)&&!rec?.resumeId&&!passed70(rec))),plan:()=>startPlan(),add:()=>examModal(),newDeck:()=>editDeckModal(),packs:()=>packsModal(),import:()=>pickDeckFile(),setup:()=>prepSetupModal(),progress:()=>go("stats"),program:()=>go("program"),weak:()=>startWeakSpots(),games:()=>startGamesHub()};
    const rec=l&&lessonState(l).r, recall71=Tutor71.due();
-   const near=ex&&daysUntil(ex)<=1&&ex.decks?.some(id=>S.decks[id]);
-   const [title,desc,cta,fn]=near?[ex.name,daysUntil(ex)<=0?"Your exam is today. Start with a short review.":"Tomorrow’s exam · Review your linked decks.","Review for exam",()=>startLearn(null,{exam:ex.id})]:
+   const near=ex&&daysUntil(ex)<=1&&ex.decks?.some(id=>S.decks[id])&&!DS()["examPrep:"+ex.id]&&S.meta.examDayHide?.[ex.id]!==dayKey();
+   const [title,desc,cta,fn]=near?[examName76(ex.name),daysUntil(ex)<=0?"Your exam is today. Start with a short review.":"Tomorrow’s exam · Review your linked decks.","Review for exam",()=>startLearn(null,{exam:ex.id})]:
      rec?.attempt70&&!passed70(rec)&&!rec.resumeId&&!rec.stepsDone?[l.title,"Try the checkpoint again. Only first answers count.","Retry checkpoint",actions.lesson]:
      rec?.stepsDone&&!rec.done?[l.title,"All steps complete. Check what you remember.","Continue lesson",actions.lesson]:
      rec?.resumeId&&!rec.done?[l.title,"Step "+(resumeIndex68(l)+1)+" of "+l.beats.length+" · Pick up where you left off.","Continue lesson",actions.lesson]:
@@ -119,7 +153,7 @@ const Workspace64=(()=>{
       startLearn(null,{queue:q,title:"Catch-up"})
      }]:
      recall71.length?["Recall after a break",plural(recall71.length,"short prompt")+" from earlier lessons. Start with "+recall71[0].l.title+".","Try from memory",()=>Tutor71.later(recall71)]:
-     due?["Time for a review",plural(due,"card")+" due today. Start with what you’ve learned.","Review cards",actions.review]:
+     due?["Time for a review",plural(due,"review")+" due today"+(fresh?" · "+fresh+" new":"")+".","Review cards",actions.review]:
      l?[l.title,(lessonState(l).r.read?"Continue your lesson":"Next lesson")+(l.mins?" · "+l.mins+" min":""),lessonState(l).r.read?"Continue lesson":"Start lesson",actions.lesson]:
      fresh?["Learn something new",plural(fresh,"new card")+" ready for today.","Start review",actions.review]:
      ["Keep it fresh","Choose a subject for a short practice session.","Start practice",()=>startMixed()];
@@ -149,11 +183,11 @@ const Workspace64=(()=>{
    const caption=guided?(rec?.resumeId?"In progress":rec?.stepsDone||rec?.attempt70?"Checkpoint":"Next lesson"):near?"Exam prep":fn===actions.review?"Daily review":"Up next";
    const summary=guided&&!rec?.resumeId&&!rec?.stepsDone&&!rec?.attempt70&&l.explain?.[0]?l.explain[0]:desc;
    const hero=`<div class="head64"><h1>Today</h1><p>${icon("calendar")}${esc(date)}</p></div>
-     <section class="hero64"><div class="copy64">
+     <section class="hero64${guided?"":" toolsHero76"}"><div class="copy64">
        <div class="eyebrow75">${icon(guided?"book":near?"calendar":"brain")}${caption}${guided&&l.mins&&!rec?.stepsDone&&!rec?.attempt70?`<span>·</span>${l.mins} min`:""}</div>
        <h2>${esc(title)}</h2><p>${esc(summary)}</p>
        <button data-action64="primary" class="main64">${esc(cta)} ${icon("right")}</button>
-     </div>${illustration64()}</section>`;
+     </div>${guided?illustration64():reviewArt76(near)}</section>`;
    const limit=S.meta.settings.newPerDay??20;
    const data={npd:limit,newDone:S.meta.newDay===dayKey()?S.meta.newCount||0:0,tasks:[daily70.filter(x=>x.v.done).length,daily70.length]};
    const metrics=[["Reviews",history,goal,"#7352de"],["New cards",data.newDone,data.npd,"#26978c"],["Tasks",data.tasks[0],data.tasks[1],"#d47a54"]];
@@ -163,16 +197,16 @@ const Workspace64=(()=>{
        <svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${val} 100" transform="rotate(-90 22 22)"/></svg>
        <b>${n}<small> / ${max}</small></b><span>${name}</span></div>`
    }).join("")}</div>`,link("progress","Progress"));
-   const taskBlock=section("Today’s tasks",`<div class="stack64">${taskList.join("")}</div>`,link("plan","Study plan"));
+   const taskBlock=section("Today’s plan",`<div class="stack64">${taskList.join("")}</div>`,link("plan","Study plan"));
    actions.rotation70=startRotations;actions.atlas71=()=>Atlas71.open();
    const lab=section("Lab tools",`<div class="tools67">${tools(actions)}</div>`,S.meta.settings.bench?link("rotation70","Rotation log"):"");
-   const decksBlock=section("My decks",`<div data-slot="decks"></div>${decks.length?"":`<div class="stack64">${actionRow("packs","layers","Browse starter decks","Choose a subject to start reviewing")}</div>`}`,`<div class="links67">${link("import","Import")}${link("newDeck","New deck")}</div>`);
+   const decksBlock=section("My decks",`<div data-slot="decks"></div>${decks.length?"":`<div class="stack64">${actionRow("packs","layers","Browse starter decks","Choose a subject to start reviewing")}</div>`}`,`<div class="links67">${decks.length?link("packs","Starters"):""}${link("import","Import")}${link("newDeck","New deck")}</div>`);
    const tabs=[["modules","book","Modules",modules(actions,l)],["decks","layers","Decks",decksBlock],["tools","grid","Lab tools",lab]];
    const library=`<section class="library75" aria-label="Study materials">
      <div class="choices75" role="tablist" aria-label="Study materials">${tabs.map(([key,ic,name])=>`<button type="button" id="tab-${key}" role="tab" aria-controls="panel-${key}" aria-selected="${libraryTab===key}" tabindex="${libraryTab===key?0:-1}">${icon(ic)}${name}</button>`).join("")}</div>
      ${tabs.map(([key,,,content])=>`<div role="tabpanel" id="panel-${key}" aria-labelledby="tab-${key}" ${libraryTab!==key?"hidden":""}>${content}</div>`).join("")}
    </section>`;
-   return {actions,html:hero+`<div data-slot="notice"></div><div class="columns75"><aside class="day75">${taskBlock}<div data-slot="schedule"></div>${goals}</aside>${library}</div>`};
+   return {actions,html:hero+`<div data-slot="day"></div><div class="columns75">${library}<aside class="day75">${taskBlock}<div data-slot="schedule"></div>${goals}<div data-slot="notice"></div></aside></div>`};
  }
  let libraryTab="modules";
  function bindLibrary(host){
@@ -204,7 +238,8 @@ const Workspace64=(()=>{
       const target=host.querySelector('[data-slot="'+name+'"]');
       for(const node of v.querySelectorAll(selector))target.append(node);
     }
-    place("notice",".donecard,.a3exam,.benchcard,.notice");
+    place("day",".donecard,.a3exam,.benchcard");
+    place("notice",".notice");
     const day=host.querySelector(".a3exam");
     if(day){
       const extra=document.createElement("details");
@@ -240,50 +275,113 @@ const Workspace64=(()=>{
     v.classList.add("homeView67");
     v.replaceChildren(host);
  }
+ function openDecks(){
+   libraryTab="decks";
+   const reveal=()=>{
+     const control=$("#tab-decks");
+     if(!control)return;
+     control.focus({preventScroll:true});
+     control.closest(".library75").scrollIntoView({block:"start"});
+   };
+   if(location.hash==="#home"){render();requestAnimationFrame(reveal)}
+   else{window.addEventListener("hashchange",()=>requestAnimationFrame(reveal),{once:true});go("home")}
+ }
  function search(){
    if(!S.ready||document.querySelector(".scrim,.study"))return;
    const decks=Object.values(S.decks).filter(d=>!d.hidden);
-   modal(mhead("Search")+`<div class="workspace64"><input class="input" type="search" placeholder="Lessons, decks, cards and tools" aria-label="Lessons, decks, cards and tools"><div class="stack64 search67"></div></div>`,(s,close)=>{
-     const input=s.querySelector("input"),box=s.querySelector(".search67");
-     input.onkeydown=e=>{
-       if(e.key==="Enter"&&!e.isComposing){e.preventDefault();box.querySelector("button")?.click()}
-       if(e.key==="ArrowDown"){e.preventDefault();box.querySelector("button")?.focus()}
-     };
-     input.oninput=()=>{
-       const term=input.value.trim(),q=norm(term),rows=[],actions={};
-       function result(ic,t,sub,fn){const key=rows.length;actions[key]=()=>{close();fn()};rows.push(actionRow(key,ic,t,sub))}
-       function openDeck(d,filter=""){deckFilter={q:filter,star:false};go("d-"+d.id);if(filter)requestAnimationFrame(()=>$("#q")?.scrollIntoView({block:"center"}))}
-       if(q&&"scientific atlas illustrations".includes(q))result("book","Scientific atlas","All topics",()=>Atlas71.open());
-       if(q&&"lis lab shift worklist simulator".includes(q))result("list","Lab shift","Simulation",Worklist71.open);
-       if(q.length>=3)for(const p of TissueAtlas.plates)if(norm([p[0],p[3][0],p[4][0]].join(" ")).includes(q))result("book",p[0],"Tissue atlas",()=>Atlas71.open(p[1].split(" ")[0],term));
-       for(const t of concepts68)if(q&&norm([t.title,...(Atlas71.pairs[t.id]||[]).slice(0,4)].join(" ")).includes(q))result("book",t.title,"Atlas",()=>Atlas71.open(t.id));
-       for(const [,items] of Object.entries(ORDERED_TOOLS()))for(const [id,ic,name] of items){
-         if(q&&norm(name).includes(q)&&typeof TOOL_FN[id]==="function")result(ICONS[ic]?ic:"grid",name,"Lab tool",()=>TOOL_FN[id]());
+   const tools=Object.values(ORDERED_TOOLS()).flat();
+   const lessons=LESSONS.map(l=>({l,title:norm(l.title+" "+(UNITS.find(u=>u.id===l.unit)?.name||"")),text:l.beats.map(b=>modPlain(b[0]))}));
+   modal(mhead("Search LabDeck")+`<div class="workspace64 searchPanel76">
+     <label class="fieldSearch76">${icon("search")}<input type="search" autocomplete="off" placeholder="Lessons, cards and tools" aria-label="Search lessons, cards and tools"></label>
+     <p class="searchCount76" role="status"></p>
+     <div class="search67"></div></div>`,(s,close)=>{
+     const input=s.querySelector("input"),box=s.querySelector(".search67"),status=s.querySelector('[role="status"]');
+     const dialog=s.querySelector(".modal");
+     dialog.classList.add("searchDialog76");
+     function openDeck(d,filter=""){
+       resetDeckFilter(d.id,filter);
+       function reveal(){requestAnimationFrame(()=>{const f=$("#q");if(filter&&f){f.focus({preventScroll:true});f.scrollIntoView({block:"center"})}})}
+       const h="d-"+d.id;
+       if(location.hash==="#"+h){go(h);reveal()}
+       else{window.addEventListener("hashchange",reveal,{once:true});go(h)}
+     }
+     function draw(){
+       const term=input.value.trim(),q=norm(term),groups=new Map();
+       function add(group,ic,t,sub,fn,peek=false){
+         if(!groups.has(group))groups.set(group,[]);
+         groups.get(group).push({ic,t,sub,fn,peek});
        }
-       for(const d of decks)if(q&&norm(d.name).includes(q))result("layers",d.name,"Deck",()=>openDeck(d));
-       for(const l of LESSONS)if(q&&norm(l.title+" "+(UNITS.find(u=>u.id===l.unit)?.name||"")).includes(q))result("book",l.title,"Lesson",()=>startLesson(l));
-       if(q.length>=3){
-         
-         for(const l of LESSONS){
-           if(norm(l.title+" "+(UNITS.find(u=>u.id===l.unit)?.name||"")).includes(q))continue;
-           const step=l.beats?.findIndex(b=>norm(modPlain(b[0])).includes(q));
-           if(step>=0){
-             const sentence=modPlain(l.beats[step][0]);
-             const at=sentence.lastIndexOf(" ",Math.max(0,sentence.toLowerCase().indexOf(term.toLowerCase())-32))+1;
-             const end=sentence.indexOf(" ",at+95);
-             const excerpt=(at?"…":"")+sentence.slice(at,end<0?undefined:end)+(end<0?"":"…");
-             result("book",l.title,"Step "+(step+1)+" · "+excerpt,()=>startLesson(l));
+       const quick=(i,name,fn)=>add("Quick access",i,name,"",fn);
+       if(!q){
+         const next=nextLesson();
+         if(next)add("Continue studying","book",next.title,lessonState(next).r.resumeId?"Continue lesson":"Next lesson",()=>startLesson(next));
+         quick("brain","Today’s review",()=>startLearn(null));
+         quick("list","Glossary",()=>startGlossary());
+         quick("micro","Scientific atlas",()=>Atlas71.open());
+         quick("calendar","Add exam",()=>examModal());
+       }else{
+         for(const d of decks){
+           const count=d.cards.filter(c=>norm(cardSearchText(c)).includes(q)).length;
+           if(count||norm(d.name).includes(q))add("Decks and cards","layers",d.name,count?plural(count,"matching card"):plural(d.cards.length,"card"),()=>openDeck(d,count?term:""));
+         }
+         for(const item of lessons)if(item.title.includes(q))add("Lessons","book",item.l.title,(UNITS.find(u=>u.id===item.l.unit)?.name||"Lesson"),()=>startLesson(item.l));
+         PROGRAM.courses.forEach((course,i)=>{
+           if(norm(course.code+" "+course.name).includes(q))add("Program","school",course.name,plural(course.units.length,"unit"),()=>go("c-"+i));
+         });
+         const tool=(words,ic,name,fn)=>{if(norm(words).includes(q))add("Tools",ic,name,"",fn)};
+         tool("scientific atlas illustrations microscopy","micro","Scientific atlas",()=>Atlas71.open());
+         tool("lis lab shift worklist simulator","list","Lab shift",Worklist71.open);
+         tool("schedule add exam calendar date","calendar","Add exam",()=>examModal());
+         tool("add new deck","plus","New deck",()=>editDeckModal());
+         for(const [id,ic,name] of tools)if(typeof TOOL_FN[id]==="function"||id==="examsBtn")
+           tool(name+(id==="packsBtn"?" starter decks":""),ICONS[ic]?ic:"grid",id==="packsBtn"?"Starter decks":name,()=>id==="examsBtn"?examsPicker():TOOL_FN[id]());
+         for(const t of concepts68)if(norm([t.title,...(Atlas71.pairs[t.id]||[])].join(" ")).includes(q))add("Atlas","micro",t.title,"Topic",()=>Atlas71.open(t.id));
+         if(q.length>=3){
+           for(const plate of TissueAtlas.plates)if(norm([plate[0],plate[3][0],plate[4][0]].join(" ")).includes(q))add("Atlas","micro",plate[0],"Tissue atlas",()=>Atlas71.open(plate[1].split(" ")[0],term));
+           for(const {l,text} of lessons){
+             const n=text.findIndex(t=>norm(t).includes(q));if(n<0)continue;
+             const sentence=text[n],start=Math.max(0,sentence.toLowerCase().indexOf(term.toLowerCase())-36);
+             const from=start?sentence.lastIndexOf(" ",start)+1:0,to=sentence.indexOf(" ",from+100);
+             const excerpt=(from?"…":"")+sentence.slice(from,to<0?undefined:to)+(to<0?"":"…");
+             add("In lessons","search",l.title,"Step "+(n+1)+" · "+excerpt,()=>preview(l,n),true);
            }
          }
        }
-       for(const d of decks)if(q){const n=d.cards.filter(c=>norm(cardSearchText(c)).includes(q)).length;if(n)result("search",d.name,plural(n,"matching card"),()=>openDeck(d,term))}
-       box.innerHTML=rows.join("")||(q?'<p>No results. Try a shorter term or a course name.</p>':"");bind(box,actions);
-     };
-     input.focus();
+       const rows=[],actions={};let count=0;
+       for(const [label,items] of groups){
+         const links=items.map(({ic,t,sub,fn,peek})=>{const id=count++;actions[id]=()=>{if(!peek)close();fn()};return actionRow(id,ic,t,sub)});
+         rows.push(`<h3>${label}</h3><div class="stack64">${links.join("")}</div>`);
+       }
+       status.textContent=!q?"":count?plural(count,"result"):"No results. Try a shorter term or a subject.";
+       box.innerHTML=rows.join("");
+       for(const el of box.querySelectorAll("button"))el.onclick=actions[el.dataset.action64];
+       box.scrollTop=0;
+     }
+     function preview(l,n){
+       const step=l.beats[n],text=modPlain(step[0]);
+       modal(mhead(esc(l.title))+`<p class="resultStep76">Lesson preview · Step ${n+1} of ${l.beats.length}</p><div class="preview76">${esc(text)}</div>
+         ${step.diagram?diagramHtml(step.diagram):""}
+         <div class="modal-foot"><button class="btn" data-back76>Back to results</button><button class="btn primary" data-open76>${lessonState(l).r.resumeId?"Continue lesson":"Open lesson"}</button></div>`,(panel,dismiss)=>{
+          panel.querySelector("[data-back76]").onclick=dismiss;
+          panel.querySelector("[data-open76]").onclick=()=>{dismiss();close();startLesson(l)};
+        });
+     }
+     dialog.addEventListener("keydown",e=>{
+       if(e.isComposing)return;
+       const opts=[...box.querySelectorAll("button")],i=opts.indexOf(e.target);
+       if(e.target===input&&e.key==="Enter"){e.preventDefault();opts[0]?.click()}
+       if(e.target!==input&&i<0)return;
+       if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+         e.preventDefault();
+         const next=e.key==="ArrowDown"?Math.min(opts.length-1,i+1):i-1;
+         (opts[next]||input).focus();
+       }
+     });
+     input.oninput=draw;draw();input.focus();
    });
  }
  document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();search()}});
- return {shell,show,search,homeModel};
+ return {shell,show,search,homeModel,openDecks};
 })();
 
 
