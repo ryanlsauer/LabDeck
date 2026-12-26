@@ -694,6 +694,7 @@ const Recovery71=(()=>{
 // Keep both versions if the same field changed on two devices.
 const CardVersions71=(()=>{
  const types=["name","front","back","note","text","why"];
+ const fieldLabel=key=>({back:"answer",front:"prompt",text:"text",name:"title",note:"note",why:"explanation"})[key]||key;
  function fields(c){return {...Object.fromEntries(types.filter(k=>typeof c[k]==="string").map(k=>[k,c[k]])),...Object.fromEntries(Object.entries(c.values||{}).map(([k,v])=>["field "+k,v]))}}
  function diff(c,v){
   const current=fields(c);
@@ -708,7 +709,7 @@ const CardVersions71=(()=>{
  }
  function html(d){
   const all=rows(d);if(!all.length)return "";
-  return `<details class="variants70"><summary>${esc(d.name)} · ${plural(all.length,"saved alternative")}</summary>${all.map(({c,i,j,v,changes})=>`<article class="diff71" data-deck71="${esc(d.id)}" data-row71="${i}" data-alt71="${j}"><h3>${esc(c.name||c.front||c.text||"Card")}</h3>${changes.map(({key,active,incoming},n)=>`<label><small>${esc(key)} · Current</small><p>${esc(active||"Empty")}</p><span><input type="checkbox" value="${n}"> Use this version</span><p>${esc(incoming||"Empty")}</p></label>`).join("")}${v.img&&v.img!==c.img?`<label><input type="checkbox" value="image"> Use alternate image ${pic(v.img,"cmpimg")}</label>`:""}<button class="btn sm" data-apply71>Apply selected fields</button><small>Unchecked fields stay as they are. The earlier wording remains available.</small></article>`).join("")}</details>`
+  return `<details class="variants70"><summary><b>${esc(d.name)}</b><small>${plural(all.length,"saved alternative")}</small></summary>${all.map(({c,i,j,v,changes})=>`<article class="diff71" data-deck71="${esc(d.id)}" data-row71="${i}" data-alt71="${j}"><h3>${esc(c.name||c.front||c.text||"Card")}</h3>${changes.map(({key,active,incoming},n)=>`<label><small>Current ${esc(fieldLabel(key))}</small><p>${esc(active||"Empty")}</p><span><input type="checkbox" value="${n}"> Use saved ${esc(fieldLabel(key))}</span><p>${esc(incoming||"Empty")}</p></label>`).join("")}${v.img&&v.img!==c.img?`<label><input type="checkbox" value="image"> Use alternate image ${pic(v.img,"cmpimg")}</label>`:""}<button class="btn sm" data-apply71>Apply selected fields</button><small>Only selected fields change. Your current version stays saved.</small></article>`).join("")}</details>`
  }
  function apply(d,i,j,selected){
   const c=d.cards[i],v=d.versions70?.[c.id]?.[j];if(!v)return;
@@ -785,13 +786,14 @@ const Tutor71=(()=>{
    return [{...item,e,parts}]
   }).slice(0,3)
  }
- function later(batch=due()){
+ function later(batch=due(),begin=null){
   if(!batch.length)return toast("Your recall check is complete.");
-  openStudy("Recall after a break");
+  openStudy(begin?"Warm-up":"Recall after a break");
   const owner=ST;
   let index=0,correct=0;
   function draw(){
    owner.el.scrollTop=0;owner.onKey=null;setProg(index/batch.length);
+   if(begin&&index>=batch.length)return begin();
    if(index===batch.length){
     owner.stage.innerHTML=`<div class="results"><h2>${correct} of ${batch.length} recalled</h2><p>${correct===batch.length?"All recalled after a break.":"Missed ideas can return on another day."} Lesson scores are unchanged.</p><button class="btn primary" id="dn">Done</button></div>`;
     $("#dn").onclick=()=>closeStudy();return
@@ -801,12 +803,16 @@ const Tutor71=(()=>{
    let seen=false;
    const sentence=parts.map(p=>p.b===target?"<b>_____</b>":esc(p.t??p.b)).join("");
    owner.stage.innerHTML=`<div class="qcard"><small>${esc(l.title)} · ${index+1} of ${batch.length}</small><p class="prompt71">${sentence}</p><label for="answer71">Fill the gap from memory</label><input class="input" id="answer71" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="note71" aria-live="polite"></div><button class="btn primary" id="check71">Check</button> <button class="btn ghost" id="pass71">Show answer</button></div>`;
+   if(begin){
+    owner.right.innerHTML='<button class="btn ghost sm" id="skipWarm78">Skip warm-up</button>';
+    $("#skipWarm78").onclick=()=>{if(owner===ST)begin()};
+   }
    const box=$("#answer71"),submit=$("#check71");
    function check(skip){
     if(ST!==owner||seen||(!skip&&!box.value.trim()))return;
     seen=true;const ok=!skip&&gradeAnswer(box.value,target,0)==="correct";
     if(ok)correct++;
-    log(e.topic,"later",ok,b.stepId);box.readOnly=true;$("#pass71").hidden=true;
+    chime(ok?"correct":"miss");log(e.topic,"later",ok,b.stepId);box.readOnly=true;$("#pass71").hidden=true;
     $("#note71").innerHTML=`<p><b>${ok?"Correct":esc(target)}</b></p><p>${esc(b[1]?.[3]||modPlain(b[0]))}</p>`;
     submit.textContent="Continue";submit.onclick=()=>{if(ST===owner){index++;draw()}};submit.focus()
    }
@@ -1191,7 +1197,7 @@ Object.assign(ICONS, {
 
 
 /* ---------- state ---------- */
-const APP_VERSION = "75.2";
+const APP_VERSION = "75.3";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -1393,7 +1399,7 @@ function health70(){
  const missing=[...referencedImages()].filter(id=>!S.images[id]).length;
  const fmt=t=>t?new Date(t).toLocaleString():"No record";
  const last=Math.max(Cloud.lastOk||0,Sync.lastOk||0);
- return `<details class="advanced70"><summary>Data health · v${APP_VERSION}</summary><dl class="facts"><dt>Last save this session</dt><dd>${fmt(writes70.last)}</dd><dt>Local writes pending</dt><dd>${writes70.pending}</dd><dt>Last sync</dt><dd>${fmt(last)}</dd><dt>Backup requested</dt><dd>${fmt(S.meta.lastBackup)}</dd><dt>Built-in lessons</dt><dd>${LESSONS.length}</dd><dt>Missing images</dt><dd>${missing}</dd><dt>Extra starter copies</dt><dd>${ids.length-new Set(ids).size}</dd></dl>${writes70.failed?'<p>Some saves failed. Export a backup before closing.</p>':""}</details>`
+ return `<section class="data78"><h4>Data health · v${APP_VERSION}</h4><dl class="facts"><dt>Last save this session</dt><dd>${fmt(writes70.last)}</dd><dt>Local writes pending</dt><dd>${writes70.pending}</dd><dt>Last sync</dt><dd>${fmt(last)}</dd><dt>Backup requested</dt><dd>${fmt(S.meta.lastBackup)}</dd><dt>Built-in lessons</dt><dd>${LESSONS.length}</dd><dt>Missing images</dt><dd>${missing}</dd><dt>Extra starter copies</dt><dd>${ids.length-new Set(ids).size}</dd></dl>${writes70.failed?'<p>Some saves failed. Export a backup before closing.</p>':""}</section>`
 }
 
 const Store = {
@@ -1712,7 +1718,10 @@ function mergeStampedValues(next,r, ...a) {
 
 function mergeReviewCounts(next,r, ...a) { const mine = JSON.parse(JSON.stringify(S.meta.revAcc || {})); const res = next(r, ...a); const R = ((r && r.meta) || {}).revAcc || {}; const out = { ...R }; Object.entries(mine).forEach(([k, v]) => { const o = out[k] || { r: 0, a: 0 }; out[k] = { r: Math.max(o.r, v.r), a: Math.max(o.a, v.a) }; }); S.meta.revAcc = out; return res; }
 
-function mergeGameRecords(next,r, ...a) { const res = next(r, ...a); try { const R = ((r && r.meta) || {}).games || {}; Object.entries(S.meta.games || {}).forEach(([k, g]) => { const m = Math.max(g.maxLv || 0, (R[k] || {}).maxLv || 0, g.level || 1); g.maxLv = m; g.level = Math.max(g.level || 1, m); }); } catch { } return res; }
+function mergeGameRecords(next,r, ...a) { const localGames=S.meta.games||{},localWarm=S.meta.warmDay78;
+ const res = next(r, ...a); try {
+ const remote=r?.meta||{},R=remote.games||{};
+ if([localWarm,remote.warmDay78].includes(dayKey()))S.meta.warmDay78=dayKey(); Object.entries(S.meta.games || {}).forEach(([k, g]) => { const m = Math.max(g.maxLv || 0, (R[k] || {}).maxLv || 0, g.level || 1); g.maxLv = m; g.level = Math.max(g.level || 1, m); if([localGames[k]?.roundDay78,R[k]?.roundDay78].includes(dayKey()))g.roundDay78=dayKey(); }); } catch { } return res; }
 
 function mergeGeneration(next,...a) { const out = next(...a); S.__mergeGen = (S.__mergeGen || 0) + 1; return out; }
 
@@ -3833,25 +3842,38 @@ const CASES = [
 function startCases() {
   openStudy("Case studies");
   let area = "All";
-  function setup() {
-    const all = CASES.concat(myCases());
-    const areas = ["All", ...new Set(all.map(c => c.area)), ...(myCases().length ? ["Your cases"] : [])];
-    const list = all.filter(c => area === "All" || (area === "Your cases" ? c.mine : c.area === area));
-    const done = S.meta.cases || {};
-    ST.stage.innerHTML = `<div class="qcard"><h2 style="margin-bottom:6px">Case studies</h2><p class="muted small">Read the patient story and lab results, then pick the answer. Explanations follow each case. ${Object.keys(done).length} of ${CASES.length} solved so far.</p></div>
-      <div class="pickchips">${areas.map(a => `<button class="chipbtn ${a === area ? "on" : ""}" data-a="${esc(a)}">${escG(a)}</button>`).join("")}</div>
-      <button class="btn primary" id="go" style="min-height:52px" ${list.length ? "" : "disabled"}>Start ${plural(list.length, "case")}</button>
-      <div class="panel"><div class="row" style="justify-content:space-between"><h3>Your cases</h3><button class="btn sm" id="newCase">${icon("plus")}Write a case</button></div>
-        <p class="small muted" style="margin-top:4px">Turn lecture examples and clinical rotations into practice cases.</p>
-        ${myCases().map(c => `<div class="deckbar" style="grid-template-columns:1fr auto"><span><b>${escG(c.dx || c.q)}</b> <span class="small muted">${escG(c.area)}</span></span><button class="btn sm ghost" data-ec="${c.id}">${icon("edit")}Edit</button></div>`).join("")}</div>`;
-    ST.stage.insertAdjacentHTML("afterbegin",`<button class="row71" id="lis71"><span>Lab shift<small>Simulated LIS · Eight fictional orders</small></span>${icon("right")}</button>`);
-    $("#lis71").onclick=Worklist71.open;
-    ST.stage.insertAdjacentHTML("beforeend", `<div class="a3group" style="margin-top:14px"><button class="a3row" id="ctalk"><span class="a3sym" style="background:#E5484D">${icon("micro")}</span><span class="a3rt"><b>Case talks</b><small>Present a case out loud, the way you will on rotations</small></span><span class="a3chev">›</span></button></div>`); $("#ctalk").onclick = () => { closeStudy(true); startCasePres(); };
-    ST.stage.querySelector(".pickchips").insertAdjacentHTML("beforebegin", `<section class="bc-list"><h3 class="hubsec-h">Bench-to-report cases</h3><div class="hubgrid">${BENCH_CASES.map(c => `<button class="a3row hubtile" data-bc="${c.id}"><span class="a3sym" style="background:${c.color}">${icon("flask")}</span><span class="a3rt"><b>${esc(c.title)}</b><small>${esc(c.area)} · requisition to report</small><span class="hub-meta">${c.steps.length} decisions</span></span></button>`).join("")}</div></section>`); $$("[data-bc]", ST.stage).forEach(b => b.onclick = () => { closeStudy(true); startBenchCase(b.dataset.bc); });
-    $("#newCase").onclick = () => caseModal(null, setup);
-    $$("[data-ec]").forEach(b => b.onclick = () => caseModal(myCases().find(c => c.id === b.dataset.ec), setup));
-    $$(".pickchips [data-a]", ST.stage).forEach(b => b.onclick = () => { area = b.dataset.a; setup(); });
-    $("#go").onclick = () => run(shuffle(list));
+  let bench=false;
+  function setup(){
+    ST.onKey=null;
+    const mine=myCases(),all=CASES.concat(mine);
+    const areas=["All",...new Set(all.map(c=>c.area)),...(mine.length?["Your cases"]:[])];
+    if(!areas.includes(area))area="All";
+    const list=all.filter(c=>area==="All"||(area==="Your cases"?c.mine:c.area===area));
+    const solved=list.filter(c=>S.meta.cases?.[c.id]?.c).length;
+    ST.stage.innerHTML=`<div class="case78">
+      <div class="modes78"><button aria-pressed="${!bench}">Quick cases</button><button aria-pressed="${bench}">Bench to report</button></div>
+      ${bench?`<section class="menu78">
+      ${BENCH_CASES.map(c=>`<button data-bc="${esc(c.id)}"><span><b>${esc(c.title)}</b><small>${esc(c.area)} · ${c.steps.length} decisions</small></span>${icon("right")}</button>`).join("")}
+      <button id="ctalk"><span><b>Case talks</b><small>Practice presenting a case out loud</small></span>${icon("right")}</button></section>`:
+      `<section class="panel"><label for="area78">Subject</label>
+      <select class="input" id="area78">${areas.map(a=>`<option ${a===area?"selected":""}>${esc(a)}</option>`).join("")}</select>
+      <div class="row"><span class="small muted">${solved} of ${list.length} solved</span><div class="spacer"></div>
+      <button class="btn primary" id="go" ${list.length?"":"disabled"}>Start ${plural(Math.min(5,list.length),"case")}</button></div>
+      ${list.length>5?`<button class="btn ghost sm" id="all78">Practice all ${list.length}</button>`:""}</section>
+      <div class="row"><h3>Your cases</h3><div class="spacer"></div><button class="btn sm" id="newCase">${icon("plus")}Write a case</button></div>
+      ${mine.length?`<section class="menu78">${mine.map(c=>`<button data-ec="${esc(c.id)}"><span>${esc(c.dx||c.q)}<small>${esc(c.area)}</small></span>${icon("edit")}</button>`).join("")}</section>`:""}`}
+    </div>`;
+    $$(".modes78 button",ST.stage).forEach((b,i)=>b.onclick=()=>{bench=!!i;setup()});
+    if(bench){
+      $("#ctalk").onclick=()=>{closeStudy(true);startCasePres()};
+      $$("[data-bc]",ST.stage).forEach(b=>b.onclick=()=>{closeStudy(true);startBenchCase(b.dataset.bc)});
+      return
+    }
+    $("#area78").onchange=e=>{area=e.target.value;setup()};
+    $("#newCase").onclick=()=>caseModal(null,setup);
+    $$("[data-ec]",ST.stage).forEach(b=>b.onclick=()=>caseModal(mine.find(c=>c.id===b.dataset.ec),setup));
+    $("#go").onclick=()=>run(shuffle(list).sort((a,b)=>Number(!!S.meta.cases?.[a.id]?.c)-Number(!!S.meta.cases?.[b.id]?.c)).slice(0,5));
+    if($("#all78"))$("#all78").onclick=()=>run(shuffle(list));
   }
   function run(list) {
     let i = 0, score = 0, answered = false, order = [];
@@ -4807,15 +4829,15 @@ function prepSetupModal(after) {
 // Lesson entry and resume share the same session setup.
 function startLesson(l,jump=false){
  if(!l)return;
-    const r = l && ((prep().lessons || {})[l.id] || {});
-    if (!jump && l && l.beats && !r.resumeId && (r.stepsDone||r.done||r.read||r.attempt70||r.best!=null)) {
-      modal(`<h3>Pick up where you left off?</h3><p class="small muted" style="margin:6px 0 16px">You’ve studied “${esc(l.title)}”. Go straight to the checkpoint, or start again from the top.</p><div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="rsTop">Start from the top</button><button class="btn primary" id="rsCp">Skip to the checkpoint</button></div>`, (s, close) => {
-        $("#rsCp", s).onclick = () => { close(); LESSON_SLIPS = { id: l.id, n: r.slips || 0 }; beginLesson(l,true); };
-        $("#rsTop", s).onclick = () => { close(); r.stepsDone=0;r.resumeId="";r.activity68=Date.now();saveMeta(); beginLesson(l,false); };
-      });
-      return;
-    }
-
+ const r=prep().lessons[l.id];
+ // Freeze the batch once. Neither an incorrect answer nor an exit can refill it.
+ if(!jump&&l.beats&&!r?.resumeId&&!r?.stepsDone&&!r?.attempt70&&!r?.read&&!r?.done&&r?.best==null&&S.meta.warmDay78!==dayKey()){
+   const batch=Tutor71.due().filter(item=>item.l.id!==l.id).slice(0,2);
+   if(batch.length){
+     S.meta.warmDay78=dayKey();saveMeta(true);
+     return Tutor71.later(batch,()=>beginLesson(l,false))
+   }
+ }
  return beginLesson(l,jump)
 }
 function beginLesson(l,jump){
@@ -5195,11 +5217,12 @@ function startFormulas() {
 
 /* ---------- Study plan ---------- */
 function startPlan() {
-  openStudy("Study plan");
+  openStudy("Daily pace");
   const decks = Object.values(S.decks).filter(d=>!d.hidden);
+  if(!decks.length)return noDataScreen("Add a deck first","Daily pace uses the unseen cards in your active decks.");
   const ex = upcomingExams()[0];
-  let target = prepOn() && prep().start>=dayKey() ? prep().start : ex ? ex.date : dayKey(noonNow() + 30 * DAY);
-  let chosen = new Set(ex && !prepOn() ? ex.decks : decks.map(d => d.id));
+  let target = ex ? ex.date : prepOn() && prep().start>=dayKey() ? prep().start : dayKey(noonNow() + 30 * DAY);
+  let chosen = new Set(ex?.decks?.length ? ex.decks : decks.map(d => d.id));
   function draw() {
     const days = Math.max(1, dayDiff(target) - 3);
     const rows = decks.filter(d => chosen.has(d.id)).map(d => { const fs = factsOf(d).filter(f => !isSus(f)); const unseen = fs.filter(f => !stOf(f)).length; return { d, unseen, total: fs.length }; });
@@ -6166,7 +6189,7 @@ function mountTrail69(trail,l,i,phase){
  const owner=ST,stage=owner.stage;
  const existing=stage.querySelector(".active69");
  if(existing){
-   existing.textContent=phase+" · Step "+(i+1)+" of "+l.beats.length;
+   existing.firstChild.textContent=phase+" · Step "+(i+1)+" of "+l.beats.length;
    if(phase==="Recall")owner.recalledWithHelp=false;
    const fb=stage.querySelector("#rfb,#fb");
    if(fb)fb.setAttribute("aria-live","polite");
@@ -6183,13 +6206,7 @@ function mountTrail69(trail,l,i,phase){
  }
  const label=stage.querySelector(":scope > .coach")||stage.querySelector(".bootcard,.qcard");
  if(!label)return;
- if(i){
-  const previous=document.createElement("details");
-  previous.className="previous75";
-  previous.innerHTML=`<summary>Review earlier steps (${i}) ${icon("right")}</summary>`;
-  previous.append(trail);label.before(previous);
-  previous.ontoggle=()=>{if(previous.open&&phase==="Recall")owner.recalledWithHelp=true};
- }
+ if(i)label.before(trail);
  if(phase==="Recall")owner.recalledWithHelp=false;
  const marker=document.createElement("div");marker.className="phase69 active69";
  marker.textContent=phase+" · Step "+(i+1)+" of "+l.beats.length;
@@ -6263,16 +6280,11 @@ function feedback70(chosen,right,why){
 }
 function watchTrail70(owner,marker,fb,keep=false){
  const follow=()=>requestAnimationFrame(()=>{
-  if(ST!==owner||!marker.isConnected)return;
-  const el=owner.el;
-  el.scrollTo({top:fb?.textContent?el.scrollHeight:0,behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"instant":"smooth"})
- });
- if(!keep)owner.el.scrollTop=0;
- else requestAnimationFrame(()=>{
    if(ST!==owner||!marker.isConnected)return;
-   const body=owner.stage.querySelector(".body77");
-   if(body&&body.getBoundingClientRect().bottom>innerHeight-90)body.scrollIntoView({block:"center",behavior:"instant"});
+   const el=owner.el;
+   el.scrollTop=el.scrollHeight;
  });
+ follow();
  owner.trailObserver70?.disconnect();
  if(fb&&fb.nodeType){owner.trailObserver70=new MutationObserver(follow);owner.trailObserver70.observe(fb,{childList:true})}
 }
@@ -6307,6 +6319,10 @@ function playLessonSteps(l){
     ST.stage.innerHTML = `${lessonHead(l)}<div class="bootcard step77"><div class="context77">${drawing70(l,i)}${figure}</div><div class="body77">${formatTeach(text)}</div></div><div class="stepActions77">
       <div class="row"><button class="btn icon" id="bk" ${i ? "" : "disabled"} aria-label="Back">${icon("left")}</button><div class="spacer"></div><button class="btn primary" id="nx">Continue</button></div></div>`;
     mountTrail69(trail69,l,i,"Read");
+    const skip=document.createElement("button");
+    skip.className="btn ghost sm skip78";skip.textContent="Skip to checkpoint";
+    skip.onclick=()=>{track.resumeId="";track.activity68=Date.now();saveMeta();beginLesson(l,true)};
+    ST.stage.querySelector(".active69").append(skip);
     const ph=$("#ph70",ST.stage);
     if(ph)ph.oninput=()=>{const v=Number(ph.value),n=10**Math.abs(v-7);$("#scale70").textContent="pH "+v+" · "+(v===7?"Reference":"Hydrogen ion activity is "+(v<7?n+" times":"1/"+n+" of")+" the pH 7 value.")};
     $("#bk").onclick = () => { i--; read(); };
@@ -6335,6 +6351,7 @@ function playLessonSteps(l){
       let all = true;
       let fixed = [];
       ins.forEach(x => { if (x.disabled) return; const ok = okWord(x.value, x.dataset.ans); x.classList.toggle("ok", ok); x.classList.toggle("bad", !ok); if (ok) { if (!exact(x.value, x.dataset.ans)) fixed.push(x.dataset.ans); x.value = x.dataset.ans; x.disabled = true; } else all = false; });
+      chime(all?"correct":"miss");
       if(!tries)Tutor71.record(l,i,"recall",all,aided71||ST.recalledWithHelp);
       if (all) { $("#rfb").innerHTML = fizzSays((copying ? "Recorded." : pickLine("right")) + (fixed.length ? ` Check the spelling: ${fixed.map(esc).join(", ")}.` : ""), "good"); $("#bank")?.remove();$("#chk").textContent = beats[i][1] ? "Apply it" : "Next step"; $("#chk").onclick = () => beats[i][1] ? think() : (i++, read()); $("#show").remove(); $("#wb").remove(); $("#chk").focus({preventScroll:true}); return; }
       if (!tries) {LESSON_SLIPS.n++;track.slips=LESSON_SLIPS.n;saveMeta()}
@@ -7344,7 +7361,7 @@ function startTubeTrainer() {
     $$(".lvl").forEach(b => b.onclick = () => { lv = +b.dataset.lv; menu(); });
     $("#go").onclick = () => [l1, l2, l3, l4][lv - 1]();
   };
-  const advance = (ok, toLevel) => { gs.plays++; if (ok && gs.level < toLevel) { gs.level = toLevel; toast(toLevel > 4 ? "Tube trainer mastered" : `Level ${toLevel} unlocked`); } saveMeta(); stat("tubeRounds"); };
+  const advance = (ok, toLevel) => { roundFinished78("tubes");gs.plays++; if (ok && gs.level < toLevel) { gs.level = toLevel; toast(toLevel > 4 ? "Tube trainer mastered" : `Level ${toLevel} unlocked`); } saveMeta(); stat("tubeRounds"); };
   /* ordering widget shared by levels 1 and 2 */
   const orderRound = (items, onDone) => dragOrder(items, onDone);
   const l1 = () => { let wins = 0, tries = 0; const go = () => { setProg(tries / 4); orderRound(TUBES, ok => { tries++; if (ok) wins++; if (wins >= 2 || tries >= 4) { advance(wins >= 2, 2); finish(wins >= 2, `${wins} perfect run${wins === 1 ? "" : "s"}`); } else go(); }); }; go(); };
@@ -7475,7 +7492,7 @@ function startBench() {
   openStudy("Bench unknown");
   let round = 0, total = 0; const N = 5;
   const next = () => {
-    if (round >= N) { setProg(1); statMax("benchBest", total); stat("benchSolved", 0); ST.stage.innerHTML = `<div class="results"><h2>${total} points</h2><p class="muted">Fewer tests and no wrong guesses earn more points. Best: ${Math.max(total, (S.meta.stats || {}).benchBest || 0)}.</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><button class="btn" id="dn">Done</button></div></div>`; $("#again").onclick = startBench; $("#dn").onclick = () => closeStudy(); return; }
+    if (round >= N) { setProg(1); roundFinished78("bench");statMax("benchBest", total); stat("benchSolved", 0); ST.stage.innerHTML = `<div class="results"><h2>${total} points</h2><p class="muted">Fewer tests and no wrong guesses earn more points. Best: ${Math.max(total, (S.meta.stats || {}).benchBest || 0)}.</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><button class="btn" id="dn">Done</button></div></div>`; $("#again").onclick = startBench; $("#dn").onclick = () => closeStudy(); return; }
     const p = rpick(sets); const [name, vals] = rpick(p.rows); const fields = p.fields.filter(f => !/Clinical/.test(f));
     const shown = new Set([fields[0]]); let pts = 100, solved = false;
     const candidates = () => p.rows.filter(([, v]) => [...shown].every(f => norm(v[p.fields.indexOf(f)] || "—") === norm(vals[p.fields.indexOf(f)] || "—"))).map(r => r[0]);
@@ -7945,7 +7962,7 @@ function leveledGame(id, title, LV, intros, runners) {
     $("#go").onclick = () => runners[lv - 1](result);
   };
   const result = (score, total, need) => {
-    gs.plays++; need = total; const pass = score >= need; if (pass) { unlockMsg(gs, lv + 1, LV.length); if (lv === LV.length) statMax(id + "Master", 1); } saveMeta(); stat(id + "Rounds");
+    gs.plays++; roundFinished78(id);need = total; const pass = score >= need; if (pass) { unlockMsg(gs, lv + 1, LV.length); if (lv === LV.length) statMax(id + "Master", 1); } saveMeta(); stat(id + "Rounds");
     setProg(1); ST.right.innerHTML = "";
     ST.stage.innerHTML = `<div class="results">${ring(Math.round(score / total * 100))}<h2>${score} of ${total}</h2>${LAST_PTS ? ptsLine(LAST_PTS) : ""}<p class="muted">${pass ? (lv < LV.length ? "Next level unlocked." : "Top level cleared.") : `Score ${need} of ${total} to move on.`}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><button class="btn" id="lvls">Levels</button><button class="btn" id="dn">Done</button></div></div>`;
     lv = pass ? Math.min(lv + 1, gs.level) : lv;
@@ -8321,6 +8338,10 @@ function startStudy(d) {
   draw();
 }
 /* ===================== Points for Play games ===================== */
+function roundFinished78(id){
+  const state=gstate(id);
+  if(state.roundDay78!==dayKey()){state.roundDay78=dayKey();saveMeta()}
+}
 function makeScorer(id) {
   let pts = 0, combo = 0, t0 = Date.now();
   return {
@@ -8328,7 +8349,7 @@ function makeScorer(id) {
     hit(ok) { if (!ok) { combo = 0; return 0; } const secs = (Date.now() - t0) / 1000; const p = Math.round((100 + Math.max(0, 50 - secs * 5)) * (1 + Math.min(combo, 10) * .1)); combo++; pts += p; return p; },
     chip() { return `<span class="ptschip">${pts.toLocaleString()} pts${combo > 1 ? ` · ×${(1 + Math.min(combo - 1, 10) * .1).toFixed(1)}` : ""}</span>`; },
     total() { return pts; },
-    save() { const k = "pts_" + id; const best = (S.meta.stats || {})[k] || 0; statMax(k, pts); return { pts, best: Math.max(best, pts), record: pts > best && pts > 0 }; }
+    save() { roundFinished78(id);const k = "pts_" + id; const best = (S.meta.stats || {})[k] || 0; statMax(k, pts); return { pts, best: Math.max(best, pts), record: pts > best && pts > 0 }; }
   };
 }
 const ptsLine = r => `<p class="ptsline"><b>${r.pts.toLocaleString()} points</b>${r.record ? " · new personal best" : ` · best ${r.best.toLocaleString()}`}</p>`;
@@ -8634,7 +8655,7 @@ function planCandidates() {
   if (due + newToday) out.push({ id: "review", pri: 2, n0: due + newToday });
   out.push({ id: "goal", pri: 3 });
   if (prepOn() && nextLesson()) out.push({ id: "lessons", pri: 3, n: paceLessonsToday() });
-  else if (nextLesson() && LESSONS.some(l => lessonState(l).passed)) out.push({ id: "lessons", pri: 4, n: 1 });
+  else if (nextLesson()) out.push({ id: "lessons", pri: 4, n: 1 });
   if (decks.some(d => factsOf(d).some(f => isWeak(stOf(f))))) out.push({ id: "weak", pri: 4 });
   if (journalVisible().some(x => (x.count || 1) >= 3)) out.push({ id: "conf", pri: 4 });
   const fresh = Object.keys(GAME_NAMES).find(g => gameUnlocked(g) && (GAME_REQ[g] || []).length && !gstate(g).plays);
@@ -8661,9 +8682,9 @@ function planView(it) {
   const lect = ref && ref.includes("|") ? lecturesSoon().concat([]).find(x => `${x.ci}|${x.ui}` === ref) : null;
   let decks = Object.values(S.decks).filter(x => !x.hidden), due = 0; decks.forEach(d => due += deckCounts(d).due);
   switch (kind) {
-    case "review": return { ic: "brain", t: "Clear today’s reviews", s: due ? `${due} still due` : `${reviewed} reviewed`, done: due === 0 && reviewed > 0, prog: Math.min(1, reviewed / Math.max(1, it.n0 || 1)), btn: "Review", fn: () => startLearn(null) };
+    case "review": return { ic: "brain", t: "Clear today’s reviews", s: due ? `${due} still due` : `${reviewed} reviewed`, done: due === 0 && (reviewed > 0 || !decks.some(d=>deckCounts(d).nw&&newLeftToday())), prog: Math.min(1, reviewed / Math.max(1, it.n0 || 1)), btn: "Review", fn: () => startLearn(null) };
     case "goal": return { ic: "target", t: `Hit your daily goal of ${GOAL()}`, s: `${Math.min(reviewed, GOAL())} of ${GOAL()} answers`, done: reviewed >= GOAL(), prog: Math.min(1, reviewed / GOAL()), btn: due ? "Review" : "Practice", fn: () => due ? startLearn(null) : startMixed() };
-    case "lessons": { const n = it.n || 1, got = D.lessons || 0, nl = nextLesson(); return { ic: "book", t: n > 1 ? `Complete ${n} lessons` : "Complete a lesson", s: nl ? `Next: ${nl.title}` : "All lessons done", done: got >= n, prog: Math.min(1, got / n), btn: "Start", fn: () => nl && startLesson(nl) }; }
+    case "lessons": { const n = it.n || 1, got = D.lessons || 0, nl = nextLesson(); return { ic: "book", t: n > 1 ? `Complete ${n} lessons` : "Complete a lesson", s: nl ? `Next: ${nl.title}` : "All lessons done", done: got >= n||!nl, prog: Math.min(1, got / n), btn: "Start", fn: () => nl && startLesson(nl) }; }
     case "weak": return { ic: "target", t: "Drill your weak spots", s: "Facts you keep missing", done: (D.weak || 0) >= 1, btn: "Drill", fn: () => startLearn(null, { weak: true }) };
     case "conf": return { ic: "rotate", t: "Fix a repeat miss", s: "Missed more than once: your weakest spots", done: (D.cleared || 0) >= 1, btn: "Journal", fn: startJournal };
     case "game": return { ic: "target", t: `Play ${GAME_NAMES[ref]}`, s: "Unlocked by your lessons", done: (gstate(ref).plays || 0) > 0 || (D.games || 0) >= 1, btn: "Play", fn: () => (TOOL_FN["g_" + ref] ? TOOL_FN["g_" + ref]() : document.getElementById(GAME_BTN[ref])?.click()) };
@@ -9231,7 +9252,7 @@ function gameHero(id, title, nLv) {
   const gs = gstate(id), st = S.meta.stats || {}; const [, tag] = GAME_META[id] || ["", ""];
   const best = st["pts_" + id] || (id === "bench" ? st.benchBest : id === "gram" ? st.gramBest : 0) || 0;
   const lvl = nLv ? Math.min(gs.level || 1, nLv) : 0, cleared = nLv ? Math.min(nLv, (gs.level || 1) - 1) : 0;
-  return `<div class="ghero"><div class="gemoji" aria-hidden="true">${gameIcon75(id)}</div><div class="gtitle"><h1>${esc(title)}</h1><p>${esc(tag)}</p>
+  return `<div class="ghero" style="--tone78:${gameTint78(id)}"><div class="gemoji" aria-hidden="true">${gameIcon75(id)}</div><div class="gtitle"><h1>${esc(title)}</h1><p>${esc(tag)}</p>
     <div class="gstats">${nLv ? `<div><b>${cleared}<small>/${nLv}</small></b><span>levels cleared</span></div>` : ""}<div><b>${best ? best.toLocaleString() : "—"}</b><span>high score</span></div><div><b>${gs.plays || 0}</b><span>games played</span></div></div></div></div>`;
 }
 levelTabs = function (levels, cur, unlocked) {
@@ -9788,13 +9809,13 @@ startTeachFizz = function (pre) {
   let cur = pre || started[started.length - 1] || avail[0];
   const draw = () => {
     setProg(0);
-    ST.stage.innerHTML = `<p class="coach">Explain it as if teaching someone new. You’ll be graded on each key idea, not on matching words.</p>
+    ST.stage.innerHTML = `<section class="write78">
       <div class="field"><label for="tl">Topic</label><select class="input" id="tl">${avail.map(l => `<option value="${l.id}" ${l === cur ? "selected" : ""}>${esc(l.title)}</option>`).join("")}</select></div>
       <div class="qcard"><div class="kicker">Your prompt</div><div class="qtext" style="font-size:1.15rem">${escG(cur.explain[0])}</div><p class="small muted" style="margin-top:6px">${plural(exPoints(cur.explain[1]).length, "key idea")} to cover. Explain the why, not just the what.</p></div>
-      <textarea class="input" id="tx" rows="7" placeholder="Your explanation…"></textarea>
-      <div class="row"><span class="small muted" id="wc">0 words</span><div class="spacer"></div><button class="btn primary" id="chk">Check my explanation</button></div><div id="out"></div>`;
+      <textarea class="input" id="tx" rows="6" aria-label="Your explanation" placeholder="Explain the idea in at least 12 words…"></textarea>
+      <div class="row"><span class="small muted" id="wc">0 / 12 words</span><div class="spacer"></div><button class="btn primary" id="chk">Check explanation</button></div></section><div id="out"></div>`;
     $("#tl").onchange = e => { cur = LESSONS.find(l => l.id === e.target.value); draw(); };
-    $("#tx").oninput = e => { $("#wc").textContent = plural(e.target.value.trim().split(/\s+/).filter(Boolean).length, "word"); };
+    $("#tx").oninput = e => { const n=e.target.value.trim().split(/\s+/).filter(Boolean).length; $("#wc").textContent=n<12?n+" / 12 words":plural(n,"word"); };
     $("#chk").onclick = () => {
       const raw = $("#tx").value.trim(); const words = raw.split(/\s+/).filter(Boolean).length;
       if (words < 12) { toast("Write a few sentences first"); return; }
@@ -10501,8 +10522,10 @@ const recentGames = () => { const played = GAMES.filter(g => gstate(g[0]).last).
 ORDERED_TOOLS = function () { return { learn: TOOLS.learn, test: TOOLS.test, play: [...recentGames().map(([id, n]) => ["g_" + id, "target", n, id]), ["allGames", "target", `All games (${GAMES.length})`]], plan: TOOLS.plan }; };
 TILE_SHORT.allGames = "All games";
 function gameIcon75(id){
- const name=({terms:"type",match2:"grid",tubes:"layers",westgard:"chart",smear:"micro",anemia:"search",critical:"flag",flow:"shuffle",sort:"layers",clock:"timer",abo:"list",bench:"micro",coag:"search",sediment:"micro",acidbase:"chart",dil:"type",spep:"chart"})[id];
- return icon(name&&ICONS[name]?name:"target");
+ return GAME_META[id]?.[0]||({match2:"🧩",terms:"🔤",flow:"🧭"})[id]||"🎯"
+}
+function gameTint78(id){
+ return GAME_CAP[id]||"#8253e2"
 }
 function startGamesHub() {
   openStudy("Practice games");gameShell();setProg(0);
@@ -10511,7 +10534,7 @@ function startGamesHub() {
   const group=(label,games)=>`<h3 class="hubsec">${esc(label)}</h3><div class="hubgrid">${games.map(([id,name])=>{
     const gs=gstate(id), best=(S.meta.stats||{})["pts_"+id]||0;
     const caption=(GAME_META[id]||[])[1]||"";
-    return `<button class="hubcard" data-g="${id}"><span class="hubemo">${gameIcon75(id)}</span><b>${esc(name)}</b><small>${esc(caption)}</small><span class="hubmeta">${gs.plays?"Level "+(gs.level||1):"Start"}${best?" · Best "+best.toLocaleString():""}</span></button>`
+    return `<button class="hubcard" style="--tone78:${gameTint78(id)}" data-g="${id}"><span class="hubemo" aria-hidden="true">${gameIcon75(id)}</span><b>${esc(name)}</b><small>${esc(caption)}</small><span class="hubmeta">${gs.plays?"Level "+(gs.level||1):"Start"}${best?" · Best "+best.toLocaleString():""}</span></button>`
   }).join("")}</div>`;
   const subjects=games=>[...new Set(games.map(g=>g[2]))];
   ST.stage.innerHTML=`<div class="games75">
@@ -11029,8 +11052,14 @@ Object.assign(GAME_CAP, { drawrun: "#D8433A", critclock: "#E5484D", fluids: "#E8
 TOOL_FN.examsBtn = () => examsPicker();
 function examsPicker() {
   openStudy("Exam practice"); setProg(0);
-  const rows = [["schedule","Add exam","Choose a date and the decks to study","calendar",()=>{closeStudy();examModal()}],["board", "Board practice", "Exam-style questions across every subject, timed like the real thing", "exam", () => { closeStudy(true); TOOL_FN.boardBtn ? TOOL_FN.boardBtn() : startBoard(); }], ["comp", "Comprehensive exam", "One long exam covering the whole program, scored like your final", "exam", () => { closeStudy(true); startComprehensive(); }]];
-  ST.stage.innerHTML = `<div class="a3pick"><h2>Which exam?</h2><div class="a3group">${rows.map(([k, t, s, ic]) => `<button class="a3row" data-x="${k}"><span class="a3sym" style="background:#E5484D">${icon(ic)}</span><span class="a3rt"><b>${t}</b><small>${s}</small></span><span class="a3chev">›</span></button>`).join("")}</div></div>`;
+  const rows=[
+    ["schedule","Add exam","Set a date and link your decks","calendar",()=>{closeStudy();examModal()}],
+    ["pace","Daily pace","Calculate how many new cards to cover each day","chart",()=>startPlan()],
+    ["board","Board practice","Timed questions across subjects","timer",()=>TOOL_FN.boardBtn?TOOL_FN.boardBtn():startBoard()],
+    ["comp","Comprehensive exam","A full-length test covering your program","exam",()=>startComprehensive()]
+  ];
+  const menu=items=>`<section class="menu78">${items.map(([k,t,desc,ic])=>`<button data-x="${k}">${icon(ICONS[ic]?ic:"quiz")}<span><b>${t}</b><small>${desc}</small></span>${icon("right")}</button>`).join("")}</section>`;
+  ST.stage.innerHTML=`<div class="exam78"><h3>Prepare</h3>${menu(rows.slice(0,2))}<h3>Practice tests</h3>${menu(rows.slice(2))}</div>`;
   $$("[data-x]").forEach(b => b.onclick = () => rows.find(r => r[0] === b.dataset.x)[4]());
 }
 { const all = [...(TOOLS.learn || []), ...(TOOLS.test || []), ...(TOOLS.plan || [])]; const find = id => all.find(t => t[0] === id);
@@ -11695,7 +11724,7 @@ function paceInfo() {
   return { n, left, doneToday, days };
 }
 paceLessonsToday = function () { return paceInfo().n; };
-{ const pv = planView; planView = function (it) { const v = pv(it); if (it && /^lessons/.test(it.id) && v && prepOn()) { const P = paceInfo(); if (P.days) { v.t = P.n > 1 ? `Complete ${P.n} lessons today` : "Complete a lesson today"; v.s = `${Math.min(P.doneToday, P.n)} of ${P.n} done · ${P.left} lessons left · ${plural(P.days, "day")} to day one`; v.prog = Math.min(1, P.doneToday / P.n); v.done = P.doneToday >= P.n; } } return v; }; }
+{ const pv = planView; planView = function (it) { const v = pv(it); if (it && /^lessons/.test(it.id) && v && prepOn()) { const P = paceInfo(); if (P.days) { v.t = P.n > 1 ? `Complete ${P.n} lessons today` : "Complete a lesson today"; v.s = `${Math.min(P.doneToday, P.n)} of ${P.n} done · ${P.left} lessons left · ${plural(P.days, "day")} to day one`; v.prog = Math.min(1, P.doneToday / P.n); v.done = P.doneToday >= P.n||!nextLesson(); } } return v; }; }
 
 /* ---------- XP: a long road, built for heavy daily use ---------- */
 LEVELS.length = 0;
@@ -11775,7 +11804,7 @@ addEventListener("resize",()=>{
     B("ptest3", "p", "📝", "Test run", "Finish 3 exam-day practice tests", 3, () => sv("practiceTests")), B("weak10", "r", "🎯", "Shore up", "Start 10 weak-spot sessions", 10, () => sv("weakRuns")),
     B("fluids5", "g", "💧", "Fluid thinker", "Play Body fluid detective 5 times", 5, () => gs("fluids").plays || 0), B("xmatch5", "g", "🧩", "Crossmatched", "Play Crossmatch puzzle 5 times", 5, () => gs("xmatch").plays || 0),
     B("sprint", "g", "🏃", "Sprinter", "Clear a Tube trainer sprint level", 2, () => gs("drawrun").level || 1), B("clock", "g", "⏱️", "Beat the clock", "Clear a timed Critical call level", 2, () => gs("critclock").level || 1),
-    B("cab1", "m", "🧫", "Full tube", "Fill a specimen cabinet tube (80% mastered)", 1, full), B("cab5", "m", "🗄️", "Stocked shelf", "Fill 5 cabinet tubes", 5, full),
+    B("cab1", "m", "🧫", "Full tube", "Master 80% of a deck", 1, full), B("cab5", "m", "🗄️", "Stocked shelf", "Reach 80% mastery in 5 decks", 5, full),
     B("form3", "l", "🧮", "Formula keeper", "Add 3 of your own formulas", 3, () => (S.meta.formulasUser || []).filter(f => !f.del).length)
   ); }
 { const ws = startWeakSpots; startWeakSpots = function (...a) { stat("weakRuns"); return ws.apply(this, a); }; }
@@ -11822,7 +11851,7 @@ function badgeLists() {
 function badgesPreviewHtml() {
   const { earned, close } = badgeLists();
   const pill = (b, p) => `<div class="bpill ${p == null ? "got" : ""}" title="${esc(b.desc)}"><span class="bp-e">${b.e}</span><span class="bp-t"><b>${esc(b.name)}</b>${p == null ? `<small>Earned</small>` : `<i class="a3bar"><i style="width:${Math.round(p * 100)}%"></i></i>`}</span></div>`;
-  return `<div class="panel bprev"><div class="fc-h"><h3 style="margin:0">Badges</h3><span class="fc-m">${earned.length} of ${BADGES2.length}</span><button class="btn sm" id="seeBadges">See all</button></div>
+  return `<div class="panel bprev"><div class="fc-h"><h3 style="margin:0">Badge collection</h3><span class="fc-m">${earned.length} of ${BADGES2.length}</span><button class="btn sm" id="seeBadges">See all</button></div>
     <div class="bp-row">${earned.slice(0, 6).map(b => pill(b, null)).join("")}${close.slice(0, 6).map(x => pill(x.b, x.p)).join("")}${!earned.length && !close.length ? `<p class="small muted">Your first badge is one review away.</p>` : ""}</div></div>`;
 }
 startBadges = function () {
@@ -11854,7 +11883,7 @@ const revToday = () => (S.meta.history || {})[dayKey()] || 0;
 function taskCounts() { try { const vs = todayPlan().map(planView).filter(Boolean); return [vs.filter(v => v.done).length, vs.length]; } catch { return [0, 0]; } }
 { const pv = planView; planView = function (it) { const v = pv(it); if (!v || !it) return v; const goal = GOAL(), r = revToday();
     if (it.id === "goal") { v.s = `${Math.min(r, goal)} of ${goal} reviews today`; v.prog = Math.min(1, r / goal); v.done = r >= goal; }
-    if ((it.id === "review" || it.id === "reviews") && !v.done) { let due = 0; Object.values(S.decks).filter(d => !d.hidden).forEach(d => due += deckCounts(d).due); v.s = `${due} due card${due === 1 ? "" : "s"} left`; }
+    if ((it.id === "review" || it.id === "reviews") && !v.done) { let due = 0; Object.values(S.decks).filter(d => !d.hidden).forEach(d => due += deckCounts(d).due); v.s = due ? `${due} due card${due === 1 ? "" : "s"} left` : "Start with new cards";if(!due)v.prog=0; }
     return v; }; }
 
 
@@ -11902,7 +11931,7 @@ calendarYear = function (host) {
 /* ---------- badges: a small grid preview (no sideways scrolling), and a clean full screen ---------- */
 badgesPreviewHtml = function () {
   const { earned, close } = badgeLists(); const items = [...earned.slice(0, 4).map(b => [b, null]), ...close.slice(0, 4).map(x => [x.b, x.p])];
-  return `<div class="panel bprev"><div class="fc-h"><h3 style="margin:0">Badges</h3><span class="fc-m">${earned.length} of ${BADGES2.length}</span><button class="btn sm" id="seeBadges">See all</button></div>
+  return `<div class="panel bprev"><div class="fc-h"><h3 style="margin:0">Badge collection</h3><span class="fc-m">${earned.length} of ${BADGES2.length}</span><button class="btn sm" id="seeBadges">See all</button></div>
     <div class="bp-grid">${items.map(([b, p]) => `<div class="bpill ${p == null ? "got" : ""}" title="${esc(b.desc)}"><span class="bp-e">${b.e}</span><span class="bp-t"><b>${esc(b.name)}</b>${p == null ? `<small>Earned</small>` : `<i class="a3bar"><i style="width:${Math.round(p * 100)}%"></i></i>`}</span></div>`).join("") || `<p class="small muted">Your first badge is one review away.</p>`}</div></div>`;
 };
 { const sb = startBadges; startBadges = function () { sb(); const fix = () => { if (!ST || !ST.stage) return; $$(".btile", ST.stage).forEach(t => { t.classList.remove("btile"); t.classList.add("bdg"); }); }; fix(); new MutationObserver(fix).observe(ST.stage, { childList: true, subtree: true }); }; }
@@ -11931,7 +11960,7 @@ new MutationObserver(() => { const el = ST && ST.el; if (!el || !el.isConnected)
     const t = lv.querySelector("[data-speedlv]"); t.onclick = () => { $$(".lvl", lv).forEach(x => x.classList.remove("on")); t.classList.add("on"); const go = el.querySelector("#go"); if (go) { go.textContent = `Start ${SPEED[id].name.toLowerCase()}`; go.onclick = ev => { ev.stopImmediatePropagation(); runSpeed(id); }; } }; }
   /* (speed rounds are now a level of their own) */
 }).observe(document.documentElement, { childList: true, subtree: true });
-function runSpeed(id) { const el = ST.el; el.dataset.speeding = 1; SPEED[id].run(score => { delete el.dataset.speeding; const st = gstate(id); st.best = st.best || {}; const pct = typeof score === "number" ? Math.round(score <= 1 ? score * 100 : score) : null; if (pct != null && (st.best.speed == null || pct > st.best.speed)) st.best.speed = pct; st.plays = (st.plays || 0) + 1; st.last = Date.now(); saveMeta(true); }); }
+function runSpeed(id) { const el = ST.el; el.dataset.speeding = 1; SPEED[id].run(score => { delete el.dataset.speeding; roundFinished78(id);const st = gstate(id); st.best = st.best || {}; const pct = typeof score === "number" ? Math.round(score <= 1 ? score * 100 : score) : null; if (pct != null && (st.best.speed == null || pct > st.best.speed)) st.best.speed = pct; st.plays = (st.plays || 0) + 1; st.last = Date.now(); saveMeta(true); }); }
 
 /* ---------- badges: the simple square-tile screen, with progress on top ---------- */
 startBadges = function () {
@@ -11941,7 +11970,7 @@ startBadges = function () {
 badgesPreviewHtml = function () {
   const { earned, close, got } = badgeLists(); const fmt = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   const cell = (b, p) => `<div class="bp2 ${p == null ? "got" : ""}" title="${esc(b.desc)}"><span class="bp2-e">${b.e}</span><span class="bp2-t"><b>${esc(b.name)}</b><small>${p == null ? `Earned ${fmt(got[b.id])}` : `${Math.round(p * 100)}% there`}</small>${p == null ? "" : `<i class="a3bar"><i style="width:${Math.round(p * 100)}%"></i></i>`}</span></div>`;
-  return `<div class="panel bprev"><div class="fc-h"><h3 style="margin:0">Badges</h3><span class="fc-m">${earned.length} of ${BADGES2.length}</span><button class="btn sm" id="seeBadges">See all</button></div>
+  return `<div class="panel bprev"><div class="fc-h"><h3 style="margin:0">Badge collection</h3><span class="fc-m">${earned.length} of ${BADGES2.length}</span><button class="btn sm" id="seeBadges">See all</button></div>
     ${earned.length ? `<div class="bp2-h">Recently earned</div><div class="bp2-grid">${earned.slice(0, 4).map(b => cell(b, null)).join("")}</div>` : ""}
     ${close.length ? `<div class="bp2-h">Up next</div><div class="bp2-grid">${close.slice(0, 4).map(x => cell(x.b, x.p)).join("")}</div>` : ""}
     ${!earned.length && !close.length ? `<p class="small muted">Your first badge is one review away.</p>` : ""}</div>`;
@@ -11997,8 +12026,8 @@ function smartGame() {
   return { ids: [best], why: anyRecent>=999?"Try a short practice game":weak[subj(best)] ? `${subj(best)} cards are slipping` : `No games in ${Math.floor(anyRecent)} days`, pri: 5 };
 }
 { const pc = planCandidates; planCandidates = function () { const out = pc().filter(x => !/^game:/.test(x.id)); const g = smartGame(); if (g) out.push({ id: "game:" + g.ids.join("+"), pri: g.pri, why: g.why }); return out.sort((a, b) => a.pri - b.pri); }; }
-{ const pv = planView; planView = function (it) { if (it && /^game:/.test(it.id)) { const ids = it.id.slice(5).split("+"); const nm = ids.map(id => (GAMES.find(g => g[0] === id) || [0, id])[1]); const today = dayKey(); const done = ids.every(id => gstate(id).last && dayKey(gstate(id).last) === today);
-      return { ic: "grid", t: ids.length > 1 ? `Play a round each: ${nm.join(" and ")}` : `Play ${nm[0]}`, s: it.why==="No games in 999 days"?"Try a short practice game":it.why || "", done, btn: "Play", fn: () => (TOOL_FN["g_" + (ids.find(id => !(gstate(id).last && dayKey(gstate(id).last) === today)) || ids[0])]||startGamesHub)() }; }
+{ const pv = planView; planView = function (it) { if (it && /^game:/.test(it.id)) { const ids = it.id.slice(5).split("+").filter(id=>GAME_OPEN[id]&&gameUnlocked(id));if(!ids.length)return null;const nm = ids.map(id => (GAMES.find(g => g[0] === id) || [0, id])[1]); const today = dayKey(); const done = ids.every(id => gstate(id).roundDay78 === today);
+      return { ic: "grid", t: ids.length > 1 ? `Play a round each: ${nm.join(" and ")}` : `Play ${nm[0]}`, s: it.why==="No games in 999 days"?"Try a short practice game":it.why || "", prog:ids.filter(id=>gstate(id).roundDay78===today).length/ids.length,done, btn: "Play", fn: () => (TOOL_FN["g_" + (ids.find(id => !(gstate(id).roundDay78 === today)) || ids[0])]||startGamesHub)() }; }
     return pv(it); }; }
 /* ===================== v40 ===================== */
 /* ---------- sync: both devices end up with exactly the same data ---------- */
@@ -12522,24 +12551,24 @@ startLearnMode = function (d, ...a) {
 
 /* ===================== v43 · on-brand tool pages ===================== */
 const PAGEHEAD = [
-  ["Explain it", "bubble", "#7B4FE0", "Teach it back in your own words. You’re graded on the key ideas, not exact wording."],
-  ["Practice", "shuffle", "#E5484D", "Pick how you want to practice today."],
+  ["Explain it", "bubble", "#6844c8", "Teach a concept in your own words, then check the key ideas."],
+  ["Practice", "shuffle", "#137d65", "Pick how you want to practice today."],
   ["Mixed practice", "shuffle", "#E5484D", "Twenty questions from different decks. Switching topics is what makes it stick."],
   ["Look-alike drills", "layers", "#E5484D", "Pairs that are easy to confuse, one telling feature at a time."],
   ["Reference range drills", "target", "#E5484D", "High, low or normal, plus the ranges themselves."],
   ["Lab math", "chart", "#E5484D", "Dilutions, conversions and calculations, with fresh numbers every time."],
-  ["Mistake journal", "rotate", "#E5484D", "Review the questions that have tripped you up more than once."],
-  ["Glossary", "book", "#7B4FE0", "Every abbreviation and term, plus your own words and formulas."],
+  ["Mistake journal", "rotate", "#137d65", "Review the questions that have tripped you up more than once."],
+  ["Glossary", "book", "#6844c8", "Every abbreviation and term, plus your own words and formulas."],
   ["Memory hooks", "bulb", "#7B4FE0", "Tricks for lists, sequences and the facts that won’t stick."],
 
-  ["Study plan", "list", "#2F6FB5", "Pick a finish date and the decks to cover. LabDeck suggests a daily pace."],
+  ["Daily pace", "list", "#2F6FB5", "Pick a finish date and the decks to cover. LabDeck suggests a daily pace."],
   ["ID flowcharts", "order", "#2F6FB5", "Identify an organism one test at a time."],
   ["ID flowchart", "order", "#2F6FB5", "Follow the tests one step at a time, then try it from memory."],
-  ["Case studies", "micro", "#E5484D", "Patient stories with real lab results. Explanations follow each case."],
+  ["Case studies", "micro", "#137d65", "Interpret results, make a decision and see why it matters."],
   ["Case talks", "micro", "#E5484D", "Present a case out loud, the way you will on rotations."],
   ["Rotation prep", "check", "#2F6FB5", "Checklists for each bench rotation."],
   ["Clinical rotations", "check", "#2F6FB5", "Checklists for each bench rotation."],
-  ["Exam practice", "quiz", "#E5484D", "Practice under exam conditions."],
+  ["Exam practice", "exam", "#137d65", "Schedule your next exam or start a practice test."],
   ["Board practice", "quiz", "#E5484D", "Exam-style questions across every subject, timed like the real thing."],
   ["Comprehensive exam", "quiz", "#E5484D", "One long exam covering the whole program."]
 ];
@@ -12547,7 +12576,8 @@ function pageHeadFor(title) { const t = (title || "").trim(); return PAGEHEAD.fi
 new MutationObserver(() => {
   const el = ST && ST.el; if (!el || !el.isConnected || !ST.stage) return; const title = (el.querySelector(".study-top .t") || {}).textContent || ""; const ph = pageHeadFor(title); if (!ph) return;
   el.classList.add("pg"); const st = ST.stage; if (st.querySelector(":scope > .pghead")) return;
-  if (!/^ID flowchart/.test(title) && st.querySelector(".opts .opt, .flip, .results") && !st.querySelector(".checks, .a3pick, .levels, .mapcard, .gitem, .hookcard")) return; /* a question is on screen: no header */
+  if (el.classList.contains("gamemode2")||st.querySelector(".ghero"))return;
+  if (st.querySelector(".opts .opt, .flip, .results") && !st.querySelector(".checks, .a3pick, .levels, .mapcard, .gitem, .hookcard")) return; /* a question is on screen: no header */
   const sub = title.includes(":") ? title.split(":").slice(1).join(":").trim() : ph[3];
   st.insertAdjacentHTML("afterbegin", `<div class="pghead"><span class="pg-ic" style="--pc:${ph[2]}">${icon(ph[1])}</span><div><h1>${esc(title.includes(":") ? ph[0] : title)}</h1><p>${esc(title.includes(":") ? sub : ph[3])}</p></div></div>`);
   /* drop headings and intro lines that now repeat the header */
@@ -12879,17 +12909,22 @@ function audioReady77(){
 for(const name of ["pointerdown","keydown","touchend"])document.addEventListener(name,e=>{
  if(e.isTrusted&&S.ready&&AC?.state!=="running")audioReady77()
 },{capture:true,passive:true});
+// Let a more specific answer or completion cue win over the click itself.
 document.addEventListener("click",e=>{
- const b=e.target.closest?.("button,#fc");
- if(!ST||!b||b.disabled||!ST.el.contains(b)||!S.meta.settings.sounds||b.closest(".opts.locked"))return;
- if(ST.el.classList.contains("rv")&&b.matches("#fc,#show,.grades button"))return;
- const choice=b.matches(".opt"),reveal=b.matches("#fc:not(.on),#flShow,#show,#plNx,#nx,#flNext,#next,#go,#chk,#cgo,#cchk");
- if(!choice&&!reveal)return;
- queueMicrotask(()=>{
-   if(choice&&b.classList.contains("right"))chime("correct");
-   else if(choice&&b.classList.contains("wrong")||b.dataset.g==="1")chime("miss");
+ const b=e.target.closest?.("button,a[href],summary,#fc,[role=button]");
+ if(!b||b.disabled||!S.ready||!S.meta.settings.sounds||b.closest(".opts.locked,[aria-disabled=true]"))return;
+ const stamp=soundCount78;
+ setTimeout(()=>{
+   if(soundCount78!==stamp)return;
+   if(b.matches(".opt.right"))chime("correct");
+   else if(b.matches(".opt.wrong"))chime("miss");
+   else if(b.matches("a,[role=tab],summary,[data-action64],[data-doc78],[data-x],.a3row,.hubcard"))chime("open");
+   else if(b.matches("#sx,[data-close],#bk"))chime("back");
    else chime("tick")
- })
+ },0);
+},true);
+document.addEventListener("change",e=>{
+ if(S.ready&&e.target.matches("select,input[type=checkbox]:not(#swSound),input[type=radio]"))chime(e.target.checked===false?"back":"open")
 },true);
 
 function tourScene77(i){
@@ -13009,10 +13044,11 @@ function isSlipping(st) { if (!st || st.sus) return false; const l = st.l || 0; 
 /* ---------- the saved session is per-device, like today’s plan ---------- */
 
 /* ---------- sounds: lower, softer, more “instrument” than “chime” ---------- */
-chime = function (kind) { if (!S.meta.settings.sounds) return; try { if(!audioReady77())return;const now = AC.currentTime;
-    const N = { done: [[196, 0, .5], [294, .09, .6]], combo: [[392, 0, .18], [494, .06, .2]], level: [[196, 0, .45], [247, .1, .45], [294, .2, .5], [392, .32, .7]], badge: [[247, 0, .35], [370, .08, .5]], tick: [[330, 0, .08]],correct:[[660,0,.13]],miss:[[210,0,.12]] }[kind] || [[262, 0, .3]];
+let soundCount78=0;
+chime = function (kind) { if (!S.meta.settings.sounds) return; try { if(!audioReady77())return;soundCount78++;const now = AC.currentTime;
+    const N = { done: [[196, 0, .5], [294, .09, .6]], combo: [[392, 0, .18], [494, .06, .2]], level: [[196, 0, .45], [247, .1, .45], [294, .2, .5], [392, .32, .7]], badge: [[247, 0, .35], [370, .08, .5]], open:[[494,0,.095]],back:[[262,0,.09]],tick: [[365, 0, .065]],correct:[[660,0,.13]],miss:[[210,0,.12]] }[kind] || [[262, 0, .3]];
     const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; lp.connect(AC.destination);
-    N.forEach(([f, t, len]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, now + t); g.gain.linearRampToValueAtTime(.16, now + t + .008); g.gain.exponentialRampToValueAtTime(.0001, now + t + len); o.connect(g).connect(lp); o.start(now + t); o.stop(now + t + len + .05); }); } catch { } };
+    N.forEach(([f, t, len]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, now + t); g.gain.linearRampToValueAtTime(["open","back","tick"].includes(kind) ? .065 : .16, now + t + .008); g.gain.exponentialRampToValueAtTime(.0001, now + t + len); o.connect(g).connect(lp); o.start(now + t); o.stop(now + t + len + .05); }); } catch { } };
 
 /* ---------- card faces: no repeated label when the question already says it ---------- */
 const kickerRedundant = (kick, q) => { const w = String(kick || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter(x => x.length > 2); const qq = String(q || "").toLowerCase(); return w.length && w.every(x => qq.includes(x)); };
@@ -13021,7 +13057,7 @@ new MutationObserver(() => { document.querySelectorAll(".study .flip .face .kick
 /* ---------- rings: Apple-style, with depth and a visible second lap past 100% ---------- */
 /* ---------- Settings: grouped, ordered, and a few more options ---------- */
 let query69="";
-const openSettings76=new Set();
+
 function findSettings69(wrap){
  const bar=document.createElement("div");bar.className="settings69";
  bar.innerHTML=`<label>${icon("search")}<input type="search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off"></label><p role="status"></p>`;
@@ -13042,15 +13078,6 @@ function findSettings69(wrap){
  const filter=()=>{
    query69=input.value;
    const searching=!!query69.trim();
-   for(const section of wrap.querySelectorAll(".advanced70")){
-     if(searching){
-       if(!section.hasAttribute("data-restore76"))section.dataset.restore76=section.open?"yes":"no";
-       section.open=true;
-     }else if(section.hasAttribute("data-restore76")){
-       section.open=section.dataset.restore76==="yes";
-       delete section.dataset.restore76;
-     }
-   }
    const terms=query69.trim().toLowerCase().split(/\s+/);
    let hits=0;
    for(const group of wrap.children){
@@ -13065,7 +13092,7 @@ function findSettings69(wrap){
        if(found)n++;
      }
      group.classList.toggle("out69",!n);
-     group.open=searching?!!n:openSettings76.has(title);
+
      hits+=n;
    }
    message.textContent=hits?"":"No matching settings. Try “theme”, “backup” or “goal”.";
@@ -13088,16 +13115,10 @@ function organizeSettings() {
   const wrap = document.createElement("div"); wrap.className = "setgroups"; const used = new Set();
   function addGroup(name,sub,items,ic){
     if(!items.length)return;
-    const sec=document.createElement("details");
+    const sec=document.createElement("section");
     sec.className="setgroup";
-    sec.innerHTML=`<summary class="sg-h"><span class="sgIcon76">${icon(ic)}</span><span><h2>${esc(name)}</h2><p>${esc(sub)}</p></span>${icon("right")}</summary><div class="sg-body"></div>`;
+    sec.innerHTML=`<header class="sg-h"><span class="sgIcon76">${icon(ic)}</span><span><h2>${esc(name)}</h2><p>${esc(sub)}</p></span></header><div class="sg-body"></div>`;
     sec.querySelector(".sg-body").append(...items);
-    sec.open=openSettings76.has(name);
-    sec.ontoggle=()=>{
-      if(query69.trim()||!sec.isConnected)return;
-      if(sec.open)openSettings76.add(name);
-      else openSettings76.delete(name);
-    };
     wrap.appendChild(sec);
   }
   SETTINGS_GROUPS.forEach(([name,sub,titles],index)=>{
@@ -13112,12 +13133,13 @@ function organizeSettings() {
   const foot = v.querySelector(":scope > .small"); foot ? foot.before(wrap) : v.appendChild(wrap);
   const help=[...wrap.children].find(x=>x.querySelector("h2").textContent==="Help")?.querySelector(".sg-body");
  if(help){
- help.insertAdjacentHTML("beforeend",'<div class="panel"><h3>Privacy &amp; project</h3><div class="row"><button class="btn sm" id="privacy70">In-app privacy</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://github.com/ryanlsauer/LabDeck/blob/main/PRIVACY.md">Privacy policy ↗</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://github.com/ryanlsauer/LabDeck/blob/main/SECURITY.md">Security ↗</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://github.com/ryanlsauer/LabDeck/blob/main/THIRD_PARTY_NOTICES.md">Notices ↗</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://github.com/ryanlsauer/LabDeck/blob/main/LICENSE">License ↗</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://github.com/ryanlsauer/LabDeck">Repository files ↗</a></div></div>');
- help.querySelector("#privacy70").onclick=()=>privacyModal();
+ const docs={"Privacy policy": "<h3>Privacy</h3><p>LabDeck is a free study app. It has no ads, no analytics, no tracking and no cookies, and it never sells or shares your data.</p><h3>What stays on your device</h3><p>Your decks, cards, pictures, review history, settings and progress are saved in your browser\u2019s own storage (IndexedDB and localStorage) on each device. They don\u2019t leave the device unless you sign in.</p><h3>If you create an account</h3><p>Signing in is optional. If you do:</p><p>- <b>Your email address</b> is stored by Google Firebase Authentication so you can sign in. If you choose Google sign-in, Firebase receives your Google name and email.\n- <b>A copy of your study data</b> is stored in Google Cloud Firestore, in a folder only your account can open. The database rules block everyone else, including other LabDeck users.\n- <b>Google</b> processes this data on LabDeck\u2019s behalf under Firebase\u2019s terms. See firebase.google.com/support/privacy.</p><h3>What any website receives</h3><p>When your device loads LabDeck, GitHub Pages (which hosts it) receives your IP address and basic browser details, like any website. When you\u2019re signed in, Google\u2019s servers receive the same when you sync. LabDeck itself doesn\u2019t log or store IP addresses.</p><h3>The widget</h3><p>The optional iPhone widget (LabDeck-Widget.js in the Scriptable app) signs in to your own account and reads your study history to draw the calendar. It keeps a sign-in token in the iOS Keychain and a small copy of your history on the phone. Your password isn\u2019t stored.</p><h3>Your choices</h3><p>- <b>Download everything:</b> Settings \u2192 Backup file \u2192 Download backup.\n- <b>Delete your account:</b> Settings \u2192 Account \u2192 Delete account. This removes your sign-in and your cloud copy. Data on your devices stays until you clear it.\n- <b>Delete local data:</b> clear the website\u2019s data in your browser settings, or delete the Home Screen app.</p><h3>Children</h3><p>LabDeck is meant for adult students in a professional training program. It isn\u2019t directed at children under 13.</p><h3>Changes and contact</h3><p>Changes to this notice appear in this file\u2019s history on GitHub. For questions, open an issue in this repository.</p>", "Security": "<h3>Security</h3><h3>How LabDeck is protected</h3><p>LabDeck is a static website with versioned scripts, styles and local images, a service worker and a settings file. There is no server, no admin page, no database password and no API secret anywhere in the repository.</p><p>- <b>Firebase settings are public by design.</b> The <code>apiKey</code> in <code>labdeck-config.js</code> identifies the Firebase project; it isn\u2019t a password. What protects your data is <code>firestore.rules</code>: signed-out visitors can\u2019t read or write anything, and each signed-in person can only reach their own folder.\n- <b>No secrets in the code.</b> The GitHub token used by the retired GitHub sync is deleted from each device after its final merge. It was never in the repository.\n- <b>Content Security Policy.</b> The page may only load scripts from itself and Google\u2019s Firebase servers, and may only connect to Firebase (plus GitHub, until every device has finished its last merge). This limits the damage any bug could do.\n- <b>No <code>eval</code>.</b> LabDeck doesn\u2019t run text as code.\n- <b>Escaped content.</b> Deck text, card text, notes, labels, exam names and glossary entries are escaped before display. This is tested by planting script payloads in every field and opening every screen and study mode; none ran.</p><h3>Recommended Firebase settings (one time)</h3><p>1. <b>Restrict the API key.</b> In Google Cloud console \u2192 APIs &amp; Services \u2192 Credentials, open the key named \u201cBrowser key (auto created by Firebase)\u201d. Under <b>API restrictions</b>, choose <b>Restrict key</b> and select only <b>Identity Toolkit API</b>, <b>Token Service API</b> and <b>Cloud Firestore API</b>. Save, then sign in to LabDeck to confirm it still works. If anything breaks, set it back to \u201cDon\u2019t restrict key\u201d.\n2. <b>Optional: website restriction.</b> Under <b>Application restrictions</b>, choose <b>Websites</b> and add <code>https://yourname.github.io/*</code>. If you use the iPhone widget, also fill in <code>siteUrl</code> in LabDeck-Widget.js, since it sends that address with each request.\n3. <b>Optional: invite-only.</b> In <code>firestore.rules</code>, replace <code>return true;</code> in <code>allowed()</code> with a list of allowed emails, then publish the rules.\n4. <b>Stay on the Spark plan.</b> On Spark, nobody can run up a bill. Reaching a limit pauses sync until the next day.\n5. <b>Revoke the old GitHub token.</b> Once every device has merged, go to GitHub \u2192 Settings \u2192 Developer settings \u2192 Personal access tokens and delete the token you made for LabDeck. You can also delete the private LabDeck gists if you no longer want them as an extra backup.</p><h3>Reporting a problem</h3><p>If you find a security issue, please don\u2019t post details publicly. Contact the repository owner through GitHub instead.</p>", "Notices": "<h3>Third-party notices</h3><p>LabDeck uses system fonts and browser-generated sound. The supplied microscopy images are included locally for offline study.</p><h3>Microscopy images</h3><p>The files in <code>v75/plates/</code> preserve the bytes and attribution information supplied with the original LabDeck images. Their individual licenses are listed below.</p><p>| Local file | Original page | Credit | License |\n|---|---|---|---|\n| <code>neu.png</code> | [Blood-neutrophil3.jpg](https://commons.wikimedia.org/wiki/File:Blood-neutrophil3.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |\n| <code>ly0.jpg</code> | [Blood-lymphocytes2.jpg](https://commons.wikimedia.org/wiki/File:Blood-lymphocytes2.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |\n| <code>ly3.jpg</code> | [Blood-rbcs.jpg](https://commons.wikimedia.org/wiki/File:Blood-rbcs.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |\n| <code>pla1.png</code> | [Micrograph of a red blood cells with an overlying platelet on a peripheral blood smear.jpg](https://commons.wikimedia.org/wiki/File:Micrograph_of_a_red_blood_cells_with_an_overlying_platelet_on_a_peripheral_blood_smear.jpg) | Mikael H\u00e4ggstr\u00f6m, MD | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |\n| <code>mon0.png</code> | [Hem1Monocyte.jpg](https://commons.wikimedia.org/wiki/File:Hem1Monocyte.jpg) | El*Falaf | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |\n| <code>bas2.png</code> | [Blood-basophil2.jpg](https://commons.wikimedia.org/wiki/File:Blood-basophil2.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |\n| <code>bas3.png</code> | [PBBasophil.jpg](https://commons.wikimedia.org/wiki/File:PBBasophil.jpg) | CS99, German Wikipedia | Public domain |\n| <code>eosb0.png</code> | [Blood-eosonophil2.jpg](https://commons.wikimedia.org/wiki/File:Blood-eosonophil2.jpg) | Echinaceapallida | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |\n| <code>eos1.png</code> | [PBEosinophil.jpg](https://commons.wikimedia.org/wiki/File:PBEosinophil.jpg) | CS99, German Wikipedia | Public domain |\n| <code>kid2.jpg</code> | [Histology-kidney.jpg](https://commons.wikimedia.org/wiki/File:Histology-kidney.jpg) | Uwe Gille | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |\n| <code>pan0.jpg</code> | [Langerhanssche Insel.jpg](https://commons.wikimedia.org/wiki/File:Langerhanssche_Insel.jpg) | Polarlys | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |\n| <code>thy2.jpg</code> | [Follicular Arrangement of the Human Thyroid Gland (47435785522).jpg](https://commons.wikimedia.org/wiki/File:Follicular_Arrangement_of_the_Human_Thyroid_Gland_(47435785522).jpg) | Berkshire Community College Bioscience Image Library | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |\n| <code>lun1.jpg</code> | [Normal lung Alveoli (3678762542).jpg](https://commons.wikimedia.org/wiki/File:Normal_lung_Alveoli_(3678762542).jpg) | Yale Rosen | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |\n| <code>liv3.png</code> | [Liver-H&amp;E.jpg](https://commons.wikimedia.org/wiki/File:Liver-H%26E.jpg) | Paulo Abrahamsohn | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |\n| <code>spl0.jpg</code> | [Histology of Spleen.jpg](https://commons.wikimedia.org/wiki/File:Histology_of_Spleen.jpg) | Bhavya akula | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |</p><h3>Icons</h3><p>LabDeck&#x27;s icons are inline SVG. Most were drawn for LabDeck, but at least one (the Settings gear) is adapted from <b>Feather Icons</b>, and others may follow Feather&#x27;s style, so Feather&#x27;s license is included here:</p><p>&gt; The MIT License (MIT)\n&gt;\n&gt; Copyright (c) 2013-2023 Cole Bemis\n&gt;\n&gt; Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n&gt;\n&gt; The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n&gt;\n&gt; THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p><h3>Loaded at runtime (not stored in this repository)</h3><p>| Component | Used for | License | Loaded from |\n|---|---|---|---|\n| Firebase JavaScript SDK (app, auth, firestore) | Sign-in and cloud sync, only when <code>labdeck-config.js</code> contains Firebase settings | Apache License 2.0 | <code>www.gstatic.com/firebasejs/</code> |</p><p>The Firebase SDK is \u00a9 Google LLC, licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). LabDeck loads it unmodified from Google&#x27;s servers and doesn&#x27;t redistribute it.</p><h3>Fonts</h3><p>LabDeck uses each device&#x27;s built-in system font (San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android). No web fonts are downloaded.</p><h3>Scriptable widget</h3><p><code>LabDeck-Widget.js</code> runs in the Scriptable app (\u00a9 Simon B. St\u00f8vring) using Scriptable&#x27;s built-in APIs. It includes no third-party code.</p><h3>Trademarks</h3><p>Sentara, ASCP, BOC, CAP, CLIA, DNV and the names of laboratory instruments, tests or products appear only to describe the subject matter (nominative use). They belong to their owners, and LabDeck isn&#x27;t affiliated with or endorsed by any of them.</p>", "License": "<p>MIT License</p><p>Copyright (c) 2026 [YOUR NAME]</p><p>Permission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the &quot;Software&quot;), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:</p><p>The above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.</p><p>THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.</p><p>---</p><p>This license covers LabDeck&#x27;s code. It does not grant rights to third-party\nmaterial, including any course objectives or other content from a school&#x27;s\ncurriculum documents (see AUDIT.md, item C1).</p><p>LabDeck is an independent study tool. It is not affiliated with, sponsored by\nor endorsed by Sentara Healthcare, the Sentara RMH School of Medical Laboratory\nScience, ASCP or the ASCP Board of Certification. Those names are used only to\ndescribe what the app helps students study for.</p><p>LabDeck is for study only. It is not medical advice and must not be used for\npatient care. Reference ranges and critical values vary by laboratory.</p>"};
+ help.insertAdjacentHTML("beforeend",`<div class="panel"><h3>Privacy &amp; notices</h3><div class="row">${Object.keys(docs).map(name=>`<button class="btn sm" data-doc78="${name}">${name}</button>`).join("")}</div></div>`);
+ help.querySelectorAll("[data-doc78]").forEach(b=>b.onclick=()=>modal(mhead(b.dataset.doc78)+'<article class="doc78">'+docs[b.dataset.doc78]+'</article>',()=>{}));
  }
  queueMicrotask(()=>{
  const list=wrap.querySelector("#svBox .sw-list");if(!list)return;
- const details=document.createElement("details");details.className="advanced70";details.innerHTML="<summary>Spacing and extra practice</summary>";
+ const details=document.createElement("section");details.className="spacing78";details.innerHTML="<h4>Spacing and extra practice</h4>";
  for(const row of [...list.children])if(row.querySelector("#swSmart,#swFinal,#swSlip,#swFsrs"))details.appendChild(row);
  if(details.children.length>1){list.appendChild(details)}
  });
@@ -15728,7 +15750,12 @@ function progressSummary76(decks){
  </div>`;
 }
 // Create only the content that the workspace displays.
+let homeDate78="";
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden&&homeDate78&&homeDate78!==dayKey()&&S.ready&&!ST&&!$(".scrim")&&$(".home67"))render();
+});
 function renderHome(decks){
+ homeDate78=dayKey();
  const fresh=hookSweep(),v=$("#view");
  const exams=upcomingExams(),lect=lecturesSoon();
  v.innerHTML=`<section class="a3dash"></section>${homeNotice(decks)}
@@ -15890,7 +15917,7 @@ function pageStorage(){
 function pageReview(){
  if ((location.hash || "") === "#more" && !document.getElementById("svBox")) { const v = $("#view"); const anchor = document.getElementById("storeBox") || (v && [...v.querySelectorAll(".panel")].pop()); if (anchor) {
       const sw = (id, on, t, s) => `<label class="sw-row"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" class="ios-sw" id="${id}" ${on ? "checked" : ""}></label>`;
-      anchor.insertAdjacentHTML("beforebegin", `<div class="panel" id="svBox"><h3>Study &amp; sound</h3><div class="sw-list">${sw("swSmart", S.meta.settings.smart !== false, "Smart spacing", "Cards you keep getting right space out a little faster, and cards that keep slipping get a quick learning round.")}${sw("swSound", !!S.meta.settings.sounds, "Sounds", "Soft chimes when you finish a session, hit a combo, level up or earn a badge.")}</div></div>`);
+      anchor.insertAdjacentHTML("beforebegin", `<div class="panel" id="svBox"><h3>Study &amp; sound</h3><div class="sw-list">${sw("swSmart", S.meta.settings.smart !== false, "Smart spacing", "Cards you keep getting right space out a little faster, and cards that keep slipping get a quick learning round.")}${sw("swSound", !!S.meta.settings.sounds, "Sounds", "Soft sounds for navigation, answers, completed sessions and achievements.")}</div></div>`);
       $("#swSmart").onchange = e => { S.meta.settings.smart = e.target.checked; saveMeta(true); };
       $("#swSound").onchange = e => { S.meta.settings.sounds = e.target.checked; saveMeta(true); if (e.target.checked) chime("done"); }; } } 
 }
@@ -15981,6 +16008,7 @@ function renderStats(){
  const weak=w.weak.flatMap(x=>weakFacts([x.d],10)).filter(f=>!isSus(f));
  const view=$("#view");
  view.innerHTML=`${topbar()}<div class="between64 progTitle76"><h1>Progress</h1><span class="small muted">Last 7 days</span></div>
+   <section id="awards76" aria-label="Level, badges and collections">${labLifeHtml()}${badgesPreviewHtml()}</section>
    <div class="dashboard76">
      <div>
        <section class="panel weekly76${w.reviews?"":" noReviews76"}"><div class="metrics76">
@@ -15998,6 +16026,11 @@ function renderStats(){
        <section class="panel forecast76"><h2>Coming up</h2><p>Scheduled reviews for the next 7 days, including overdue cards today.</p>${reviewBars76(forecast,0)}</section>
      </div>
    </div>
+   <div class="dashboard76">
+     <section class="panel"><h3>Reviews over 14 days</h3>${reviewBars76(history,-13)}</section>
+     ${accChartHtml()}
+   </div>
+   <section class="panel"><h3>Study calendar</h3><div id="year76"></div></section>
    <section class="panel deckStats76"><h2>By deck</h2>
     ${decks.length?decks.map(d=>{
       const k=deckCounts(d),total=k.total||1,pct=Math.round(k.mastered/total*100);
@@ -16007,12 +16040,8 @@ function renderStats(){
        <span class="pct76">${pct}%</span>${icon("right")}</a>`
     }).join(""):`<p>Add a deck to track card mastery.</p>`}
    </section>
-   <details class="panel awards75" id="awards76"><summary>Level, badges and collections</summary></details>
-   <div class="dashboard76">
-     <section class="panel"><h3>Reviews over 14 days</h3>${reviewBars76(history,-13)}</section>
-     ${accChartHtml()}
-   </div>
-   <section class="panel"><h3>Study calendar</h3><div id="year76"></div></section>`;
+   
+`;
  const cal=$("#year76");
  cal.innerHTML=calendarYear(cal);
  cal.dataset.narrow=String(cal.clientWidth<600);
@@ -16026,21 +16055,8 @@ function renderStats(){
  $("#dashJ").onclick=()=>startJournal();
  $("#print70").onclick=sheet70;
  $$("[data-topic70]",view).forEach(b=>b.onclick=()=>showTopic70(+b.dataset.topic70));
- const awards=$("#awards76");
- awards.ontoggle=()=>{
-   if(!awards.open||!awards.isConnected)return;
-   if(!awards.querySelector(".lablife")){
-     awards.insertAdjacentHTML("beforeend",labLifeHtml()+cabinetHtml()+badgesPreviewHtml());
-     if($("#wrapGo"))$("#wrapGo").onclick=startWrapped;
-     if($("#cabAll"))$("#cabAll").onclick=cabinetModal;
-     $$("[data-cab]",awards).forEach(b=>b.onclick=()=>{
-       const d=S.decks[b.dataset.cab],x=cabDecks().find(x=>x.d===d);
-       if(x)toast(`${d.name} · ${Math.round(x.pct*100)}% mastered`);
-     });
-     if($("#seeBadges"))$("#seeBadges").onclick=()=>startBadges();
-   }
-   requestAnimationFrame(fitCabinet);
- };
+ if($("#wrapGo"))$("#wrapGo").onclick=startWrapped;
+ if($("#seeBadges"))$("#seeBadges").onclick=()=>startBadges();
  checkBadges();
 }
 
