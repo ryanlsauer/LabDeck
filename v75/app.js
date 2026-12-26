@@ -390,7 +390,7 @@ const Microscopy=(()=>{
   let queue=shuffle(fields.slice()),i=0,missed=[];
   function draw(){
    const p=queue[i];
-   stage.innerHTML=`<section class="atlas71"><button class="btn ghost sm" id="leave74">${icon("left")} Atlas</button><h2>Microscopy</h2><div class="microTest74"></div></section>`;
+   stage.innerHTML=`<section class="atlas71"><button class="btn ghost sm" id="leave74">${icon("left")} Back</button><h2>Microscopy</h2><div class="microTest74"></div></section>`;
    stage.querySelector("#leave74").onclick=back;
    const area=stage.querySelector(".microTest74");
    if(!p){
@@ -549,7 +549,7 @@ const VisualLab=(()=>{
  function gallery(){
  return `<section id="field72"><h3>Read the field</h3><small>Schematic · Shapes and colors vary on real slides.</small><div class="practice72"></div>
  <details class="log71"><summary>Compare all eight drawings</summary><div class="gallery71">${Object.keys(cellAtlas70).map(k=>`<details><summary>${cell70(k)}${esc(name(k))}</summary><p>${esc(clue(k))}</p>${Microscopy.photo(Microscopy.find(k)[0])}</details>`).join("")}</div></details>
- <a href="https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html" target="_blank" rel="noopener noreferrer">Explore a real blood smear at Histology Guide ↗</a></section>`
+ </section>`
  }
  function practice(root,topic){
   const stage=root.querySelector(".practice72");if(!stage)return;
@@ -688,7 +688,7 @@ const Recovery71=(()=>{
    }
   }
  }
- return {backup,checkpoint,bind,validate,wire,preview,reconcileImages}
+ return {backup,checkpoint,persist,bind,validate,wire,preview,reconcileImages}
 })();
 
 // Keep both versions if the same field changed on two devices.
@@ -759,7 +759,7 @@ const Tutor71=(()=>{
  }
  function stats(topic){
   const events=(Array.isArray(S.meta.events71)?S.meta.events71:[]).filter(e=>e.topic===topic&&e.time>=Date.now()-30*DAY);
-  const rows=[["recognition","Atlas choices"],["recall","Unaided recall"],["apply","Lesson questions"],["later","Next-day recall"],["field","Cell recognition"],["structure","Tissue landmarks"]];
+  const rows=[["recognition","Concept comparisons"],["recall","Unaided recall"],["apply","Lesson questions"],["later","Next-day recall"],["field","Cell recognition"],["structure","Tissue landmarks"]];
   return rows.map(([mode,label])=>{
    const list=events.filter(e=>e.mode===mode&&!e.assisted);
    return {mode,label,n:list.length,hits:list.filter(e=>e.ok).length}
@@ -819,8 +819,8 @@ const Tutor71=(()=>{
  return {log,record,stats,html,due,later,merge}
 })();
 
-// Atlas cards use concept IDs. The two sides of each comparison support retrieval in either direction.
-const Atlas71=(()=>{
+// Comparisons used in lesson recaps.
+const LessonPairs77=(()=>{
 const pairs={
  cells:["Transcription","DNA information copied into RNA","Translation","RNA message read to assemble a protein","message"],
  blood:["Plasma","Liquid portion of circulating blood","Red cell","Cell that carries most of the oxygen in blood","blood"],
@@ -871,127 +871,7 @@ const pairs={
  uareview:["Qualitative result","Describes a category","Quantitative result","Reports a measured quantity"],
  mgmt:["Assessment","Evidence of current understanding","Feedback","Information that guides the next attempt"]
 };
-const art=(kind,title)=>{
- const violet="#7157c9",teal="#188976",pink="#d9637f";
- const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
- const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
- const label=(x,t,y=121)=>`<text x="${x}" y="${y}" fill="currentColor" font-size="12" text-anchor="middle">${esc(t)}</text>`;
- const line=(d,c=violet,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
- let a="";
- if(kind==="target")a=[81,239].map((x,j)=>many(3,i=>`<circle cx="${x}" cy="54" r="${44-15*i}" fill="none" stroke="currentColor" opacity=".23"/>`)+[[1,0],[6,-4],[-3,4],[3,6]].map(([u,v])=>dot(x+u+(j?0:22),54+v-(j?0:13),3.5,j?teal:violet)).join("")+label(x,j?"Tight · on target":"Tight · offset")).join("");
- if(kind==="fraction")a=many(10,i=>`<rect x="${21+i*28}" y="33" width="24" height="43" rx="6" fill="${i<3?teal:violet}" opacity="${i<3?1:.24}"/>`)+label(160,"3 highlighted out of 10 · 30%");
- if(kind==="density")a=[77,242].map((x,j)=>`<rect x="${x-51}" y="12" width="102" height="86" rx="14" fill="none" stroke="currentColor" opacity=".4"/>`+many(j?16:8,i=>dot(x-33+i%4*22,24+Math.floor(i/4)*(j?20:58),5,j?teal:violet))+label(x,j?"16 in equal volume":"8 in equal volume")).join("");
- if(kind==="cell")a=cell70("s0413").replace(/^<svg[^>]*>/,'<g transform="translate(150 56) scale(1.25)">').replace("</svg>","</g>")+line("M143 48H89L67 35",violet,1.6)+label(44,"Nucleus",28)+line("M189 63H223L242 76",teal,1.6)+label(260,"Cytoplasm",90)+label(160,"Small lymphocyte");
- if(kind==="variation")a=many(8,i=>{let r=i<4?13:[7,17,10,18][i-4];const x=23+i*37+(i>=4?14:0);return dot(x,53,r,pink)+dot(x,53,r*.43,"#ffd1cf")})+label(78,"Similar sizes")+label(242,"Wider spread");
- if(kind==="message")a=["DNA","RNA","Protein"].map((t,i)=>dot(52+i*108,58,32,[violet,teal,pink][i])+`<text x="${52+i*108}" y="63" fill="white" font-size="13" text-anchor="middle">${t}</text>`).join("")+line("M89 58H123L115 50M123 58L115 66M197 58H231L223 50M231 58L223 66","currentColor",2)+label(99,"Transcription")+label(221,"Translation");
- if(kind==="shell")a=line("M160 8L202 31V77L160 101L118 77V31Z",violet,7)+line("M135 42Q175 17 179 47T143 53T178 75",teal,4)+line("M174 48H235M118 70H67","currentColor",1)+label(267,"Genome",52)+label(43,"Capsid",74);
- if(kind==="mesh")a=many(10,i=>dot(112+i%5*24,49+Math.floor(i/5)*22,10,pink))+many(7,i=>line(`M${60+i*30} 20l54 74M${92+i*30} 20l-54 74`,violet,2))+label(160,"Platelets in a fibrin mesh");
- if(kind==="sequence")a=["A","C","G","T","T","A"].map((v,i)=>dot(45+i*46,54,20,[teal,violet,pink,"#4377ba","#4377ba",teal][i])+`<text text-anchor="middle" x="${45+i*46}" y="59" fill="white">${v}</text>`).join("")+label(160,"Six positions · order matters");
- if(kind==="binding")a=line("M111 90V60L84 33M111 60L138 33",violet,12)+dot(144,23,9,teal)+line("M157 23H198M118 79H198","currentColor",1)+label(235,"Target",27)+label(239,"Antibody",82);
- if(kind==="tetramer")a=many(4,i=>dot(130+i%2*60,31+Math.floor(i/2)*53,26,i<2?violet:teal)+dot(130+i%2*60,31+Math.floor(i/2)*53,7,pink))+label(160,"Four globin chains · four hemes",129);
- if(kind==="loop")a=line("M100 51Q154 -4 219 51L219 36M219 51L204 49",violet,4)+line("M219 65Q156 120 100 65V81M100 65H115",teal,4)+label(160,"Response",61)+label(160,"Opposes the original change",126);
- if(kind==="blood")a='<rect x="28" y="12" width="260" height="78" rx="32" fill="#e9bd42" opacity=".24"/>'+many(5,i=>dot(139+i*31,42+i%2*23,14,pink)+dot(139+i*31,42+i%2*23,7,"#f8c5bb"))+line("M76 53V96M201 60V96","currentColor",1)+label(76,"Plasma")+label(201,"Red cells");
- if(kind==="enzyme")a='<path d="M105 22H140V46H178V22H213Q256 98 170 99H142Q78 98 105 22" fill="#7157c9"/><rect x="145" y="9" rx="4" width="28" height="29" fill="#188976"/>'+line("M176 14H212","currentColor",1)+label(248,"Substrate",18)+label(160,"Enzyme");
- if(kind==="cocci")a=dot(76,57,20,violet)+many(4,i=>dot(210+i%2*33,38+Math.floor(i/2)*33,15,teal))+label(76,"One coccus")+label(226,"Four cocci");
- if(kind==="fungi")a=dot(66,58,24,violet)+dot(88,36,14,violet)+line("M181 90Q195 37 267 30M215 50L209 23M197 68Q224 66 247 84",teal,12)+label(76,"Budding yeast")+label(224,"Branching hypha");
- if(kind==="pattern")a=many(7,i=>dot(37+i*41,i===4?27:71,10,i===4?pink:teal))+line("M20 88H300","currentColor",1)+label(160,"One point breaks the pattern");
- if(kind==="grid")a=many(20,i=>dot(126+(i%10)*18,36+Math.floor(i/10)*36,6,i<8||i>10?teal:violet))+label(57,"8 / 10 positive",40)+label(57,"9 / 10 negative",76)+label(160,"Top group has the condition · bottom does not");
- if(kind==="orientation")a=line("M27 54H293","currentColor",1)+many(6,i=>dot(35+i*21,[43,63,36,59,73,50][i],5,teal)+dot(180+i*21,28+(i%2)*2,5,violet))+label(76,"Scatter")+label(234,"Offset");
- if(kind==="plt")a=many(8,i=>dot(40+i%4*23,40+Math.floor(i/4)*29,8,violet)+dot(224+Math.cos(i*.785)*19,53+Math.sin(i*.785)*19,8,teal))+label(76,"Eight separate")+label(226,"Eight clustered");
- if(kind==="urine")a='<rect x="52" y="19" width="53" height="73" rx="16" fill="#deaa29" opacity=".5"/>'+dot(234,56,43,"#aaa0dd66")+many(7,i=>dot(234+Math.cos(i*4)*i*5,56+Math.sin(i*4)*i*5,4,violet))+label(78,"Color")+label(234,"Particles · enlarged");
- if(kind==="coag")a=line("M30 20V85H290M64 80V90M248 80V90","currentColor",1.5)+line("M64 76L248 20",teal,4)+dot(64,76,5,violet)+dot(248,20,5,violet)+label(156,"Time along the axis · slope shows rate");
- const examples={
- start:["Three dots","A possible cluster"],lab:["Request · mass","Result · 12 g"],safety:["Sharp edge","Chance of injury"],
- collection:["Order A17","09:35"],hypersensitivity:["When?","How?"],serology:["Signal · 42","What does 42 mean?"],
- immunology:["First exposure","Later exposure"],micro:["Round","Group name"],rods:["Rod shape","Which organism?"],
- ast:["A number","A category"],parasites:["Supplies resources","Uses resources"],micreview:["Observed feature","Proposed meaning"],
- acid:["pH below range","Downward influence"],compat:["Occur together","One causes another"],bb:["What is known","Still unclear"],
- uareview:["Blue","12 mg"],mgmt:["Missed a unit","Check the scale"]
- };
- if(examples[kind])a=examples[kind].map((text,i)=>{
- const x=80+i*160,c=i?teal:violet;
- return `<rect x="${x-76}" y="18" width="152" height="86" rx="15" opacity=".09" fill="${c}"/>`+dot(x,38,5,c)+label(x,text,65)+label(x,pairs[kind][i*2],89)
- }).join("");
-
-
- if(["curve","trend","interval"].includes(kind)){
-  const band=kind==="interval";a=(band?'<rect x="95" y="15" width="130" height="78" rx="8" fill="#139b84" opacity=".19"/>':"")+line("M37 8V96H287","currentColor",1.4);
-  if(band)a+=dot(139,55,7,teal)+dot(253,55,7,pink);
-  else{const y=kind==="curve"?[84,69,54,39,24]:[64,53,70,34,19];a+=line("M"+y.map((v,i)=>[61+i*50,v].join(" ")).join("L"))+many(5,i=>dot(61+i*50,y[i],5,teal))}
-  a+=label(160,band?"Inside and outside the interval":kind==="curve"?"Signal rises with input":"Five readings over time")
- }
- return a?`<svg class="figure71" role="img" viewBox="0 0 320 138" aria-label="${esc(title)} schematic">${a}</svg>`:""
-};
-function catalog(){
- return concepts68.map(topic=>{
- const lessons=topic.ls.map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean);
- const diagrams=[...new Set(lessons.flatMap(l=>(l.beats||[]).map(b=>b.diagram).filter(k=>k&&DIAGRAMS[k])))];
- const entries=lessons.flatMap(l=>(l.beats||[]).map((b,i)=>({l,i,b,plain:modPlain(b[0])})));
- const gallery=["cbc","wbc","blood","plt"].includes(topic.id);
- const search=norm([topic.title,TissueAtlas.keywords(topic.id),...pairs[topic.id],...lessons.map(l=>l.title),...diagrams.map(k=>DIAGRAMS[k].cap),...entries.map(e=>e.plain),...(gallery?Object.values(cellAtlas70).map(([name])=>name):[])].join(" "));
- return {topic,lessons,diagrams,pair:pairs[topic.id],entries,gallery,search}
- })
-}
-function entry(x,term=""){
- const {topic,diagrams,lessons,pair}=x;
- const graphic=art(pair[4]||topic.id,topic.title+" · "+pair[0]+" and "+pair[2]);
- const adjacent=concepts68.filter(g=>topic.pre.includes(g.id)||g.pre.includes(topic.id));
- return `<div class="atlas71"><div class="eyebrow71">Atlas · ${plural(lessons.length,"lesson")}</div><h1>${esc(topic.title)}</h1>
- ${graphic}<div class="pair71">${[0,2].map(n=>`<details><summary>${esc(pair[n])}</summary><p>${esc(pair[n+1])}</p></details>`).join("")}</div>
- <div class="test71" aria-live="polite"></div>
- ${TissueAtlas.pick(topic.id).length?'<section class="tissue73"></section>':""}
- ${x.gallery?VisualLab.gallery():""}
- ${["rbc","heme","anemia","hgb"].includes(topic.id)?VisualLab.indices():""}
- ${term?matches(x,term):""}
- ${diagrams.map(k=>diagramHtml(k)).join("")}
- <h3>Related lessons</h3>${lessons.map((l,i)=>`<button class="row71" data-read71="${i}">${esc(l.title)} ${icon("right")}</button>`).join("")}
- ${adjacent.length?`<h3>Connections</h3>${adjacent.map(g=>`<button data-link71="${esc(g.id)}" class="chipbtn">${esc(g.title)}</button>`).join(" ")}`:""}</div>`
-}
-function matches(x,term){
- const hits=x.entries.filter(e=>norm(e.plain).includes(norm(term)));
- if(!hits.length)return "";
- return `<h3>In these lessons</h3>${hits.map(e=>`<details class="log71"><summary>${esc(e.l.title)} · Step ${e.i+1}</summary><p>${esc(e.plain)}</p></details>`).join("")}`
-}
-function open(id,query="",position=0){
- openStudy("Scientific atlas");const owner=ST,stage=owner.stage,all=catalog();
- let term=query,scroll=0;
- function list(){
- owner.atlasReturn=null;
- stage.innerHTML=`<div class="atlas71"><h1>Scientific atlas</h1><input id="atlasSearch" class="input" type="search" aria-label="Search atlas" placeholder="Search topics, cells or lesson text"><button class="row71" id="photos74"><span>Microscopy<small>Identify 15 real fields · Blood and tissues</small></span>${icon("right")}</button><div id="catalog71"></div></div>`;
- const input=stage.querySelector("input"),results=stage.querySelector("#catalog71");
- stage.querySelector("#photos74").onclick=()=>{owner.el.scrollTop=0;Microscopy.drill(stage,list)};
- input.value=term;
- input.oninput=()=>{
- term=input.value;stage.querySelector("#photos74").hidden=!!term.trim()&&!/micro|photo|tissue|blood|cell|slide/i.test(term);
- const shown=all.filter(x=>x.search.includes(norm(term))).sort((a,b)=>Number(norm(b.topic.title).includes(norm(term)))-Number(norm(a.topic.title).includes(norm(term))));
- results.innerHTML=shown.map(x=>`<button data-item71="${x.topic.id}" class="row71"><span>${esc(x.topic.title)}<small>${esc(x.pair[0])} · ${esc(x.pair[2])}</small></span>${icon("right")}</button>`).join("")||"<p>No matching topics. Try another word.</p>";
- results.querySelectorAll("button").forEach(b=>b.onclick=()=>{scroll=owner.el.scrollTop;show(b.dataset.item71)})
- };input.oninput();owner.el.scrollTop=scroll
- }
- function show(key){
- const x=all.find(t=>t.topic.id===key);if(!x)return list();
- stage.innerHTML=`<button class="btn ghost sm" id="index71">${icon("left")} All topics</button>`+entry(x,term.trim());
- TissueAtlas.mount(stage,key,term);VisualLab.chart(stage);VisualLab.practice(stage,key);
- owner.atlasReturn=()=>({raw:open,name:"atlasReturn73",args:[key,term,owner.el.scrollTop]});
- owner.el.scrollTop=position;position=0;stage.querySelector("#index71").onclick=list;
- stage.querySelectorAll("[data-read71]").forEach(b=>b.onclick=()=>startLesson(x.lessons[+b.dataset.read71]));
- stage.querySelectorAll("[data-link71]").forEach(b=>b.onclick=()=>show(b.dataset.link71));
- const quiz=stage.querySelector(".test71");
- function ask(n){
- const pair=x.pair;
- quiz.innerHTML=`<small>Check the distinction</small><p>${esc(pair[n+1])}</p>${shuffle([0,2]).map(k=>`<button class="btn sm" data-guess="${k}">${esc(pair[k])}</button>`).join(" ")}`;
- quiz.querySelectorAll("button").forEach(btn=>btn.onclick=()=>{
- const k=+btn.dataset.guess,ok=k===n;
- Tutor71.log(x.topic.id,"recognition",ok);
- quiz.innerHTML=`<b>${ok?"Correct":"Compare the two"}</b><p>${esc(pair[n])} · ${esc(pair[n+1])}.</p><p>${esc(pair[2-n])} · ${esc(pair[3-n])}.</p><button class="btn sm">Try the other direction</button>`;
- quiz.querySelector("button").onclick=()=>ask(2-n)
- })
- }
- ask(Math.random()<.5?0:2)
- }
- id?show(id):list()
-}
-return {open,catalog,entry,pairs,art,matches}
+return pairs;
 })();
 
 // Training records are fixed examples. No patient entry, network requests or real reference ranges.
@@ -1311,7 +1191,7 @@ Object.assign(ICONS, {
 
 
 /* ---------- state ---------- */
-const APP_VERSION = "75.1";
+const APP_VERSION = "75.2";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -1461,7 +1341,7 @@ function learningMap70(){
 function compile70(){
  const map=learningMap70();
  const trials=(S.meta.checks70||[]).filter(t=>t.t>Date.now()-30*DAY);
- const confident=trials.filter(t=>t.sure);
+
  const repeated=journalVisible().filter(x=>x.count>1).length;
  const top=map.filter(x=>x.forgotten||x.due||x.weak).slice(0,3);
  const rest=map.filter(x=>!top.includes(x));
@@ -1475,7 +1355,7 @@ function compile70(){
   <div class="between64"><h2>What to revisit</h2><button class="btn sm ghost" id="print70">Study sheet</button></div>
   ${top.length?`<p>Based on reviews in linked decks. Topics can share cards.</p>${top.map(row).join("")}`:""}
   <div id="focus76"></div>
-  ${trials.length?`<p>${trials.filter(t=>t.ok).length} of ${trials.length} first answers correct over 30 days.${confident.length?` ${confident.filter(t=>!t.ok).length} misses in ${confident.length} confident answers.`:""}</p>`:""}
+  ${trials.length?`<p>${trials.filter(t=>t.ok).length} of ${trials.length} first answers correct over 30 days.</p>`:""}
   <button class="topic76" id="dashJ"><span><b>Mistake journal</b><small>${journalVisible().length} open · ${jFixedCount()} fixed${repeated?" · "+repeated+" repeated":""}</small></span>${icon("right")}</button>
   ${rest.length?`<details><summary>${top.length?"More topics":"Browse topics"} (${rest.length})</summary><div class="topics76">${rest.map(row).join("")}</div></details>`:""}
  </section>`
@@ -1486,10 +1366,10 @@ function showTopic70(i){
  const prepTopics=concepts68.filter(t=>topic.pre.includes(t.id));
  const passed=lessons.filter(l=>lessonState(l).passed).length;
  modal(mhead(esc(topic.title))+`<p>${esc(topic.ask)}</p><p class="small muted">${passed} of ${lessons.length} lessons passed · ${due} reviews due</p>
- ${Tutor71.html(topic.id)}<button class="btn sm ghost" id="atlas71">Open atlas</button>${prepTopics.length?`<p class="small">Builds on ${esc(prepTopics.map(p=>p.title).join(", "))}</p>`:""}
+ ${Tutor71.html(topic.id)}${prepTopics.length?`<p class="small">Builds on ${esc(prepTopics.map(p=>p.title).join(", "))}</p>`:""}
  <div class="list">${lessons.map((l,n)=>`<button class="listrow" data-l70="${n}">${esc(l.title)} ${lessonState(l).passed?icon("check"):icon("right")}</button>`).join("")}</div>
  <div class="modal-foot">${facts.length?'<button class="btn" id="review70">Review cards</button>':""}<button class="btn primary" id="practice70">Practice ${q.length}</button></div>`,(m,close)=>{
- m.querySelector("#atlas71").onclick=()=>{close();Atlas71.open(topic.id)};
+
  for(const b of m.querySelectorAll("[data-l70]"))b.onclick=()=>{close();startLesson(lessons[+b.dataset.l70])};
  const r=m.querySelector("#review70");if(r)r.onclick=()=>{close();startLearn(null,{queue:facts.sort((a,b)=>stOf(a).d-stOf(b).d).slice(0,12),title:topic.title})};
  m.querySelector("#practice70").onclick=()=>{close();openStudy(topic.title+" · Practice");quizRunner(q,"Topic practice",(score,missed)=>{
@@ -1879,9 +1759,27 @@ function mergeRemote(r){
  if(!r||typeof r!=="object")return false;
  if(r.decks&&Object.values(r.decks).some(d=>!validDeck68(d)||!Recovery71.validate({decks:[d]})))throw Error("An unreadable deck was found. Sync paused before changing the library.");
  const changed=mergePolicies(r);
+ let repaired=tagLegacyPacks();
+ for(const deck of Object.values(S.decks)){
+  if(!deck.pack||!deck.mergedPacks77)continue;
+  for(const [old,keys] of Object.entries(deck.mergedPacks77)){
+    if(S.decks[old]||!S.meta.deleted[old])continue;
+    const latest={};
+    for(const [k,state] of Object.entries(r.srs?.[old]||{})){
+      const card=k.split("::")[0],id=keys[card];
+      if(!id||!deck.cards.some(c=>c.id===id))continue;
+      const key=id+k.slice(card.length);
+      if((state?.s||0)>(S.srs[deck.id]?.[key]?.s||0))latest[key]=state
+    }
+    if(Object.keys(latest).length){mergeReview68(deck.id,latest);repaired=true}
+    for(const e of S.meta.exams||[])if(e.decks?.includes(old)){
+      e.decks=[...new Set(e.decks.map(id=>id===old?deck.id:id))];repaired=true
+    }
+  }
+ }
  IDB.put("meta",JSON.parse(JSON.stringify(S.meta)));
  LS.set("doc:meta",JSON.stringify(S.meta));
- return changed
+ return changed||repaired
 }
 
 
@@ -2241,7 +2139,7 @@ function editDeckModal(deck) {
       $$("[data-t]", s).forEach(b => b.onclick = () => { sync(); d.fields = templates[b.dataset.t].slice(); fieldIds=d.fields.map(f=>deck?.fields.includes(f)?f:null); if (b.dataset.t === "tubes") d.orderField = "Order of draw"; rer(); });
       $$("[data-rm]", s).forEach(b => b.onclick = () => { sync(); d.fields.splice(+b.dataset.rm, 1); fieldIds.splice(+b.dataset.rm,1); rer(); });
       $("#addF", s) && ($("#addF", s).onclick = () => { sync(); d.fields.push(""); rer(); $$("#fl input", s).pop().focus(); });
-      $("#dupDeck", s) && ($("#dupDeck", s).onclick = () => { const copy = JSON.parse(JSON.stringify(deck)); copy.id = uid(); delete copy.pack;delete copy.source70;delete copy.versions70;delete copy.changes72;copy.independent72=true;copy.name = deck.name + " (copy)"; copy.cards.forEach(c => c.id = uid()); copy.created = Date.now(); S.decks[copy.id] = copy; saveDeck(copy); close(); go("d-" + copy.id); toast("Deck duplicated"); });
+      $("#dupDeck", s) && ($("#dupDeck", s).onclick = () => { const copy = JSON.parse(JSON.stringify(deck)); copy.id = uid(); delete copy.pack;delete copy.source70;delete copy.mergedPacks77;delete copy.versions70;delete copy.changes72;copy.independent72=true;copy.name = deck.name + " (copy)"; copy.cards.forEach(c => c.id = uid()); copy.created = Date.now(); S.decks[copy.id] = copy; saveDeck(copy); close(); go("d-" + copy.id); toast("Deck duplicated"); });
       $("#delDeck", s) && ($("#delDeck", s).onclick = () => { close(); confirmModal("Delete “" + deck.name + "”?", "All cards and review history in this deck will be removed. Share or back it up first if you might want it back.", "Delete deck", () => { if(S.decks[deck.id]!==deck||atOpen!==stableStr(deck))return toast("This deck changed. Reopen it before deleting.");deleteDeck(deck.id); go("home"); toast("Deck deleted"); }); });
       $("#saveD", s).onclick = () => {
         if(deck&&(S.decks[deck.id]!==deck||atOpen!==stableStr(deck)))return toast("The deck changed elsewhere. Reopen settings before saving.");
@@ -2607,6 +2505,7 @@ function restoreModal() {
         for (const [id, url] of Object.entries(data.images || {})) if (typeof url === "string" && url.startsWith("data:image/")) saveImage(id, url);
         data.decks.forEach(d => {
           let id = d.id;
+          const pack=packIdentity77(d);if(pack)d.pack=pack;
           if(how==="merge"){
             const match=(d.pack&&PACKS.some(p=>p.id===d.pack)&&findPackDeck(d.pack))||S.decks[id];
             if(match&&Array.isArray(d.cards)){
@@ -2644,6 +2543,7 @@ function restoreModal() {
           else (m.exams || []).forEach(ex => { if (!S.meta.exams.some(x => x.id === ex.id)) S.meta.exams.push(ex); });
           saveMeta(true);
         }
+        tagLegacyPacks();
         close(); toast(plural(added68, "deck") + " restored"+(matched68?" · "+matched68+" already present":"")); go("home");
       };
       if (how === "replace") confirmModal("Replace decks and settings?", plural(data.decks.length,"incoming deck")+" will replace "+Object.keys(S.decks).length+" saved here. Exams and settings will change. Progress is combined. A backup download will start before replacement.", "Back up and replace", ()=>{exportBackup();run()}); else run();
@@ -2666,8 +2566,7 @@ function openStudy(title, onKey = null, lesson = null) {
   const origin=ST?.origin76||document.activeElement;
   const origin76=origin?.id?origin.id:typeof origin==="string"?origin:"";
   COMBO = 0; $$(".scrim").forEach(sc => { if (sc.querySelector(".unl")) sc.remove(); });
-  if(typeof NAV!=="undefined"&&ST?.atlasReturn&&lesson&&!NAV.reopening){NAV.stack.push(ST.atlasReturn());NAV.cur=null}
-  else if(typeof NAV!=="undefined"&&!NAV.inWrap&&!NAV.reopening&&navOpen()&&NAV.cur){
+  if(typeof NAV!=="undefined"&&!NAV.inWrap&&!NAV.reopening&&navOpen()&&NAV.cur){
    NAV.stack.push(NAV.cur);NAV.cur=null
   }
   closeStudy(true);
@@ -2676,13 +2575,26 @@ function openStudy(title, onKey = null, lesson = null) {
   el.innerHTML = `<div class="study-top"><button class="btn ghost icon" id="sx" aria-label="Exit">${icon("x")}</button><div class="t">${esc(title)}</div><div id="sr" class="row" style="gap:6px"></div></div><div class="prog"><i style="width:0%"></i></div><div class="stage" id="stage"></div>`;
   document.body.appendChild(el); document.body.style.overflow = "hidden";
   el.focus({preventScroll:true});
-  const keyh = e => { if(ST?.el!==el||e.defaultPrevented||$(".scrim")||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("select,input[type=range],[contenteditable=true]")||(e.key!=="Escape"&&e.target.closest?.("summary")))return; if(e.repeat&&["Enter"," "].includes(e.key)){e.preventDefault();return} if(e.target.matches("button,a,textarea,input[type=checkbox],input[type=radio]")&&["Enter"," "].includes(e.key))return; if (e.target.matches("input,textarea") && e.key !== "Enter" && e.key !== "Escape") return; if (e.key === "Escape") { if(!ST?.confirmExit||ST.confirmExit())closeStudy(); return; } if(e.key===" "&&ST.onKey)e.preventDefault();
+  const keyh = e => { if(ST?.el!==el||e.defaultPrevented||$(".scrim")||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("select,input[type=range],[contenteditable=true]")||(e.key!=="Escape"&&e.target.closest?.("summary")))return; if(e.repeat&&["Enter"," "].includes(e.key)){e.preventDefault();return} if(["Enter"," "].includes(e.key)){
+    if(e.target.matches("a,textarea,input[type=checkbox],input[type=radio]"))return;
+    if(e.target.matches("button")&&!e.target.closest(".opts.locked")&&!e.target.disabled){
+      if(!e.target.matches("#nx,#next,#go,#chk,#cgo,#cchk,#again,#show,#flShow,#flNext,#continue75,#retake"))return;
+      e.preventDefault();e.target.click();return
+    }
+  } if(e.target.matches("input,textarea")&&e.key!=="Enter"&&e.key!=="Escape"){
+    if(!(e.key===" "&&e.target.matches("input.blankin")&&e.target.value.trim()&&el.querySelector(".step77")))return;
+  } if (e.key === "Escape") { if(!ST?.confirmExit||ST.confirmExit())closeStudy(); return; } if(e.key===" "&&ST.onKey)e.preventDefault();
  if(["Enter"," "].includes(e.key)&&!e.target.matches("input,textarea")){
- const next=el.querySelector("#nx:not(:disabled),#next:not(:disabled),#cgo:not(:disabled),#cont:not(:disabled),#plNx:not(:disabled),#go:not(:disabled),#flShow:not(:disabled),#flNext:not(:disabled)");
+ const next=["nx","next","cgo","cont","plNx","go","flShow","flNext","chk","cchk","continue75","retake","again"].map(id=>el.querySelector("#"+id)).find(b=>b&&!b.disabled&&b.getClientRects().length);
  if(next&&next.getClientRects().length){e.preventDefault();next.click();return}
  } ST?.onKey?.(e); };
   document.addEventListener("keydown", keyh);
-  ST = { el, origin76, stage: $("#stage", el), right: $("#sr", el), onKey, keyh, timers: [], lessonRef:lesson, reviewKey:null, finalList:[], finalPhase:false, finalDone:false, finalSet:null, forceIntro:{}, intro:new Set() };
+  const focusStage77=new MutationObserver(()=>{
+    if(ST?.el!==el||document.querySelector(".scrim")||el.contains(document.activeElement))return;
+    el.focus({preventScroll:true})
+  });
+  focusStage77.observe($("#stage",el),{childList:true});
+  ST = { el, focusStage77, origin76, stage: $("#stage", el), right: $("#sr", el), onKey, keyh, timers: [], lessonRef:lesson, reviewKey:null, finalList:[], finalPhase:false, finalDone:false, finalSet:null, forceIntro:{}, intro:new Set() };
   if(lesson){
     el.classList.add("lesson-run");
     const owner=ST;
@@ -2707,13 +2619,13 @@ function closeStudy(silent=false){
  disposeStudy(true);NAV.reopening=true;
  try{
    (window[target.name]||target.raw)(...target.args);
-   NAV.cur=target.name==="atlasReturn73"?null:{...target,sig:navSig()}
+   NAV.cur={...target,sig:navSig()}
  }catch(err){NAV.stack=[];console.warn(err);render()}
  finally{NAV.reopening=false}
 }
 function disposeStudy(silent) {
   if (!ST) return;
-  ST.lessonObs?.disconnect(); document.body.classList.remove("in-lesson");
+  ST.focusStage77?.disconnect();ST.lessonObs?.disconnect(); document.body.classList.remove("in-lesson");
   window.speechSynthesis?.cancel?.();
   ST.trailObserver70?.disconnect(); ST.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); document.removeEventListener("keydown", ST.keyh);
   const origin=ST.origin76;
@@ -2832,7 +2744,7 @@ function startLearn(deck, opts = {}) {
     setProg(doneN / total); topRight();
   }
   function flip() {
-    if (flipped||!$("#fc")) return; flipped = true;
+    if (flipped||!$("#fc")) return; flipped = true;chime("tick");
     $("#fc .face:not(.back)").setAttribute("aria-hidden","true");
     $("#fc .back").removeAttribute("aria-hidden");$("#fc .back").setAttribute("aria-live","polite");$("#fc").setAttribute("aria-label","Answer revealed");
     $("#fc").removeAttribute("role");$("#fc").removeAttribute("tabindex");
@@ -2849,6 +2761,7 @@ function startLearn(deck, opts = {}) {
   function grade(g) {
     const f = queue[i];
     if(!flipped||!f)return;
+    chime(g===1?"miss":"tick");
     const prev = (S.srs[f.deck.id] || {})[f.key];
     checkpoint(f);
     if(opts.exam&&!DS()["examPrep:"+opts.exam])dayStat("examPrep:"+opts.exam);
@@ -4926,38 +4839,11 @@ function withMemoryHooks(l){
     const i = l.steps.findIndex(s => s.t !== "teach"); const steps = l.steps.slice(); steps.splice(i < 0 ? steps.length : i, 0, ...add);
  return {...l,steps}
 }
-function startBootcamp(l,skipWarm=false){
+function startBootcamp(l){
  tidyLesson(l);lessonSlipsStart(l);
-    const r = (prep().lessons || {})[l.id] || {};
-    if (skipWarm || r.read || r.resumeId || !l.beats) return playLessonSteps(l);
-    delete PRETEST[l.id];
-    const asks = l.beats.map(b=>b[1]&&(b[1][3]?b[1]:[...b[1].slice(0,3),"From this step · "+modPlain(b[0])])).filter(Boolean);
-    const done = LESSONS.filter(x => x.beats && x.id !== l.id && passed70((prep().lessons||{})[x.id]||{}));
-    const warm = shuffle(done.flatMap(x => x.beats.map(b => b[1] && { ask: b[1], from: x.title }).filter(Boolean))).slice(0, 2);
-    const pre = asks.length ? varyItem(asks[0]) : null;
-    const steps = [...warm.map(w => ({ kind: "warm", ask: varyItem(w.ask), from: w.from })), ...(pre ? [{ kind: "pre", ask: pre }] : [])];
-    if (!steps.length) return playLessonSteps(l);
-    openStudy(l.title,null,l); let i = 0;
-    const show = () => {
-      if (i >= steps.length) return playLessonSteps(l);
-      const s = steps[i]; const [q, opts, a, why] = s.ask; const order = shuffle(opts.map((_, k) => k));
-      setProg(0); ST.right.innerHTML = `<span class="small muted">Warm-up ${i + 1}/${steps.length}</span>`;
-      ST.stage.innerHTML = `${lessonHead(l)}<div class="warmtag ${s.kind}">${s.kind === "warm" ? `Warm-up from “${esc(s.from)}”` : "Predict · ungraded"}</div>
-        <p class="small muted" style="margin:0">${s.kind === "warm" ? "Pulling an older idea back up keeps it from fading." : "Choose your best answer. You’ll see it again in the recap."}</p>
-        <div class="qcard"><div class="qtext">${escG(q)}</div></div><div class="opts" id="opts">${order.map((k, j) => `<button class="opt" data-k="${k}"><span class="k">${j + 1}</span><span>${escG(opts[k])}</span></button>`).join("")}</div><div id="fb"></div>
-        <div class="row"><div class="spacer"></div><button class="btn ghost sm" id="skipw">Skip to the lesson</button></div>`;
-      $("#skipw").onclick = () => playLessonSteps(l);
-      $$("#opts .opt").forEach(b => b.onclick = () => {
-        if($("#opts").classList.contains("locked"))return; const k = +b.dataset.k; const ok = k === a; $("#opts").classList.add("locked");
-        if (s.kind === "pre") { PRETEST[l.id] = { q, guess: opts[k], right: opts[a], ok, why }; b.classList.add("picked"); $("#fb").innerHTML = `<div class="feedback"><div style="flex:1">Prediction saved for the recap.</div></div><div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn primary" id="nx">Start the lesson</button></div>`; }
-        else { $$("#opts .opt").forEach(x => { if (+x.dataset.k === a) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); }); $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}"><div style="flex:1">${ok ? "Still got it." : "Worth a second look."}<span class="det">${escG(why || "")}</span></div></div><div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn primary" id="nx">Continue</button></div>`; }
-        $("#nx").onclick = () => { i++; show(); };
-      });
-      ST.onKey = e => { if (/^[1-6]$/.test(e.key)) $$("#opts .opt")[+e.key - 1]?.click(); };
-    };
-    show();
-  }
-
+ delete PRETEST[l.id];
+ return playLessonSteps(l)
+}
 
 /* ---------- lesson player ---------- */
 
@@ -4976,18 +4862,14 @@ function quizRunner(items, title, onDone) {
       <div class="opts" id="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${k + 1}</span><span>${escG(o)}</span></button>`).join("")}</div><div id="fb"></div>`;
     $$("#opts .opt").forEach(b => b.onclick = () => answer(+b.dataset.k));
     $("#fb",ST.stage).setAttribute("aria-live","polite");
-    if(i<N&&/checkpoint|course|topic practice|unit review/i.test(title)){
-     $("#opts").insertAdjacentHTML("afterend",'<label class="check small"><input type="checkbox" id="sure70"> I’m confident in this answer</label>')
-    }
+
     setProg(Math.min(.98, i / qs.length));
   }
   function answer(k) {
     if (answered) return; const q = qs[i]; const ok = k === q.a;
-    const sure=$("#sure70",ST.stage);
-    if(sure&&!q._tried&&i<N){
-     sure.disabled=true;
+    if(!q._tried&&i<N&&/checkpoint|course|topic practice|unit review/i.test(title)){
      const saved=S.meta.checks70??=[];
-     saved.push({t:Date.now(),ok,sure:!!sure.checked,topic:topic68.get(ST.lessonRef?.id)?.id||"",kind:title});
+     saved.push({t:Date.now(),ok,topic:topic68.get(ST.lessonRef?.id)?.id||"",kind:title});
      if(saved.length>400)saved.splice(0,saved.length-400);
      saveMeta()
     }
@@ -4996,7 +4878,7 @@ function quizRunner(items, title, onDone) {
     if (!ok) {
       misses[q.n] = (misses[q.n] || 0) + 1;
       if (!firstWrong.has(q.n)) { firstWrong.add(q.n); missed.push(q); }
-      logMistake({ src: title, q: q.q, yours: q.opts[k], right: q.opts[q.a], opts: q.opts, why: q.why, confident:!!sure?.checked });
+      logMistake({ src: title, q: q.q, yours: q.opts[k], right: q.opts[q.a], opts: q.opts, why: q.why });
       if(misses[q.n]===1)qs.push(mk(q.tpl,q.n));
       q._tried = true; tryAgain(k); return;
     }
@@ -5074,7 +4956,7 @@ function renderLessonSession(l,jumpToCheck){
       <div class="row" style="justify-content:center">
         ${score<100?'<button class="btn primary" id="retake">Retry checkpoint</button>':onward&&onward.id!==l.id?'<button class="btn primary" id="continue75">Next lesson</button>':passedNow&&l.tool?`<button class="btn primary" id="tool">${icon("target")}${esc(TOOL_NAMES[l.tool]||"Practice")}</button>`:""}
         <button class="btn" id="dn">Done</button>
-      </div>`;
+      </div>${lessonSources77(l)}`;
     if($("#continue75"))$("#continue75").onclick=()=>startLesson(onward);
     $("#exC") && ($("#exC").onclick = () => {
       $("#exOut").innerHTML = `<div class="callout key" style="margin-top:10px"><b>Model answer</b><p>${escG(l.explain[1])}</p></div><p class="small" style="margin-top:10px">How did yours compare?</p><div class="row" style="margin-top:6px">${[["got", "Nailed it"], ["part", "Partly"], ["miss", "Missed it"]].map(([k, t]) => `<button class="btn sm" data-ex="${k}">${t}</button>`).join("")}</div>`;
@@ -5410,9 +5292,76 @@ function caseModal(c, after) {
 
 
 /* ---------- Starter pack housekeeping ---------- */
-function tagLegacyPacks() {
-  Object.values(S.decks).forEach(d => { if (!d.pack&&!d.independent72) { const p = PACKS.find(x => norm(x.name)===norm(d.name)&&x.rows.filter(row=>d.cards.some(c=>norm(c.front||c.name||"")===norm(row[0]))).length>=Math.ceil(.6*x.rows.length)); if (p && !Object.values(S.decks).some(o => o.pack === p.id)) { d.pack = p.id; saveDeck(d); } } });
+// A starter pack may have several historical storage keys. Keep one owner.
+function packIdentity77(d){
+ if(d.independent72)return null;
+ const direct=PACKS.find(p=>p.id===d.pack||d.id==="starter-"+p.id);
+ if(direct)return direct.id;
+ if(d.pack||!d.cards?.length)return null;
+ const name=norm(d.name||"");
+ const hit=PACKS.find(p=>{
+   const prefix="starter-"+p.id+"-";
+   if(d.source70&&Object.keys(d.source70).some(k=>k.startsWith(prefix)&&/^[a-z0-9]+-\d+$/.test(k.slice(prefix.length))))return true;
+   if(norm(p.name)!==name)return false;
+   const keys=new Set(d.cards.map(c=>norm(c.front||c.name||"")));
+   return p.rows.filter(row=>keys.has(norm(row[0]))).length>=Math.ceil(.6*p.rows.length)
+ });
+ return hit?.id
 }
+function hasDuplicatePacks77(){
+ const have=new Set();
+ for(const d of Object.values(S.decks)){
+  const id=packIdentity77(d);if(!id)continue;
+  if(have.has(id))return true;
+  have.add(id)
+ }
+ return false
+}
+function tagLegacyPacks(){
+ const groups=new Map();let changed=false;
+ for(const d of Object.values(S.decks)){
+  const id=packIdentity77(d);if(!id)continue;
+  if(d.pack!==id){d.pack=id;saveDeck(d);changed=true}
+  if(!groups.has(id))groups.set(id,[]);
+  groups.get(id).push(d)
+ }
+ for(const [key,group] of groups){
+  if(group.length<2)continue;
+  const primary="starter-"+key;
+  group.sort((a,b)=>a.id===primary?-1:b.id===primary?1:a.id<b.id?-1:1);
+  const [dest,...others]=group;
+  for(const src of others){
+   if(!src.hidden)dest.hidden=false;
+   const template=PACKS.find(p=>p.id===key);
+   if(dest.name===template.name&&src.name!==template.name)dest.name=src.name;
+   const ids=mergeStarter70(dest,src,S.srs[src.id]);
+   // Older clients can still submit grades against the retired ID.
+   const aliases=dest.mergedPacks77??={};
+   aliases[src.id]=Object.fromEntries(ids);
+   for(const [old,keys] of Object.entries(src.mergedPacks77||{})){
+     aliases[old]=Object.fromEntries(Object.entries(keys).map(([k,v])=>[k,ids.get(v)||v]));
+   }
+   for(const [from,to] of ids){
+    const cards=S.meta.prep?.cards;
+    if(cards?.[from])cards[to]=Math.max(cards[to]||0,cards[from]);
+    const prior=src.source70?.[from];
+    if(prior&&dest.source70&&!Object.values(dest.source70).some(v=>v.id===to))dest.source70[from]={...prior,id:to}
+   }
+   for(const e of S.meta.exams||[])if(e.decks?.includes(src.id)){
+     e.decks=[...new Set(e.decks.map(id=>id===src.id?dest.id:id))];
+     e.t=Math.max(Date.now(),(e.t||0)+1)
+   }
+   for(const h of S.meta.hooks||[])if(h.deckId===src.id){h.deckId=dest.id;h.cardId=ids.get(h.cardId)||h.cardId}
+   saveDeck(dest);
+   deleteDeck(src.id);
+   S.meta.deleted[src.id]=Math.max(S.meta.deleted[src.id],src.updated||0);
+   changed=true
+  }
+ }
+ if(changed)saveMeta();
+ return changed
+}
+
 const missingPacks = () => { const have = new Set(Object.values(S.decks).map(d => d.pack).filter(Boolean)); return PACKS.filter(p => !have.has(p.id)); };
 // Starter identity belongs to the source. Never rename an installed deck or rewrite its review keys.
 function sourceDeck70(p){
@@ -5433,7 +5382,15 @@ function fields70(c){
 function packToDeck(p){
  const found=findPackDeck(p.id);if(found)return found;
  const d=sourceDeck70(p);
- if(S.decks[d.id]||S.meta.deleted?.[d.id])d.id=uid();
+ if(S.decks[d.id])d.id=uid();
+ else {
+   const base=d.id;
+   let stamp=0;
+   while(S.meta.deleted?.[d.id]){
+     stamp=Math.max(stamp+1,Number(S.meta.deleted[d.id])||1);
+     d.id=base+"-"+stamp;
+   }
+ }
  return d
 }
 function reconcile70(d,p,apply){
@@ -5491,23 +5448,28 @@ function applyPackUpdates(){
  return n
 }
 function mergeStarter70(dest,src,records){
- const ids=new Map();
+ const ids=new Map(),used77=new Set();
  for(const card of src.cards){
   let c=dest.cards.find(x=>x.id===card.id);
-  if(!c&&dest.pack&&dest.pack===src.pack&&card.type!=="cloze")c=dest.cards.find(x=>x.type===card.type&&(x.name||x.front)&&norm(x.name||x.front)===norm(card.name||card.front));
+  if(!c&&dest.pack&&dest.pack===src.pack&&card.type!=="cloze")c=dest.cards.find(x=>!used77.has(x.id)&&x.type===card.type&&(x.name||x.front)&&norm(x.name||x.front)===norm(card.name||card.front));
   if(!c){dest.cards.push(card);c=card}
+  else if(src.source70&&dest.pack&&src.pack===dest.pack&&src.source70[card.id]&&dest.source70?.[c.id]&&
+    stableStr(fields70(c))===stableStr(dest.source70[c.id].base)&&stableStr(fields70(card))!==stableStr(src.source70[card.id].base)){
+    remember70(dest,c,c);Object.assign(c,card,{id:c.id,star:!!(card.star||c.star)})
+  }
   else{
    if(card.star)c.star=true;
    if(stableStr({...c,id:0,star:0})!==stableStr({...card,id:0,star:0}))remember70(dest,c,card)
   }
   for(const v of src.versions70?.[card.id]||[])remember70(dest,c,v);
-  ids.set(card.id,c.id)
+  ids.set(card.id,c.id);used77.add(c.id)
  }
  for(const f of src.fields||[])if(!dest.fields.includes(f))dest.fields.push(f);
  saveDeck(dest);
  const remap={};
  for(const [k,v] of Object.entries(records||{})){const id=k.split("::")[0];remap[(ids.get(id)||id)+k.slice(id.length)]=v}
- mergeReview68(dest.id,remap)
+ mergeReview68(dest.id,remap);
+ return ids
 }
 function versions70(d){return CardVersions71.html(d)}
 
@@ -6202,6 +6164,18 @@ function stepNote69(beat,index){
 }
 function mountTrail69(trail,l,i,phase){
  const owner=ST,stage=owner.stage;
+ const existing=stage.querySelector(".active69");
+ if(existing){
+   existing.textContent=phase+" · Step "+(i+1)+" of "+l.beats.length;
+   if(phase==="Recall")owner.recalledWithHelp=false;
+   const fb=stage.querySelector("#rfb,#fb");
+   if(fb)fb.setAttribute("aria-live","polite");
+   stage.querySelectorAll(".blankin").forEach((field,n)=>{
+     field.setAttribute("aria-label","Blank "+(n+1)+" in step "+(i+1));field.autocomplete="off";
+   });
+   watchTrail70(owner,existing,fb,true);
+   return;
+ }
  while(trail.childElementCount>i)trail.lastElementChild.remove();
  while(trail.childElementCount<i){
     const j=trail.childElementCount;
@@ -6261,7 +6235,7 @@ function drawing70(l,i){
  const values=b.stepId==="s0128"?[109,110,111]:[90,100,110];
  return `<details class="rehearse70"><summary><small>Predict, then reveal</small>Target 100 · ${values.join(", ")}. Where is the mean?</summary><svg role="img" aria-label="Three readings against the target of 100" viewBox="0 0 300 68" style="width:100%"><path d="M20 31H280M150 6V48" stroke="currentColor" opacity=".55"/>${values.map(v=>`<circle cx="${150+9*(v-100)}" cy="31" r="4" fill="var(--violet)"/>`).join("")}${[90,100,110].map(v=>`<text x="${150+9*(v-100)}" y="61" fill="currentColor" text-anchor="middle" font-size="12">${v}</text>`).join("")}</svg><p>${values[1]===100?"The mean is on target, but the readings span 20 units.":"The readings span just 2 units, yet the mean is 110."}</p></details>`
  }
- if(i===0&&l.explain?.[0])return `<div class="focus70"><small>As you read</small>${esc(l.explain[0])}</div>`;
+ if(i===0&&l.explain?.[0])return `<div class="focus70"><small>Focus</small>${esc(l.explain[0])}</div>`;
  return ""
 }
 function contrast70(chosen,right){
@@ -6287,13 +6261,18 @@ function feedback70(chosen,right,why){
  const comparison=contrast70(chosen,right);
  return `<b>Correct answer · ${esc(right)}</b><span class="det">${comparison?`${esc(comparison)} `:""}${escG(why||"")}</span>`
 }
-function watchTrail70(owner,marker,fb){
+function watchTrail70(owner,marker,fb,keep=false){
  const follow=()=>requestAnimationFrame(()=>{
   if(ST!==owner||!marker.isConnected)return;
   const el=owner.el;
   el.scrollTo({top:fb?.textContent?el.scrollHeight:0,behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"instant":"smooth"})
  });
- follow();
+ if(!keep)owner.el.scrollTop=0;
+ else requestAnimationFrame(()=>{
+   if(ST!==owner||!marker.isConnected)return;
+   const body=owner.stage.querySelector(".body77");
+   if(body&&body.getBoundingClientRect().bottom>innerHeight-90)body.scrollIntoView({block:"center",behavior:"instant"});
+ });
  owner.trailObserver70?.disconnect();
  if(fb&&fb.nodeType){owner.trailObserver70=new MutationObserver(follow);owner.trailObserver70.observe(fb,{childList:true})}
 }
@@ -6324,8 +6303,9 @@ function playLessonSteps(l){
       if(!track.done)track.stepsDone=0;track.resumeId=beats[i].stepId||"";track.activity68=Date.now();track.slips=LESSON_SLIPS.n;saveMeta();
     }
     head(); const [text] = beats[i];
-    ST.stage.innerHTML = `${lessonHead(l)}${fizzSays(pickLine("read"))}<div class="bootcard">${drawing70(l,i)}${formatTeach(text)}</div>
-      <div class="row"><button class="btn icon" id="bk" ${i ? "" : "disabled"} aria-label="Back">${icon("left")}</button><div class="spacer"></div><button class="btn primary" id="nx">Continue</button></div>`;
+    const figure=beats[i].diagram?diagramHtml(beats[i].diagram):"";
+    ST.stage.innerHTML = `${lessonHead(l)}<div class="bootcard step77"><div class="context77">${drawing70(l,i)}${figure}</div><div class="body77">${formatTeach(text)}</div></div><div class="stepActions77">
+      <div class="row"><button class="btn icon" id="bk" ${i ? "" : "disabled"} aria-label="Back">${icon("left")}</button><div class="spacer"></div><button class="btn primary" id="nx">Continue</button></div></div>`;
     mountTrail69(trail69,l,i,"Read");
     const ph=$("#ph70",ST.stage);
     if(ph)ph.oninput=()=>{const v=Number(ph.value),n=10**Math.abs(v-7);$("#scale70").textContent="pH "+v+" · "+(v===7?"Reference":"Hydrogen ion activity is "+(v<7?n+" times":"1/"+n+" of")+" the pH 7 value.")};
@@ -6337,7 +6317,8 @@ function playLessonSteps(l){
     const text = beats[i][0]; const ans = bootParts(text).filter(p => p.b).flatMap(p => p.b.split(/\s+/));
     let tries = 0, copying = false, aided71=false;
     const bank = shuffle([...ans, ...distinctOthers(allBlanks.filter(w => !ans.includes(w)), ans[0], 2)]);
-    ST.stage.innerHTML = `${lessonHead(l)}${fizzSays(pickLine("recall"))}<div class="bootcard">${formatTeach(text, "recall")}</div>
+    $(".body77",ST.stage).innerHTML=formatTeach(text,"recall");
+    $(".stepActions77",ST.stage).innerHTML=`
       <div id="bank" class="wordbank hidden">${bank.map(w => `<button class="chipbtn" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>
       <div id="rfb"></div>
       <div class="row"><button class="btn sm ghost" id="wb">Show word bank</button><button class="btn sm ghost" id="show">Show me</button><div class="spacer"></div><button class="btn primary" id="chk">Check</button></div>`;
@@ -6355,7 +6336,7 @@ function playLessonSteps(l){
       let fixed = [];
       ins.forEach(x => { if (x.disabled) return; const ok = okWord(x.value, x.dataset.ans); x.classList.toggle("ok", ok); x.classList.toggle("bad", !ok); if (ok) { if (!exact(x.value, x.dataset.ans)) fixed.push(x.dataset.ans); x.value = x.dataset.ans; x.disabled = true; } else all = false; });
       if(!tries)Tutor71.record(l,i,"recall",all,aided71||ST.recalledWithHelp);
-      if (all) { $("#rfb").innerHTML = fizzSays((copying ? "Recorded." : pickLine("right")) + (fixed.length ? ` Check the spelling: ${fixed.map(esc).join(", ")}.` : ""), "good"); $("#bank")?.remove();$("#chk").textContent = beats[i][1] ? "Apply it" : "Next step"; $("#chk").onclick = () => beats[i][1] ? think() : (i++, read()); $("#show").remove(); $("#wb").remove(); return; }
+      if (all) { $("#rfb").innerHTML = fizzSays((copying ? "Recorded." : pickLine("right")) + (fixed.length ? ` Check the spelling: ${fixed.map(esc).join(", ")}.` : ""), "good"); $("#bank")?.remove();$("#chk").textContent = beats[i][1] ? "Apply it" : "Next step"; $("#chk").onclick = () => beats[i][1] ? think() : (i++, read()); $("#show").remove(); $("#wb").remove(); $("#chk").focus({preventScroll:true}); return; }
       if (!tries) {LESSON_SLIPS.n++;track.slips=LESSON_SLIPS.n;saveMeta()}
       tries++;
       if (tries === 2 && !copying) {
@@ -6374,12 +6355,13 @@ function playLessonSteps(l){
     };
     $("#chk").onclick = check;
     $("#show").onclick = () => { if(!tries){LESSON_SLIPS.n++;track.slips=LESSON_SLIPS.n;saveMeta();Tutor71.record(l,i,"recall",false,true)}tries = 3; copying = false; ins.forEach(x => { if (!x.disabled) { x.value = ""; x.placeholder = x.dataset.ans; } }); copying = true; $("#rfb").innerHTML = fizzSays(pickLine("copy")); (ins.find(x => !x.disabled) || {}).focus?.(); };
-    ST.onKey = e => { if (e.key !== "Enter") return; e.preventDefault(); const empty = ins.filter(x => !x.disabled && !x.value.trim()); if (empty.length && !$("#chk").textContent.startsWith("Next")) { const cur = ins.indexOf(document.activeElement); const nxt = empty.find(x => ins.indexOf(x) > cur) || empty[0]; if (nxt !== document.activeElement) { nxt.focus(); focused = nxt; return; } } $("#chk").click(); };
+    ST.onKey = e => { if (e.key !== "Enter" && !(e.key===" "&&e.target.matches(".blankin")&&e.target.value.trim())) return; e.preventDefault(); const empty = ins.filter(x => !x.disabled && !x.value.trim()); if (empty.length && !$("#chk").textContent.startsWith("Next")) { const cur = ins.indexOf(document.activeElement); const nxt = empty.find(x => ins.indexOf(x) > cur) || empty[0]; if (nxt !== document.activeElement) { nxt.focus(); focused = nxt; return; } } $("#chk").click(); };
   }
   function think(retry71=false) {
     const [q, opts, a, reason] = varyItem(beats[i][1]); const why=reason || ("From this step · "+modPlain(beats[i][0]));
     const order = shuffle(opts.map((_, k) => k));
-    ST.stage.innerHTML = `${lessonHead(l)}${fizzSays(pickLine("think"))}<div class="qcard"><div class="qtext" style="font-size:1.2rem">${escG(q)}</div></div>
+    $(".body77",ST.stage).innerHTML=`<div class="qtext">${escG(q)}</div>`;
+    $(".stepActions77",ST.stage).innerHTML=`
       <div class="opts" id="opts">${order.map((k, j) => `<button class="opt" data-k="${k}"><span class="k">${j + 1}</span><span>${escG(opts[k])}</span></button>`).join("")}</div><div id="fb"></div>`;
     mountTrail69(trail69,l,i,"Apply");
     let answered = false;
@@ -6397,7 +6379,7 @@ function playLessonSteps(l){
     const r=track; r.read ||= Date.now();r.activity68=Date.now();r.resumeId="";r.slips=LESSON_SLIPS.n;if(!passed70(r))r.stepsDone=r.activity68;saveMeta(true);
     ST.stage.innerHTML = `<div class="results"><p class="coach good">All ${beats.length} steps complete.</p><h2>Ready for your checkpoint?</h2><p class="muted" style="max-width:42ch">${plural(l.quiz.length, "question")} mixing what you just practiced. Only first attempts count toward your score. Missed ideas return for practice.</p>
       ${lessonRecap(l)}<div class="row" style="justify-content:center"><button class="btn primary" id="go">Start the checkpoint</button><button class="btn" id="again">Run through again</button></div></div>`;
-    ST.el.scrollTop=0;bindRecap(l);
+    ST.el.scrollTop=0;bindRecap(l);lessonVisual77(l);
     $("#go").onclick = () => bootChallenge(l, () => startLesson(l, true));
     $("#again").onclick = () => startBootcamp(l, true);
     ST.onKey = e => { if (e.key === "Enter") $("#go").click(); };
@@ -8183,23 +8165,6 @@ function bootChallenge(l, then) {
 
 /* ===================== Course map ===================== */
 const GAME_NAMES = { tubes: "Tube trainer", smear: "Smear practice", bench: "Bench unknown", gram: "Gram sorter", westgard: "Westgard judge", critical: "Critical call", flow: "ID flowcharts", sediment: "Urine sediment", panel: "Antibody panel", acidbase: "Acid-base" };
-function startCourseMap() {
-  openStudy("Course map"); setProg(1);
-  ST.stage.innerHTML = `<p class="muted">What each Head start course teaches and unlocks: lessons, games, starter decks and its wrap-up.</p>
-    ${UNITS.map(u => {
-      const ls = LESSONS.filter(l => l.unit === u.id); const passed = ls.filter(l => lessonState(l).passed).length;
-      const gamesHere = Object.entries(GAME_REQ).filter(([g, req]) => req.length && req.some(lid => (LESSONS.find(l => l.id === lid) || {}).unit === u.id));
-      const packs = [...new Set(ls.flatMap(l => (l.unlock || []).map(x => x.pack)))]; const packsOn = packs.filter(pid => { const d = findPackDeck(pid); return d && d.cards.some(c => prep().cards[c.id]); }).length;
-      const wrap = ls.find(l => l.wrap); const next = ls.find(l => !lessonState(l).passed);
-      return `<div class="mapcard"><div class="maphead">${capIcon(u.color, u.shape, 22)}<div style="flex:1;min-width:0"><b>${esc(u.name)}</b><div class="thinbar" style="margin-top:6px"><i style="width:${ls.length ? passed / ls.length * 100 : 0}%"></i></div></div><span class="small muted">${passed}/${ls.length}</span></div>
-        <div class="mapgrid"><div><span class="lbl">Lessons</span><p class="small">${ls.filter(l => l.boot && !l.wrap).length} Bootcamp, ${ls.filter(l => !l.boot).length} core${wrap ? ", 1 wrap-up" : ""}</p></div>
-          <div><span class="lbl">Unlocks games</span><p class="small">${gamesHere.length ? gamesHere.map(([g]) => `${gameUnlocked(g) ? "✓" : "○"} ${GAME_NAMES[g]}`).join("<br>") : "—"}</p></div>
-          <div><span class="lbl">Starter decks</span><p class="small">${packs.length ? `${packsOn} of ${packs.length} unlocked` : "—"}</p></div>
-          <div><span class="lbl">Wrap-up</span><p class="small">${wrap ? (lessonState(wrap).passed ? "✓ Passed" : "Not yet") : "—"}</p></div></div>
-        ${next ? `<button class="btn sm" data-les="${next.id}">Next: ${esc(next.title)}</button>` : `<span class="small good-t">Course complete</span>`}</div>`;
-    }).join("")}`;
-  $$("[data-les]").forEach(b => b.onclick = () => startLesson(LESSONS.find(l => l.id === b.dataset.les)));
-}
 /* ===================== Home: dashboard + organized tools ===================== */
 { const wrapG = f => function (...a) { dayStat("games"); return f.apply(this, a); }; startTubeTrainer = wrapG(startTubeTrainer); startBench = wrapG(startBench); startGram = wrapG(startGram); startWestgard = wrapG(startWestgard); startCritical = wrapG(startCritical); startLookalike = wrapG(startLookalike); }
 const _sm = startSmear; startSmear = function () { dayStat("games"); return _sm(); };
@@ -8208,7 +8173,7 @@ TOOLS.learn = [["hsBtn", "book", "Head start"], ["gloBtn", "book", "Glossary"], 
 TOOLS.test = [["mixBtn", "shuffle", "Mixed practice"], ["lookBtn", "columns", "Look-alikes"], ["boardBtn", "exam", "Board practice"], ["compBtn", "exam", "Comprehensive exam"], ["casesBtn", "micro", "Case studies"], ["mathBtn", "type", "Lab math"], ["rangeBtn", "target", "Range drills"], ["mistBtn", "rotate", "Mistake journal"]];
 delete TOOLS.games;
 TOOLS.play = [["tubeBtn", "order", "Tube trainer", "tubes"], ["smearBtn", "target", "Smear practice", "smear"], ["sedBtn", "micro", "Urine sediment", "sediment"], ["benchBtn", "micro", "Bench unknown", "bench"], ["gramBtn", "grid", "Gram sorter", "gram"], ["panelBtn", "grid", "Antibody panel", "panel"], ["abBtn", "chart", "Acid-base", "acidbase"], ["westBtn", "chart", "Westgard judge", "westgard"], ["critBtn", "flag", "Critical call", "critical"], ["flowBtn", "flow", "ID flowcharts", "flow"]];
-TOOLS.plan = [["mapBtn", "layers", "Course map"], ["timerBtn", "timer", "Study timer"], ["planBtn", "calendar", "Study plan"], ["rotBtn", "check", "Rotation prep"], ["packsBtn", "layers", "Starter packs"]];
+TOOLS.plan = [["timerBtn", "timer", "Study timer"], ["planBtn", "calendar", "Study plan"], ["rotBtn", "check", "Rotation prep"], ["packsBtn", "layers", "Starter packs"]];
 let ORDERED_TOOLS = () => ({ learn: TOOLS.learn, test: TOOLS.test, play: TOOLS.play, plan: TOOLS.plan });
 toolsHtml = function () {
   const names = { learn: "Teach", test: "Test", play: "Play", plan: "Plan" };
@@ -9004,9 +8969,7 @@ startLabMath = function () {
     const show = () => {
       if (i >= qs.length) return end();
       const q = qs[i]; let state = "ask";
-      if(i<N&&/checkpoint|course|topic practice|unit review/i.test(title)){
-     $("#opts").insertAdjacentHTML("afterend",'<label class="check small"><input type="checkbox" id="sure70"> I’m confident in this answer</label>')
-    }
+  
     setProg(Math.min(.98, i / qs.length)); ST.right.innerHTML = `<span class="small muted">${Math.min(N, i + 1)} of ${N}${wrong.has(q.n) ? " · second try" : ""}</span>`;
       ST.stage.innerHTML = `<div class="qcard"><div class="kicker">${escG(MATH[q.kind].topic)}</div><div class="qtext" style="font-size:1.25rem">${escG(q.q)}</div>${q.hint ? `<p class="small muted" style="margin-top:6px">${escG(q.hint)}</p>` : ""}</div>
         <div class="typed"><div class="unitbox">${q.prefix ? `<span>${q.prefix}</span>` : ""}<input class="input" id="ans" inputmode="decimal" autocomplete="off" placeholder="Your answer" aria-label="Answer">${q.unit ? `<span>${escG(q.unit)}</span>` : ""}</div><button class="btn primary" id="chk">Check</button></div><div id="fb"></div>`;
@@ -9615,7 +9578,7 @@ const TOOL_FN = {
   hsBtn: () => prepSetupModal(), gloBtn: () => startGlossary(), formBtn: () => startFormulas(), teachBtn: () => startTeachFizz(), listenBtn: () => startListen(null),
   mixBtn: () => startMixed(), lookBtn: () => startLookalike(), boardBtn: () => startBoard(), compBtn: () => startComprehensive(), casesBtn: () => startCases(), mathBtn: () => startLabMath(), rangeBtn: () => startRanges(), mistBtn: () => startJournal(),
   tubeBtn: () => gated("tubes", "Tube trainer", startTubeTrainer)(), smearBtn: () => gated("smear", "Smear practice", () => startSmear())(), sedBtn: () => gated("sediment", "Urine sediment", startSediment)(), benchBtn: () => gated("bench", "Bench unknown", startBench)(), gramBtn: () => gated("gram", "Gram stain", startGramStain)(), panelBtn: () => gated("panel", "Antibody panel", startPanel)(), abBtn: () => gated("acidbase", "Acid-base", startAcidBase)(), westBtn: () => gated("westgard", "Westgard judge", startWestgard)(), critBtn: () => gated("critical", "Critical call", startCritical)(), flowBtn: () => gated("flow", "ID flowcharts", () => startFlow("gpc"))(),
-  mapBtn: () => startCourseMap(), timerBtn: () => timerModal(), planBtn: () => startPlan(), rotBtn: () => startRotations(), packsBtn: () => packsModal(), caseBtn: () => startCasePres(), slideBtn: () => addSlideModal(), examBtn: () => examModal()
+  timerBtn: () => timerModal(), planBtn: () => startPlan(), rotBtn: () => startRotations(), packsBtn: () => packsModal(), caseBtn: () => startCasePres(), slideBtn: () => addSlideModal(), examBtn: () => examModal()
 };
 TOOLS.plan = [["examBtn", "calendar", "Add an exam"], ...TOOLS.plan.filter(t => t[0] !== "examBtn")];
 const TILE_SHORT = { compBtn: "Comp exam", caseBtn: "Case talks", rotBtn: "Rotations", slideBtn: "Slide photo", examBtn: "Add exam", formBtn: "Formulas", mistBtn: "Mistakes", flowBtn: "ID charts", sedBtn: "Sediment", panelBtn: "Ab panel" };
@@ -11074,7 +11037,7 @@ function examsPicker() {
   const slide = ["slideBtn", "camera", "Slide photo"];
   TOOLS.learn = [find("gloBtn"), find("teachBtn"), find("hookBtn"), slide].filter(Boolean);
   TOOLS.test = [find("mixBtn"), ["examsBtn", "exam", "Exams"], find("casesBtn"), find("mistBtn")].filter(Boolean);
-  TOOLS.plan = [find("mapBtn"), find("timerBtn"), find("planBtn"), find("packsBtn")].filter(Boolean);
+  TOOLS.plan = [find("timerBtn"), find("planBtn"), find("packsBtn")].filter(Boolean);
   TILE_SHORT.examsBtn = "Exams"; TILE_SHORT.mixBtn = "Practice"; TILE_SHORT.packsBtn = "Starter decks"; TILE_SHORT.slideBtn = "Slide photo"; }
 { const ot = ORDERED_TOOLS; ORDERED_TOOLS = function () { const o = ot(); const games = (o.play || []).filter(t => t[0] !== "allGames" && t[0].startsWith("g_")).slice(0, 3); return { learn: TOOLS.learn, test: TOOLS.test, plan: TOOLS.plan, play: [...games, ["allGames", "grid", "All games"]] }; }; }
 Object.assign(TOOL_SYM, { slideBtn: "#7B4FE0", examsBtn: "#E5484D" });
@@ -11662,7 +11625,7 @@ new MutationObserver(muts => { for (const m of muts) for (const n of m.addedNode
 /* ---------- “Did you know?” at the end of sessions and on unlock screens ---------- */
 function nextFact() { const i = (S.meta.dykIdx || 0) % FUN_FACTS.length; S.meta.dykIdx = i + 1; return FUN_FACTS[i]; }
 new MutationObserver(() => {
-  const r = ST && ST.el && ST.el.isConnected && ST.el.querySelector(".results:not([data-dyk])"); if (r) { r.dataset.dyk = 1; r.insertAdjacentHTML("beforeend", `<div class="dyk"><span>💡 Did you know?</span><p>${esc(nextFact())}</p></div>`); }
+  const r = ST && !ST.lessonRef && ST.el && ST.el.isConnected && ST.el.querySelector(".results:not([data-dyk])"); if (r) { r.dataset.dyk = 1; r.insertAdjacentHTML("beforeend", `<div class="dyk"><span>💡 Did you know?</span><p>${esc(nextFact())}</p></div>`); }
   const u = document.querySelector(".modal .unl:not([data-dyk])"); if (u) { u.dataset.dyk = 1; const foot = u.querySelector(".modal-foot"); foot && foot.insertAdjacentHTML("beforebegin", `<div class="dyk"><span>💡 Did you know?</span><p>${esc(nextFact())}</p></div>`); }
 }).observe(document.documentElement, { childList: true, subtree: true });
 
@@ -11990,7 +11953,7 @@ timerModal = function () {
   const opts = [[25, 5, "Classic", "25 min focus, 5 min break"], [45, 10, "Deep work", "45 min focus, 10 min break"], [15, 3, "Quick sprint", "15 min focus, 3 min break"]];
   modal(`${mhead("Study timer")}<p class="small muted" style="margin:-2px 0 14px">Focus in short blocks with breaks between. Focused minutes count toward your progress and badges.</p>
     ${running ? `<div class="tm-now"><span class="tm-dot ${TM.phase}"></span><div><b>${TM.phase === "focus" ? "Focusing" : "On a break"}${TM.paused ? " · paused" : ""}</b><small>${Math.max(0, Math.ceil(((TM.paused ? TM.left : TM.end - Date.now())) / 60000))} min left</small></div></div>` : ""}
-    <div class="tm-list" role="radiogroup">${opts.map(([F, B, t, s]) => `<button type="button" role="radio" aria-checked="${f === F}" class="tm-opt ${f === F ? "on" : ""}" data-f="${F}" data-b="${B}"><span class="tm-big">${F}<small>min</small></span><span class="tm-t"><b>${t}</b><small>${s}</small></span><span class="tm-chk"></span></button>`).join("")}</div>
+    <div class="tm-list" role="radiogroup">${opts.map(([F, B, t, s]) => `<button type="button" role="radio" aria-checked="${f === F}" class="tm-opt ${f === F ? "on" : ""}" data-f="${F}" data-b="${B}"><span class="tm-big"><b>${F}</b><small>min</small></span><span class="tm-t"><b>${t}</b><small>${s}</small></span><span class="tm-chk"></span></button>`).join("")}</div>
     <div class="modal-foot">${running ? `<button class="btn danger" id="tstop" style="margin-right:auto">End timer</button>` : ""}<button class="btn" data-close>Close</button><button class="btn primary" id="tgo">${running ? "Restart" : "Start focusing"}</button></div>`, (s, close) => {
       $$("[data-close]", s).forEach(x => x.onclick = close);
       $$(".tm-opt", s).forEach(x => x.onclick = () => { f = +x.dataset.f; b = +x.dataset.b; $$(".tm-opt", s).forEach(y => { y.classList.toggle("on", y === x); y.setAttribute("aria-checked", y === x); }); });
@@ -12568,7 +12531,7 @@ const PAGEHEAD = [
   ["Mistake journal", "rotate", "#E5484D", "Review the questions that have tripped you up more than once."],
   ["Glossary", "book", "#7B4FE0", "Every abbreviation and term, plus your own words and formulas."],
   ["Memory hooks", "bulb", "#7B4FE0", "Tricks for lists, sequences and the facts that won’t stick."],
-  ["Course map", "layers", "#2F6FB5", "What each Head start course teaches and unlocks."],
+
   ["Study plan", "list", "#2F6FB5", "Pick a finish date and the decks to cover. LabDeck suggests a daily pace."],
   ["ID flowcharts", "order", "#2F6FB5", "Identify an organism one test at a time."],
   ["ID flowchart", "order", "#2F6FB5", "Follow the tests one step at a time, then try it from memory."],
@@ -12685,7 +12648,7 @@ function navWrap(name) {
     NAV.cur = { name, raw, args: a, sig: navSig() }; return out; };
   w.__nav = true; window[name] = w;
 }
-const NAV_SCREENS = ["startGamesHub", "startMixed", "startCases", "startGlossary", "startFormulas", "startHooks", "startJournal", "startCourseMap", "startPlan", "startFlowPick", "examsPicker", "startBadges", "startRotations", "startTeachFizz", "startCapturePick"];
+const NAV_SCREENS = ["startGamesHub", "startMixed", "startCases", "startGlossary", "startFormulas", "startHooks", "startJournal", "startPlan", "startFlowPick", "examsPicker", "startBadges", "startRotations", "startTeachFizz", "startCapturePick"];
 GAMES.forEach(g => { const m = String(g[3]).match(/start[A-Za-z]+/); if (m) NAV_SCREENS.push(m[0]); });
 [...new Set(NAV_SCREENS)].forEach(navWrap);
 /* screens that open from a tracked screen (a practice mode, a lesson, a session) remember where they came from */
@@ -12710,7 +12673,7 @@ let AC = null; function chime(kind) { if (!S.meta.settings.sounds) return; try {
 { const tt = toast; toast = function (msg, ...a) { if (/^(Badge earned|🏅)/.test(String(msg))) chime("badge"); return tt(msg, ...a); }; }
 { const cb = comboBump; comboBump = function (ok) { cb(ok); if (ok && typeof COMBO !== "undefined" && COMBO >= 5 && COMBO % 5 === 0) chime("combo"); }; }
 new MutationObserver(() => { const u = document.querySelector(".modal .unl:not([data-snd])"); if (u) { u.dataset.snd = 1; if (/LEVEL UP/.test(u.textContent)) chime("level"); }
-  const r = ST && ST.stage && ST.stage.querySelector(".results:not([data-snd])"); if (r && /Session complete|cards learned|correct/.test(r.textContent)) { r.dataset.snd = 1; chime("done"); } }).observe(document.documentElement, { childList: true, subtree: true });
+  const r = ST && ST.stage && ST.stage.querySelector(".results:not([data-snd])"); if (r && /Session complete|cards learned|correct|Checkpoint passed|Retake passed/.test(r.textContent)) { r.dataset.snd = 1; chime("done"); } }).observe(document.documentElement, { childList: true, subtree: true });
 
 /* ---------- Settings: smart spacing, voice and sound ---------- */
 
@@ -12904,26 +12867,60 @@ const TOUR = [
  [icon("chart"),"Find your way back","Program holds your courses. Progress shows your history. Search Settings for backup before changing devices."]
 ];
 {
- const clips70=["UklGRkY8AABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAATElTVBoAAABJTkZPSVNGVA0AAABMYXZmNjEuNy4xMDMAAGRhdGEAPAAAAAAAAP//AAAAAAAAAAAAAAAAAQABAAAAAAAAAAAAAAD/////AAD//////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAP//////////AAD//wAA//8AAP//AAD//wAA/////wAA//8AAP//AAD//wAA//8AAAAAAAD//wAA//8AAP//AAD/////////////AAD//wAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAQAAAAAAAQAAAAAAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQABAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAQABAAEAAQAAAAEAAAABAAAAAQAAAAEAAQAAAAEAAAABAAAAAQAAAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQACAAEAAQAAAAAAAQAAAAAAAAAAAP//////////////////AAD//wAAAAAAAAEAAQABAAEAAQABAAIAAgADAAMAAwAEAAMABAADAAMAAwADAAIAAQABAAAAAAABAP7//f/+//3//v8BAP3//v/+//7/AAAAAAEAAQACAAUABgAHAAcABgAHAAUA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PAA7ADMALQAmABgACQD+//L/4v/W/87/w/+7/7z/wf/C/8//2v/s/wAAEgAnADkATwBeAGwAdwB5AHwAcwBtAF8ARwAxABYA///j/8r/sf+b/5D/iP9//4T/jv+g/7T/zf/r/wgAKQBHAGMAeACJAJQAmQCYAIwAfQBlAEkAKwAJAO3/zv+1/57/i/+F/4X/hv+S/6X/vf/Y//j/FwA1AFEAaQCCAIwAlACVAIwAfQBpAFAALQARAO//y/+1/5j/hf93/3T/dP97/4n/of+7/9b/8/8TADAATABiAHYAhQCRAJEAjQCIAHoAaABMADUAHAD7/+P/zP+2/5//l/+M/4j/jP+P/6H/rv/D/9z/9f8LACQAOQBMAGAAbQByAHkAdwBxAGsAWgBHADIAHAAJAPT/3//K/7z/tP+r/6n/p/+t/7n/xP/S/+f/+f8OACEALwA/AE0AUwBYAFkAVwBRAEEANwAqABgAAwD2/+j/1P/L/8L/vf+6/77/x//L/9b/6P/z/wYAFgAkADIAPQBHAEoASwBHAEQAOwArACAAEAAEAPP/4v/V/87/yf/A/8D/xf/N/9b/4v/w//3/EwAhADAAPwBIAFUAWABZAFgAVABKAEAAMAAjABIAAwD1/+X/1//O/8n/xP/F/8f/y//U/97/6f/1/wQADQAdACgANAA4AD0AQQBAAEAAOQA4AC8AIgAbABUADAD///r/8//x/+z/5//p/+j/6v/v//P/9//3/wEABAAEAAgADwANABMAFAAYABkAGAAZAB0AHQAbACAAHQAeABoAGwAfABgAFAARABMAEAAMAA4ABQAFAAMA///9//z/9f/3//b/9f/z//X/+f/2//n//f8BAP//BgAMABAAEgAYAB4AHwAmACQAKwAtACsALgAqACMAIgAgABUADwALAAEA+v/0/+//6f/j/+X/4//n/+j/6//1//z/AAAMABQAGgAjACgAMAAzADQANwA1ADMALAAqACQAGQASAAwAAQD8//L/7//o/+f/6f/l/+j/7P/w//T//P8AAA0AEgAVACEAJgAqADAAMQAtADIALwAqACcAHAAbABQADAACAPf/9f/s/+b/5P/h/97/3//e/+L/6v/v//j//f8HABQAGQAlAC4AMwA9AD0AQQBDAEgAQgA7ADgALwAmABsAEAAEAPj/6//k/9v/0v/K/8r/yf/J/83/0P/Z/+P/8v/7/wgAFAAjAC4AOAA+AEoAUQBQAFEATgBKAEQAPAAzACUAGAALAPv/8v/o/9r/0//M/8r/yP/G/8//zf/X/+D/6//2/wAADgAWACUAMQA5AEMARQBLAE4ATgBKAEgAQwA7ADMAJgAdABMABgD5//D/6P/f/9X/1P/S/9D/0P/R/9j/3//n/+7//P8IABAAHAAnADQANwBAAEYASQBLAEkARwBBADcAMgAoAB8AEQADAP3/8v/p/+T/2f/X/9P/2P/U/9r/4//m//D/+v8CAA4AGAAhACwALwA4ADwAPgBAAD8APwA4ADYALgAnABsAFwARAAUAAQD0//H/8P/o/+j/6P/m/+n/7P/u//L/9v/5/wIABgAKABAAFQAbABsAHgAjACYAKAAkACUAJgAhACEAHAAZABgAEQAPAAsABgAFAAAA+//6//n/+v/4//f/+//7//r//f8AAAAABgAHAAwADwAOABMAFAATABkAGgAZABoAGgAWABUAFwAXABEAEQAQAA4ADQALAAkACAAEAAUABwABAAIAAQADAAIA/v8AAAQAAQABAAUABwAGAAkACwANAA8AEAAXABYAFwAaABwAHAAbABwAHAAfABkAFwAWABQAEQAMAAwABwABAAAA/v/8//j/9f/1//b/9f/3//f/+f/8////AwAEAAoADQARABgAGAAdAB0AIAAlACIAIAAmAB8AHwAeABoAEwAQAAwABAABAPv/9P/v/+r/5//l/+H/4f/i/+L/6f/t/+//9f/+/wcADAATAB0AIwApAC4AMwA2ADIAMwAzADAAKAAkABkAEgAJAP3/+P/u/+X/3f/b/9X/0f/V/9v/2//g/+b/8v/6/wEADQAUACEAKgAuADYAOQA+AD0AOgA7ADMALQAlAB8AFQAKAAYA+v/x/+z/6v/j/+D/3//i/+L/6f/m/+//+P/5/wQABQAOABQAHQAgACAAKAAqACkAKAAoACUAIgAcABoAGQARAA4ABwACAAAA/v/4//b/9P/y//L/9P/2//f/9//6//7/AAAAAAQACAAKAA4ADgAQABQAFAAXABUAFgAVABYAFwATABEAEwATABIAEAAOAA8ADQAHAAoADQAEAAIAAAD///3/9//6//b/8//1//X/9v/7//n/+f///wAABwANAA8AFAAXAB0AHwAjACIAIwAmACUAIwAgABwAFwAVAA4ACwAHAAEA+v/2//X/8v/x//L/7//x//T/+f/3//v///8FAAsACwASABYAGQAcACAAIgAgACMAJQAjACEAHQAaABsAFgARAAwACgAEAP7/+//3//X/8P/v/+v/6v/r/+v/7f/v//P/9v/5//7/BgALAA4AFwAaACAAKQAnACsALQAuACwALAAnACEAHgAVAA8ACwACAPb/8v/u/+f/3//d/93/3P/e/+D/4f/m/+//+P/8/wcAEAAWAB4AJgApAC4ANQA3ADQAMgAwADEAJgAgABkAEQAIAPz/+f/t/+n/5P/f/9z/2//f/9z/4f/r/+3/8f/6/wUADQAVAB0AIwAqADIAMAAxADUAMwAvAC4AKAAfABkAEQAKAAUA+v/3/+//5//n/+f/5v/m/+f/6P/w//P/+v///wQACgAQABgAGgAfACMAIwAlACQAJQAjAB4AHgAYABQAEgAOAAYAAwAAAPz/+v/0//b/9f/y//b/9v/3//n/+//9/wQABQAGAAoADQAQABIAFAAYABYAFwAaABkAFwAUABcAFQARAA4ADQALAAgABAACAAEA///+//3/+f/8//v/+//+//3//P8CAAMABAAHAAwACwALABIAEAAUABQAEAAUABUAEgATABMAEQAQAAsADgAKAAYABgAFAAUAAwABAAAAAgACAAEAAgADAAUAAgAIAAcABwANAAwADAANAA0ADwAMABAADQANAA4ADAALAAoACgAJAAkABAAFAAYABgAEAAQAAwAEAAcABwAFAAUACAAKAAkACgAOAA0ADQAOAA4ADQAPAA8ADQAMAA0ADQAIAAoABwAHAAgABwAGAAQABwAEAAYABwAEAAgABgAJAAsACQAKAAkACgAMAAsACgAKAAsADQAHAAkACgAKAAcABgAKAAYABgAIAAoABwAGAAYACAAKAAUACQAKAAgABgAIAAoACQAHAAoACAAIAAsACgAKAAYACgAOAAwACwAKAAwADAANAAwADQANAAgACQAKAAgACQAHAAYABAAGAAQABgAHAAUABwAHAAUACAAPAAoACgANAA4ADwANAA4ADQAOAA4ADQAMAAkACwAJAAQACAAGAAAABgADAAIAAwAEAAIAAQAGAAYABwAIAAYADAAKAAsADQAOAA0AEAAQABEADwAQABAADwANAA8ADAAIAAkACQAHAAIAAgADAAIA/v8BAAAAAQABAAAAAgAFAAkABwAIAAoACQAPABIAEgATABIAFgAUABUAEwARABIAEQAPAA0ACQAIAAYAAQACAAAA+//8//7/+//9//7/AAABAAIABwAIAAsADQAQABQAFgAXABgAGwAYABoAFgAWABcAFAAQAA0ADAAJAAUABAACAP///v/7//z/AAD8/////v///wIABwAIAAkADQANAA8AEgAVABUAFAAYABgAFgAVABMAEwARAA8ACgAJAAoABQAEAAIAAQD//wAAAAD8//3/AAAAAAUAAwAEAAkACQAKAA4AFAASABMAEwAUABMAFQAVABIAEAAQABAACwAKAAkABAAFAAIAAQAAAP7//v///wIAAAACAAIABAAHAAkACwAMAAsADgAQAA8AEQARABMAEQAQABEAEAAOABEADAALAAwACwAGAAcABgAGAAUAAQAEAAMAAgACAAMAAQAAAAIABAAFAAQABAAFAAkACQAMAAwADgAPAA0AEAAQABAAEQASAA4ADgAOAA0ADAAKAAcABwAGAAMABAACAP//AQD//wIAAwABAAMABQAHAAcACQAJAAoADAALAA8AEQAPAA4AEQAQAA8ACwALAA4ACwAJAAoABgADAAQABQABAAIABAACAP//AgABAAIABAAFAAYABQAIAA0ACAALAA8ADgAPAAsAEAAPAA8ADwAPAAwACwAPAAoACQAJAAcABAAFAAgABQACAAQAAgADAAUAAgAEAAYABwAHAAoACwAJAAsADQAPAA4ADQAQAA0ADQAOAA8ADgANAA0ACAALAAsACgAHAAYABQAFAAgAAwAEAAYAAwACAAMABgAGAAQACAAGAAcACwALAAgACwANAA0ADAAKAAsADgAOAA0ADQANAAwACwAKAA0ACwAJAAgACAAIAAgABgAIAAcABAAHAAgABQAEAAcACAAHAAgACAAKAAkACgALAAwADgANAA4ACwAOAA8ADAAOAA4ACwANAAsACgALAAsABwAIAAgABAAIAAUAAgAFAAUABQAFAAYABgAFAAUACwAJAAgACgAMAA4ADQAMAAwADgAPAA4ADQAMAAoACgAMAAcACAAJAAcABAAFAAQAAgABAAQAAwAEAAIAAwAGAAcABgAIAAoABwAJAAsADQALAA0ADQANAA8ADAAKAAsACwALAAgABwAKAAcABQAEAAUAAwAEAAYABAACAAMABgACAAUABQAFAAUABwAGAAcACgAHAAkACgAIAAkACAAKAAwACgAKAAcABwAKAAkABwAHAAYACQAFAAQAAwAGAAUAAgAEAAMAAwAEAAUABAAGAAUABgAJAAgACgAJAAgACgALAAwADAAMAAwACwALAA0ACgAJAAgACQAIAAcABwAGAAQAAgAGAAMAAwADAAQAAwAFAAYAAwAHAAYABQALAAgACgAKAA4ADgALAA0ADwANAA0ADAALAAwACwAIAAgABgAIAAUAAwAEAAMAAwD//wEABQAAAAIABQAFAAMACQAJAAgACwAKAA4ADAAOABAAEAAPAA4ADgANAA4ADQAJAAoACQAGAAgACAAEAAQAAgACAAQABAAAAAEABAAEAAYABAAFAAgABwAIAAkACAALAA0ACwALAA4ACwAKAAsADAANAAkACQAMAAsABwAKAAoABgAHAAUABQACAAUACAAEAAMABwADAAUACQAHAAcACgAMAAwADQALAA4ADwANAA4ADgAPAAsACgAKAA0ACgAGAAUABQAHAAUABgAFAAEABwAGAAUABQAEAAkACAAHAAcACwAJAAsACQAMAAsACgAOAAsACgAKAAsACwALAAkABwAIAAkABwAGAAcAAwAGAAUABgAEAAMABQAEAAYAAwAFAAYABAAEAAYABwAEAAYABgAIAAcABQAHAAcABwAIAAgACQAGAAoABwAGAAgACQAEAAcABgAIAAgABQAEAAYABQAGAAgABQAGAAUABwAJAAcABQAFAAcACQAIAAoABgAGAAkABwAHAAoABgAIAAkABwAHAAYACQAGAAgACgAJAAUACAAJAAgABwAJAAoACAAJAAYACQAIAAkACAAHAAcABgAIAAcABgAJAAcABwAIAAkACQAHAAoACAAMAAoACQAMAAsACQALAAsACQAJAAcACQAJAAcABwAGAAUABAAGAAUAAgADAAQABAAGAAMABAADAAYACgAFAAgACgAKAAoACQAJAA0ADAAKAAwACwAJAAoACgAGAAYABQAFAAQA//8BAAMAAgABAAAAAQAAAAEABAAGAAUABgAGAAgACwAMAA0ADAAMABAADQAMAA4ADAAOAAsACQAIAAkABwAEAAUABAAFAAMAAgAEAAMAAgAFAAYABgAFAAYACQAJAAwABwAJAAsADQAMAAsADAANAAwACQAJAA0ACwAHAAgABwAGAAUABwAFAAMABQAEAAIABAAGAAMABAAEAAYABwAGAAoABQAHAAgACQAKAAoACgAIAAkACwALAAoACAAJAAkACQAFAAYACAAHAAcABAAEAAYABAADAAQABAADAAIABQAGAAYACAAHAAYACQALAAgACwALAAoACgAKAAwACgAJAAkACQAMAAgACAAKAAUACQAHAAcABQAEAAYABQAFAAcABgAFAAUACAADAAcACgAIAAgABwAJAAkABwAJAAkABwAIAAkACAAHAAcACQAHAAkACQAGAAUABwAGAAgACQAEAAYACAAHAAcABwAGAAcACAAGAAgACAAHAAgACQAJAAkACAAJAAcABgAHAAkACAAFAAcACAAHAAcABAAHAAgABgAGAAcABAAHAAcABQAHAAYACQAHAAcACQAHAAYACAAIAAUABwAIAAgABwAHAAcABwAEAAcACQAGAAYABwAGAAUABwAJAAYABQAHAAgABgAIAAkABwAGAAkACgAIAAgABgAJAAgABQAHAAoABgAEAAcABwAFAAcABgAGAAcABgAKAAcACAALAAoACQAJAAgACQANAAkACQAJAAgACgAHAAoABgAEAAkABQAIAAUABgAGAAYABwAJAAcABgAKAAgACQAGAAgACgAIAAwACQAKAAkACAAMAAkABAAIAAcACAAJAAcABgAIAAkABQAJAAkABwAIAAgACQAJAAcACQAJAAcACAAJAAcABQAIAAkABgAFAAgACAAIAAYABgAJAAUABwAHAAgACAALAAgACQALAAcACwAKAAoABwAHAAYABgAIAAkABAAGAAQACAAHAAQABwADAAYACQAHAAcABwAKAAkABwAKAAoACAAIAAsACQAIAAoACAAJAAcACQAHAAYABwAGAAQACQAEAAQACQAEAAcABQAFAAYACQAGAAYACgAKAAkACQAKAAkACQAHAAkACwAHAAkABwAGAAcACAAGAAYABgADAAMABwAGAAYABAAHAAgABgAGAAYACAAJAAoACAAHAAsACQAKAAkACgAJAAoACQAGAAYACAAIAAcABgAEAAYABgAEAAUACAAGAAYABgAFAAUABgAIAAgABgAJAAkACAAKAAkACAAJAAcACQAKAAgABwAIAAkACAAIAAYABgAIAAgACAAHAAYABgAIAAYABwAHAAgABgAGAAcABwAHAAsACAAJAAoACgAIAAkACgAKAAoABwAKAAsACgAIAAkABwAGAAgABwAIAAYABgAFAAYABgAGAAcACAAIAAQABgAHAAgACQAJAAcACAAIAAoACAAIAAkABwAIAAcACQAIAAUABgAGAAUABgAEAAQABgAGAAQABwAFAAUABgAEAAYACQAGAAMABwAHAAcABAAFAAcACAAIAAcABwAFAAYACQAFAAcACQAHAAMACAAFAAQABwAEAAQAAwAHAAgABAAFAAYABgAHAAMABwAGAAYACAAHAAYABgAJAAcACAAIAAUABgAHAAoABgAEAAcABQAFAAgABAAEAAYABgAGAAcABgAFAAUABwAGAAYABgAHAAYABgAHAAkABwAHAAkABQAHAAkACAAGAAYABQAHAAgABAAHAAcABAAFAAUABwAHAAQACAAFAAUABwAHAAUABgAJAAcABwAFAAUACAAHAAcABwAHAAcABgAGAAgABwAFAAYABgAHAAcABgAIAAcABQAHAAcABQAGAAYABgAHAAUABgAHAAYABgAEAAUABwAHAAYABAAGAAYABQAHAAYAAwAHAAUABwAJAAYABgAFAAYAAwAIAAcAAwAGAAYABQAGAAcABQAFAAMABwAHAAUABgAHAAgABwAGAAQABwAHAAUABQAFAAQAAwAFAAMAAwAFAAMAAwAFAAQAAgADAAYABQAFAAUABQAGAAYABwAHAAcABQAHAAgABwAGAAcABgAGAAcABQAEAAQAAwAEAAMAAwAFAAQAAwADAAMAAwAFAAYABQADAAUACAADAAYABQAFAAgABwAFAAUABwAGAAYABgAFAAUAAwAGAAYABAAFAAIAAwAEAAQAAgAEAAQABgADAAMABAAFAAUAAwAGAAQABAAGAAYABgAFAAQABgAHAAMABgAFAAQABAAEAAUABAADAAQAAwAEAAQAAwAEAAIABAAGAAQABQAGAAUABQAHAAYABwAHAAUABQAHAAYABgAFAAUABAAGAAUABQADAAQABQADAAMAAwAEAAMAAwADAAQABAACAAMABAAEAAQABAAFAAMABQAFAAIABQAEAAEABAAFAAIABAAEAAMAAgADAAQAAwACAAIABAADAAIAAgADAAMAAwADAAQAAwADAAQABAADAAQAAwADAAQAAwADAAIAAwADAAMAAwAEAAMAAwAEAAMAAwAEAAQAAwADAAQAAwAEAAQABAAEAAQABAADAAQAAwADAAMABAADAAMAAwADAAMAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAwACAAIAAgADAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAEAAgACAAEAAgABAAEAAgABAAIAAQABAAIAAgACAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "UklGRkY8AABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAATElTVBoAAABJTkZPSVNGVA0AAABMYXZmNjEuNy4xMDMAAGRhdGEAPAAAAAAAAAAAAAAAAAAAAAAAAAEAAAABAAEAAQAAAAAAAAAAAAAAAAD//wAA//8AAP//AAAAAP//AAD//wAA//8AAAAA//8AAP//AAD//wAA//8AAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAA//8AAAAAAAD//wAAAAAAAAAAAAAAAAAAAAD/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAQAAAAEAAAAAAAAAAQAAAAEAAAABAAEAAAABAAAAAQAAAAAAAQAAAAAAAQAAAAEAAQAAAAEAAQABAAEAAQAAAAEAAAABAAAAAQAAAAEAAQABAAEAAQABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAAAAAAAAAAAAQABAAAAAQAAAAEAAQAAAAEAAAABAAAAAAABAAAAAQABAAEAAQABAAEAAQABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAQAAAAEAAQAAAAEAAAABAAAAAAABAAAAAQAAAAEAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAQABAAEAAQABAAEAAQAAAAEAAAABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQAAAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQAAAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEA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CgAKAAoACgAKAAoACgAJAAkACAAIAAkACAAIAAcABgAGAAYABQAEAAQABAADAAIAAQAAAP///v/9//3//P/7//r/+f/4//b/9f/1//T/8//y//H/8P/w/+7/7f/s/+v/6v/q/+n/5//m/+X/5P/j/+L/4f/h/+D/3//e/9z/2//a/9n/2P/Y/9f/1//W/9X/1P/S/9L/0f/R/9D/z//P/87/zv/N/8z/zP/L/8v/y//K/8r/yf/I/8j/yP/H/8f/x//H/8b/xv/F/8T/w//D/8P/w//D/8P/w//D/8P/wv/D/8L/w//D/8P/w//E/8T/xP/E/8X/xf/F/8b/xv/H/8f/x//H/8j/yP/I/8n/yv/K/8v/y//M/8z/zf/N/87/z//P/8//0P/Q/9H/0f/S/9P/1P/U/9X/1v/X/9f/1//Y/9n/2v/a/9v/3P/c/93/3v/f/9//4P/h/+H/4v/j/+P/5P/k/+X/5f/m/+f/5//o/+j/6f/p/+n/6v/q/+v/6//r/+z/7P/s/+3/7f/t/+7/7v/u/+7/7//v/+//7//w//D/8P/w//H/8f/x//L/8v/y//L/8v/y//L/8v/y//P/8v/z//P/8//0//P/9P/0//P/9P/0//T/9P/0//T/9P/0//T/9P/0//T/9P/0//T/9P/0//P/9P/z//P/8//z//P/8//z//P/8//z//P/8//z//P/8//z//P/8//z//P/8//0//P/8//0//P/9P/z//P/8//0//T/9P/0//T/9P/0//T/9P/0//T/9P/0//P/9P/1//T/8//z//T/9P/0//T/9P/0//X/9P/1//X/9f/1//X/9v/1//b/9f/2//b/9f/2//X/9v/1//b/9v/1//b/9f/2//X/9v/2//b/9v/2//b/9v/2//b/9v/2//f/9v/3//f/9//3//j/9//4//f/+P/4//j/+P/4//n/+P/5//n/+f/6//n/+f/5//n/+P/4//n/+P/4//j/+P/3//j/9//4//f/9//3//f/9v/3//b/9v/3//b/9v/2//b/9v/2//b/9f/2//b/9f/1//X/9P/0//T/9P/z//T/9P/z//T/8//y//P/8//y//H/8v/x//L/8f/y//H/8v/y//H/8v/x//L/8f/y//H/8v/x//L/8f/y//H/8v/x//L/8v/x//L/8f/y//H/8f/y//H/8v/x//H/8f/y//H/8v/x//L/8f/x//H/8f/x//L/8f/y//H/8v/x//L/8f/y//H/8v/x//L/8f/y//H/8v/x//H/8P/x//D/8f/w//H/8P/x//D/8f/w//H/8P/x//D/8f/w//H/8f/x//H/8v/x//L/8f/y//H/8v/x//L/8v/z//L/8//y//H/8v/y//H/8v/z//L/8//y//P/8v/z//P/8//z//P/8//z//P/8//0//T/9P/z//P/9P/0//T/8//z//P/8//0//P/8//y//P/8//z//L/8//0//T/8//0//X/9P/0//T/9f/1//X/9f/0//X/9f/0//T/9P/0//T/9P/0//T/9f/z//T/9f/0//X/9P/0//T/9P/0//T/9P/0//T/9P/0//T/9P/0//T/9f/1//X/9f/1//X/9v/2//b/9v/2//b/9//3//f/9//4//j/+P/4//j/+f/4//j/+P/4//j/+f/5//j/+P/4//j/+f/5//n/+f/6//r/+v/6//v/+//7//v/+//8//z//P/8//z//P/8//z//P/8//z//P/7//v/+//7//r/+v/6//r/+v/6//r/+v/6//r/+v/7//r/+v/6//r/+v/7//v/+v/6//r/+v/5//n/+f/4//j/9//2//X/9v/2//b/9f/0//T/9f/0//X/9v/1//X/9f/0//b/9v/3//j/9f/0//L/9P/1//X/8//y//P/8v/x/+3/7f/u/+3/7P/r/+//7P/o/+3/7v/v/+//7v/s/+//8v/x//H/7//w//D/8P/x/+7/6//w/+z/5v/p/+n/5//r/+b/5P/s/+b/7v/u/+n/5//t//X/6P/s//L/8f/z//H/9f/y//T/9v/v/+3/8v/x/+f/6//n/+f/5P/X/+b/6P/i/+P/2//g/+r/7f/p/+j/5v/r//X/9f/9//b/6//8//7/9f/s//X/7//u//j/4//f/+H/6v/c/9//3f/M/+P/4f/P/83/zv/Y/+P/2P/M/87/0P/e/8j/x//P/9D/2v/C/7r/vf/H/8H/qv+9/7n/o/+t/63/pv+W/5L/qP+X/5P/lf+O/5z/nv99/3X/mP+M/4j/hP93/3n/fv+J/2j/dP+M/2n/cP97/3L/YP9q/4L/Wv9i/3D/W/9i/2r/WP9V/1v/TP9T/1T/VP9G/0b/UP9L/1n/TP9O/03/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NwDb//f/PQDm/+7/LQD8/+n/HwAJAPL/DQALAPz/AwAJAAIAAgADAAkAAgABAAwABgAAAAUACwAEAAEADQAGAP7/DAAJAAAACAALAAQABQAKAAgABgAEAAgACAAGAAYACQAGAAYACgAGAAcABwAGAAUABwADAAMABgADAAMAAgADAAMABAADAAEAAwADAAEAAQABAAAAAAD//wAAAQD//wEAAAD/////AAD+/////v/8//z//f/9//3/+//8//3/+//7//r/+v/6//z/+f/6//z/+//9//v//f/5//3/AQD6//j//f/7/wAA+v/2/wAA+f/5//z/AAD4//n//f/4//j/9//6//r/+P/4//n/9//4//f/8//0//X/9v/2//X/9P/1//f/9P/0//P/8//1//T/9v/0//L/8v/0//H/8v/z//L/8f/u//H/7//t//D/7P/u/+//7//r/+3/7f/t/+3/7P/t/+7/7f/u/+7/7f/q/+z/7//t/+v/6//t/+7/7f/v/+3/7//u/+r/7v/r/+7/8f/v/+3/7//w/+z/7v/t//D/7//t/+3/8f/u/+v/7f/r/+//7f/t//D/7f/t/+7/7//t/+3/7v/s/+//8f/u/+z/8P/v/+3/7P/u/+7/7//u/+//7P/r/+7/7//r/+7/7//u/+r/7v/r/+v/7v/t/+7/6//r//D/7v/s/+//7v/t/+r/7//t/+3/7v/u/+7/7v/x/+v/7f/u/+3/7P/r//D/7f/p/+3/6//s/+//6//s/+7/7//t//D/8P/r/+//8f/w//D/7v/x/+7/7v/w//L/8f/v//L/7//w//H/8v/w//H/8f/x//T/8P/x//X/8v/y//L/9f/1//L/9//z//P/9v/2//P/9f/2//X/9v/z//T/9v/2//X/9f/2//b/9//1//f/9v/2//b/9v/3//j/9f/4//b/9v/4//j/9//0//j/9v/1//b/9v/4//b/9v/1//f/9//2//f/9f/4//j/+P/3//j/9//2//f/9//4//j/+P/4//f/9f/5//j/9f/3//j/9//4//r/+f/4//b//P/5//n/+//6//v/+//6//n//P/7//r/+//5//r/+f/8//r/+v/7//r/+v/7//r/+f/4//v/+v/8//n/+f/7//r/+f/5//r/+P/5//n/+v/6//r/+f/5//v/+f/4//n/+v/6//f/+f/7//j/+f/5//v/+f/6//3/+v/7//r//f/6//z//P/7//3//f/8//z//v/8//z//v/7//z//P/+//7//P/9//z//f/9//3//f/9//3////8//3//v////3//P/+//z//f/+//7//v/9//7//v////3/AAD///7//v/9/////v/9//7//f/+/wAA/f/8//z//f////3//f/9//3//P/8//z//f/9//v//P/8//v//f/8//v/+//8//z//f/8//3//P/8//z//f/+//3//P/+/////f/8//7//v/+//7///////3///////z///8AAP3/AQD/////AAAAAP7//f8AAP////////7/AAD///7//f/+//3////+/wAA/f/9///////9/wAA/v/8//////////3//v////7//f////3//f/+//3//v///wAA/v/+/////P/+/wEA///+////AAD+//7//v/+//7///////7//v///////v/////////+/wAA//////7/AAD+////AAD//////v8AAAAAAQD///3////+/////P////7////+//v//v////z//f////3//f/7/////f/8//3/BQAEAOT/DAAEAPT//P/3//7////7/////v/8//3//f/7//3//f/9////+v/9/////f/+//z////9//3////9//v//v/9//3//v/8//7//v/9//7////+//3//f/8//z//f/+//z//P////7//f/+/////f/9//3//v/+//z//f/9/////v/9//3////+//7////+//3//v////3//v///////v/9//7//v/+/wAA/v/+///////9/////f/9//7//f8AAP///v/////////9///////+/wAA/P/8/wAA/v/+//7////+//3//v/8//////////3//v/////////+//////////3///////3////+//7//v/+////AAD/////AQD/////AAAAAAEAAAAAAAAA/////wAA/v///wAAAAABAAEAAAD//wAAAgAAAAAAAgABAP//AQD//wEAAQAAAAEA//8AAAMAAQAAAAIAAQABAAAAAQACAAEAAAACAAEAAQADAAAAAQADAAEAAAABAAMAAwAAAAEAAQABAAMAAAABAAIAAgABAAIAAgD//wEAAwACAAEAAQACAAEAAAACAAIAAgADAAEAAQADAAEAAgACAAIAAAACAAMAAQACAAMAAgABAAEAAwADAAEAAwACAAIABAADAAEAAwAEAAMAAgABAAIAAwADAAMAAgACAAMABAADAAMAAwACAAEAAgACAAMAAwAEAAIAAgAFAAQAAgACAAUABAACAAIABAAEAAIAAwACAAMABAADAAIAAQADAAQAAwADAAIAAgADAAIAAgAEAAQAAwADAAQAAgAEAAMAAQAEAAMAAwAEAAQAAwADAAIABQADAAMABAAEAAUABAAEAAMABQAFAAMABAAEAAQAAwAFAAMABAAFAAQABAAFAAQABAADAAUABAAFAAQABAAEAAQABAAEAAUAAwAEAAQABQAFAAUABAAEAAUABQAEAAQABAAFAAQABAAGAAUABAAEAAUABAAFAAcABQAEAAUABgADAAUABAAFAAYABgAEAAUABwAFAAUABwAFAAUABAAGAAcABgAGAAUABgAGAAYABQAGAAYACAAFAAUABgAHAAYABQAHAAUABgAGAAYABgAFAAYABwAIAAUABgAHAAYABQAGAAgABwAGAAcABgAGAAgABgAGAAUABwAJAAYABwAGAAcABwAHAAYACAAJAAYABwAIAAcACAAHAAcABQAIAAYABwAJAAYACQAIAAYACAALAAgABgAIAAkACAAGAAgACAAJAAoACQAJAAcACQALAAcACAAKAAcACwAKAAgACQAKAAgACAALAAkACQAKAAgACwAJAAgACQAJAAcACQAKAAgACAAKAAkACQAHAAsACQAHAAkACQAKAAYACAAIAAkABwAKAAgACAAJAAgACAAJAAsACAAIAAkABgAKAAsACQAJAAgACwAJAAoACgAHAAoACwAKAAoACQALAAoACAALAAsACQAJAAsACgAKAAkACwAKAAkADAAKAAkACgAKAAoACwAKAAgADAAKAAoABwAKAAoACgAJAAgACwALAAgACgAJAAgACgAHAAkADAAIAAsACAAHAAoADAAIAAgACgAIAAgACQALAAsABgALAAoACgAIAAgACgAJAAwABwAGAA4ACQAKAAYACwAIAAkADAAHAAcACgAJAAsACAAHAAwACwAHAAgADgAHAAsACQAJAAkACQAKAAkACAAKAA0ABgAMAAsACAAMAAcACgALAAgACAAKAAsACQAKAAkACQAKAAsACwAKAAgACgALAAgACgAKAAsACQAIAAkACgAJAA0ACQAJAAoADAAIAAsACQAKAAwACQALAAwACQAKAAsACgAIAAoACgAMAAoACAAIAAwACQAJAAgACgAIAAcACwAHAAkACgAKAAgACAALAAkACgAKAAkACgAKAAcADAALAAcACgAIAAoACwAIAAkACQALAAoADAAIAAkACgAIAAoACwALAAgACwALAAsABwAIAAsACwAKAAoACgAHAAgADQAGAAkACwAKAAcACgAIAAkACgAJAAoABwAKAA0ACQAJAAsACgALAAYACgAJAAsACgAKAAoACQANAAkACgAMAAkACQAKAA0ACwAIAAoACwAJAAwABwAKAAsADAAKAAwADAAHAAkACwALAAsACQANAAkACQALAAwACgALAA0ACQAMAAwADQAKAAwACQALAA8ACgALAA4ACwAKAAsADgAOAAkADgAMAAsADQAOAAoADQANAAwADQAIAAsADgAMAAwADQALAAwADAAKAA4ADAALAAoADAAMAA0ACQAOAA0ACQAPAA4ACgAJAA4ADAAMAAsADAAOAAsACwALAAwADgAMAAsACQAMAA0ACwANAAwACgAOAAsACwAOAAwACgALAA0ACAAQAAwACAAOAAwACQAMAA0ADAANAAkADgALAAkADAANAA4ADQAMAAoADQANAAwADQAMAAwADAAOAAoADQANAA0ACwAMAA0ADAALAA4ADAANAAwACwANAA0ACwAMAA4ACgAMAAwADgALAA8ADAAMAA8ADQAMAAwADAAOAAwADAARAA0ACwANAA4ADQANAA8ADQAMAA0AEAAKAA0ADAAMAA4ADgAOAA0ADwANAA4ADwAMAA0ACwAOABAACwAOAAsADQANAA0ACwANAA0ADwALAAwADAAOAA0ACgAPAAoACwAOAA0ADQAOAAoADAAQAAwAEAAOAAwADQAMABEADAANAA8ADAANABEADQAMAA4ADgAOAA8ADgANAA4ADAARAA0ADgAPAA8ADAAPAA8ADAAQAAwADQASAAwADQAPAA8ADgALAAwADwALAAwACwAMAA4ACwANAAsACwAQAAwACgAMAA0ADgAJAAsADgAJAAwADgALAAkAEAAMAAsADgAJAA0ADAAMAA0ADgAMAAwADQAMAAwADgALAA0ADQALAA8ADgAMAA0ACwANAA4ADgALAAwADgANAA4ADAAMAA4ADQALAA4ADAAMAA4ADQANAA8ACgAMAAwADAAPAAoADAAPAA0ACgARAA8ACQAPAAsADAALAAwAEQALAAoADwAJAA0ADwAMAA0ADgANAA0ADwALAA8ADgALAA4ADgAPAA0ADAAMABAADwAMAAsADQAPAAsAEAANAAkAEQANAAwADgAKAA8ADwAMAA0ADQALAA4ACQAOAAsACgAQAAsACgANAA0ADAANAA0ADAANAA4ADAAMAA4ACgANAA0ADgAMAAsADQALAAwACgANAA0ACQALAAwADAAJAAwACwANAAsACgANAAoACwAMAAsADAAKAA4ACwAKAAsADQAJAAwACwANAA4ACgAJAAwACwAJAA8ACwANAAsACwAPAA0ACQAMAA0ADQALAA8ADAALAA4ADAANAA4ACwAOAA0ADgALAAwADwAMAAwADgAPAAkADQAPAA0ADAAOAA4ADQAPAAsADgANAA0ADgAMAA0ADAAOAA0ACwAOAA0ADAANAA4ADAAMAA4ADAAOAAwADAANAA4ACwANAA0ADQAMAAsADQANAAwADAANAAwACgAPAAwACwANAAsADAAPAAoADgALAAwAEAAKAA0ADQAMAA0ADAALAA8ADQAMAA4ADQAMAA4ADgAMAA0ADAANAA4ACgANAA4ADgANAAoADQAMAAoADQAOAAsADAAKAAwADgAOAAwADAALAA4ADAANAA4ACwANAAwADAALAA4ADQALAA0ADAANAAwADQANAA0ACwANAA0ADQAOAAwADQANAA4ACwAMAA0ADAANAAwACwANAAwACwALAA4ADQALAAwADAALAAwADQAMAAwACwANAAsADQANAAsADQALAA0ADQAMAA4ACgAMAAsADQAMAAwADQAKAAwADQANAA0ACwANAA0ADAAMAAwADAANAA4ACwANAA0ADAAMAA0ADQAMAAsADQANAAwADgAMAAwADQAOAAwADQANAAwADQAMAA0ADQAMAAwADQAOAAwADgANAAoADgANAA4ADQANAA0ADAANAA8ADQANAA0ADgAMAA0ADwANAA0ADQANAA4ADQANAA8ADAANAA0ADQAMAA0ADgAMAA4ADgANAAwADgANAA0AEAAMAA4ADgAMAA4ADwAMAA4ADgANAA0ADgAOAA4ADgAOAA4ADgAOAA0ADAAOAA4ADgANAA4ADwANAA4ADAAOAA8ADQAOAA4ADQAPAA4ADQANAA0ADwAOAA0ADwANAAwADgAOAAwADQAOAA4ADgANAA4ADgAMAA4ADwAOAA0ADgANAA0ADwAPAA0ADQAOAA0ADAAOAA0ADQANAA4ADwANAA4ADQAPAA8ADQANAA8ADQANAA8ADgAMAA4ADgANAA4ADgAOAA0ADQAOAA4ADQANAA0ADQAPAA0ADQAOAA0ADgAMAA4ADQALAA4ADQAOAA0ADAAOAAwADQAOAA4ADQANAA0ADQAMAA0ADQANAA8ADQANAAwADAAOAA0ADAAOAA4ADQAOAA4ADAAOAA4ADAAOAA4ADgAOAA4ADgAOAA0ADgAOAAwADgAOAA0ADAANAA8ADQAOAA4ADQAOAA4ADQAOAAwADQANAA0ADQAOAAwADQAOAA0ADQAMAA0ADAAMAAwADAAMAA0ACwAMAAsADQAMAAsADQAKAAwADAAMAAsACwAMAAwACwAMAAsACwAKAAwACwALAAwACwALAAwADAALAAsACwAMAAsADAAKAAoADAAKAAwACwALAAsADAALAAoADAALAAsACwALAAsACwAKAAsADAAKAAwACwALAAwACwALAAsADAALAAsADAAMAAwACwALAAwACwAKAAsADAALAAwACwALAAwACwALAAsACwALAAwADAALAAoACwAMAAsADAALAAsACwAKAAsADAALAAsACwALAAsACwAMAAsACgALAAsACwALAAsACwALAAoACwAMAAoACwALAAsACwALAAoACwALAAsACwALAAsACgALAAoACgAKAAoACgAKAAoACgAKAAsACQAKAAoACwAJAAoACgAKAAoACgAKAAoACgAKAAoACgAJAAoACgAKAAoACgAKAAoACgAKAAoACgAKAAkACgAKAAkACQAKAAkACQAJAAkACQAKAAoACQAKAAkACgAKAAkACQAJAAkACgAJAAkACQAKAAoACgAJAAkACQAJAAkACgAJAAkACgAJAAoACQAKAAoACQAJAAkACQAIAAkACgAJAAkACgAKAAkACgAJAAgACQAJAAkACAAJAAkACQAJAAkACQAJAAgACQAIAAkACQAJAAkACAAKAAgACQAJAAkACQAJAAoACgAIAAkACQAJAAoACQAJAAoACQAJAAoACQAJAAkACQAJAAkACQAJAAkACQAJAAkACgAKAAoACQAJAAkACQAJAAkACQAJAAoACQAJAAkACQAJAAkACQAKAAkACgAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACAAIAAkACQAJAAgACQAJAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAkACAAIAAgACAAIAAgACAAIAAkACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAIAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAGAAYABgAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAUABQAFAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAwADAAMAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAgACAAIAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAD//wAA//8AAP//AAD///////////////////////////////8AAAAA/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAA//8AAP//AAD//wAA/////wAA//8AAP//AAD//wAAAAD//wAAAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"];
- let active,last=0;
- document.addEventListener("click",e=>{
- if(!ST||!S.meta.settings.sounds||Date.now()-last<180)return;
- const b=e.target.closest?.("button");if(!b||!ST.el.contains(b)||b.disabled)return;
- const reveal=b.matches("#flShow,#show,#plNx,#nx,#flNext,#next");
- if(!reveal&&!b.matches(".opt"))return;
+}
+function audioReady77(){
+ if(!S.meta.settings.sounds)return false;
+ try{
+  if(!AC||AC.state==="closed")AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state!=="running")AC.resume().catch(()=>{});
+  return true
+ }catch{return false}
+}
+for(const name of ["pointerdown","keydown","touchend"])document.addEventListener(name,e=>{
+ if(e.isTrusted&&S.ready&&AC?.state!=="running")audioReady77()
+},{capture:true,passive:true});
+document.addEventListener("click",e=>{
+ const b=e.target.closest?.("button,#fc");
+ if(!ST||!b||b.disabled||!ST.el.contains(b)||!S.meta.settings.sounds||b.closest(".opts.locked"))return;
+ if(ST.el.classList.contains("rv")&&b.matches("#fc,#show,.grades button"))return;
+ const choice=b.matches(".opt"),reveal=b.matches("#fc:not(.on),#flShow,#show,#plNx,#nx,#flNext,#next,#go,#chk,#cgo,#cchk");
+ if(!choice&&!reveal)return;
  queueMicrotask(()=>{
- if(!reveal&&!b.classList.contains("right"))return;
- last=Date.now();
- try{active?.pause();active=new Audio("data:audio/wav;base64,"+clips70[reveal?0:1]);active.volume=.28;active.play().catch(()=>{})}catch{}
+   if(choice&&b.classList.contains("right"))chime("correct");
+   else if(choice&&b.classList.contains("wrong")||b.dataset.g==="1")chime("miss");
+   else chime("tick")
  })
- },true);
+},true);
+
+function tourScene77(i){
+ if(i===0)return `<div class="mini77">${icon("book")}<div><small>Today</small><b>Continue lesson</b></div>${icon("right")}</div>`;
+ if(i===1)return ["Read","Recall","Apply"].map((t,k)=>`<span>${icon(["book","brain","check"][k])}${t}</span>`).join("");
+ if(i===2)return `<div class="ring77">100%</div>`;
+ if(i===3)return `<button class="mini77" aria-pressed="false"><b>1 liter = ? mL</b><small>Reveal answer</small></button>`;
+ return `<div class="bars77" aria-hidden="true">${[3,5,2,6,4,7,8].map(n=>`<i style="height:${n*10}px"></i>`).join("")}</div>`;
 }
 function startTour() {
   let i = 0;
-  modal(`<div class="tour"><div class="tour-body" id="tourBody"></div><div class="tour-dots" id="tourDots"></div><div class="modal-foot"><button class="btn" id="tourBack">Back</button><div class="spacer"></div><button class="btn" data-close>Skip</button><button class="btn primary" id="tourNext">Next</button></div></div>`, (s, close) => {
-    const draw = () => { const [e, t, b] = TOUR[i]; $("#tourBody", s).innerHTML = `<span class="tour-e">${e}</span><h2>${esc(t)}</h2><p>${esc(b)}</p>`; $("#tourDots", s).innerHTML = TOUR.map((_, k) => `<i class="${k === i ? "on" : k < i ? "done" : ""}"></i>`).join(""); $("#tourBack", s).style.visibility = i ? "visible" : "hidden"; $("#tourNext", s).textContent = i === TOUR.length - 1 ? "Let’s go" : "Next"; const bd = $("#tourBody", s); bd.classList.remove("tour-in"); void bd.offsetWidth; bd.classList.add("tour-in"); };
+  modal(`<div class="tour tour77"><div class="tour-body" id="tourBody"></div><div class="tour-dots" id="tourDots"></div><div class="modal-foot"><button class="btn" id="tourBack">Back</button><div class="spacer"></div><button class="btn" data-close>Skip</button><button class="btn primary" id="tourNext">Next</button></div></div>`, (s, close) => {
+    const draw = () => { const [e,t,b]=TOUR[i];
+    const host=$("#tourBody",s);
+    host.setAttribute("aria-live","polite");
+    host.innerHTML=`<div class="tourScene77">${tourScene77(i)}</div><small>LabDeck · ${i+1} of ${TOUR.length}</small><h2>${esc(t)}</h2><p>${esc(b)}</p>`;
+    const example=host.querySelector("button");
+    if(example)example.onclick=()=>{
+      const reveal=example.getAttribute("aria-pressed")!=="true";example.setAttribute("aria-pressed",String(reveal));
+      example.innerHTML=reveal?"<b>1,000 mL</b><small>Show question</small>":"<b>1 liter = ? mL</b><small>Reveal answer</small>"
+    };
+     $("#tourDots", s).innerHTML = TOUR.map((_, k) => `<i class="${k === i ? "on" : k < i ? "done" : ""}"></i>`).join(""); $("#tourBack", s).style.visibility = i ? "visible" : "hidden"; $("#tourNext", s).textContent = i === TOUR.length - 1 ? "Let’s go" : "Next"; const bd = $("#tourBody", s); bd.classList.remove("tour-in"); void bd.offsetWidth; bd.classList.add("tour-in"); };
     $$("[data-close]", s).forEach(b => b.onclick = close); $("#tourBack", s).onclick = () => { if (i) { i--; draw(); } }; $("#tourNext", s).onclick = () => { if (i < TOUR.length - 1) { i++; draw(); } else { S.meta.tourDone = 1; saveMeta(); close(); } };
-    s.addEventListener("keydown", e => { if(e.repeat||e.target.closest?.("button")&&e.key==="Enter")return; if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); $("#tourNext", s).click(); } else if (e.key === "ArrowLeft") $("#tourBack", s).click(); });
+    s.addEventListener("keydown", e => { if(e.repeat||e.target.closest?.("button")&&["Enter"," "].includes(e.key))return; if (["ArrowRight","Enter"," "].includes(e.key)) { e.preventDefault(); $("#tourNext", s).click(); } else if (e.key === "ArrowLeft") $("#tourBack", s).click(); });
+    let x;
+    s.addEventListener("touchstart",e=>{x=e.touches[0].clientX},{passive:true});
+    s.addEventListener("touchend",e=>{
+      if(x==null)return;
+      const dx=e.changedTouches[0].clientX-x;x=null;
+      if(Math.abs(dx)>55)$(dx<0?"#tourNext":"#tourBack",s).click()
+    });
     draw();
   });
 }
@@ -12997,25 +12994,13 @@ startWrapped = function () {
 };
 
 /* ---------- a fuller tour ---------- */
-TOUR.length = 0;
-TOUR.push(
-  ["👋", "Welcome to LabDeck", "A study partner built around your MLS program. Two minutes, and you’ll know where everything lives.", ["Swipe or press → to move on", "You can reopen this anytime in Settings"]],
-  ["🏠", "Home is your daily plan", "Open the app, look at Up next, press Review. That’s the whole habit.", ["Rings: reviews, new cards, tasks", "Today’s tasks: exam prep, lessons, games", "Fact of the day, every day"]],
-  ["🧠", "How reviewing works", "You see a card, think of the answer, flip it, then grade yourself honestly.", ["Again: missed it, shows 3 more times", "Hard: shaky, shows 3 more times", "Good: got it · Easy: instant"]],
-  ["✍️", "Brand-new cards", "New cards start with a quick round where you type the answer while looking at it. Writing it out is what makes it stick.", ["Teach me this: walks you through a card", "Keeps slipping: an extra round for stubborn cards"]],
-  ["🗓️", "The schedule does the remembering", "Every card comes back right before you’d forget it, and the gaps grow as you keep getting it right.", ["New: tomorrow, then ~3 days, ~a week", "Final check: early cards return at the end", "Smart spacing stretches easy cards"]],
-  ["🗂️", "Decks and cards", "Each deck is a tube that fills as you study. Tap one for its cards, Learn (for brand-new cards) and Study.", ["Term, fill-in, profile and image cards", "Leeches: cards you keep missing, marked in red", "Hide decks you’re not using"]],
-  ["🎓", "Modules teach from zero", "Short lessons in program order, with recall checks. Passing one adds its cards to your reviews.", ["Head start mode before day one", "Lessons-per-day pacing in Today’s tasks"]],
-  ["🧰", "Lab tools", "Teach: glossary, Explain it, memory hooks, slide photos. Test: practice, exams, cases, mistakes. Plan: course map, timer, study plan.", ["Practice recommends what to do next", "Practice one detail across every profile"]],
-  ["📝", "Exams", "Add your exam dates and LabDeck shifts focus toward them. The day before, an exam-day plan appears on home.", ["Board-style practice and a comprehensive exam", "Weakest cards first for that exam"]],
-  ["🎮", "Games with levels", "Tube trainer, Critical call, Westgard judge and more. Your lessons unlock them, and each ends with a speed round.", ["Mistakes in games land in your journal"]],
-  ["📈", "Progress", "Your level, badges, study calendar, accuracy trend and the specimen cabinet, where each mastered deck fills a tube.", ["LabDeck Wrapped tells the story so far"]],
-  ["🔄", "Sync and backups", "Everything saves on this device. Turn on sync in Settings to keep your phone and computer matched; changes go up every few minutes.", ["Settings → Sync shows exactly what’s happening", "Download a backup anytime"]],
-  ["⚙️", "Make it yours", "Daily goal, new cards per day, smart spacing, sounds, labels and colors all live in Settings.", ["Keyboard: Space flip · 1–4 grade · U undo"]],
-  ["✨", "You’re ready", "Start with Up next on home. A little every day beats cramming, every time.", []]
-);
-{ const st0 = startTour; startTour = function () { st0(); try { const s = document.querySelector(".scrim:last-of-type"); const body = s && s.querySelector("#tourBody"); if (!body) return; const paint = () => { const h = body.querySelector("h2"); if (!h) return; const it = TOUR.find(x => x[1] === h.textContent); if (it && it[3] && it[3].length && !body.querySelector(".tour-tips")) body.insertAdjacentHTML("beforeend", `<div class="tour-tips">${it[3].map(t => `<span>${esc(t)}</span>`).join("")}</div>`); }; new MutationObserver(paint).observe(body, { childList: true }); paint();
-    let x0 = null; s.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true }); s.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) (dx < 0 ? s.querySelector("#tourNext") : s.querySelector("#tourBack"))?.click(); }); } catch { } }; }
+TOUR.splice(0,TOUR.length,
+ [icon("home"),"Start with Today","Home suggests one thing to do next. If you pause a lesson, come back here to pick up at the same step."],
+ [icon("book"),"Learn one idea at a time","Read the step, fill in the missing words, then apply the idea. Open earlier steps whenever you need a reminder."],
+ [icon("check"),"Use the checkpoint","Your first answer to each question counts. Review anything you missed, then try a fresh checkpoint. A perfect score unlocks linked material."],
+ [icon("brain"),"Review from memory","Think of the answer before you reveal it. Choose Again, Hard, Good or Easy to tell LabDeck when to bring the card back."],
+ [icon("chart"),"Plan your next session","Program holds courses and exam dates. Progress shows what to revisit. Search Settings for backup to save a copy of your work."]);
+
 /* ===================== v50 ===================== */
 /* ---------- “Keeps slipping” only for cards that truly keep slipping:
    missed 3+ times overall AND missed last time (or, for older history, ease worn down to the floor) ---------- */
@@ -13024,8 +13009,8 @@ function isSlipping(st) { if (!st || st.sus) return false; const l = st.l || 0; 
 /* ---------- the saved session is per-device, like today’s plan ---------- */
 
 /* ---------- sounds: lower, softer, more “instrument” than “chime” ---------- */
-chime = function (kind) { if (!S.meta.settings.sounds) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const now = AC.currentTime;
-    const N = { done: [[196, 0, .5], [294, .09, .6]], combo: [[392, 0, .18], [494, .06, .2]], level: [[196, 0, .45], [247, .1, .45], [294, .2, .5], [392, .32, .7]], badge: [[247, 0, .35], [370, .08, .5]], tick: [[330, 0, .08]] }[kind] || [[262, 0, .3]];
+chime = function (kind) { if (!S.meta.settings.sounds) return; try { if(!audioReady77())return;const now = AC.currentTime;
+    const N = { done: [[196, 0, .5], [294, .09, .6]], combo: [[392, 0, .18], [494, .06, .2]], level: [[196, 0, .45], [247, .1, .45], [294, .2, .5], [392, .32, .7]], badge: [[247, 0, .35], [370, .08, .5]], tick: [[330, 0, .08]],correct:[[660,0,.13]],miss:[[210,0,.12]] }[kind] || [[262, 0, .3]];
     const lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; lp.connect(AC.destination);
     N.forEach(([f, t, len]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, now + t); g.gain.linearRampToValueAtTime(.16, now + t + .008); g.gain.exponentialRampToValueAtTime(.0001, now + t + len); o.connect(g).connect(lp); o.start(now + t); o.stop(now + t + len + .05); }); } catch { } };
 
@@ -13968,12 +13953,9 @@ const BEAT_NOTES = new Map();
 function formatTeach(raw, mode = "read") {
   const seen = new Set();
   const R = str => str.split(/(\{\{.+?\}\})/).map(part => { const m = part.match(/^\{\{(.+)\}\}$/); if (m) return mode === "recall" ? blankInputs(m[1]) : gloss(esc(m[1]), seen, true); return gloss(esc(part), seen, true); }).join("");
-  const sentences = splitSent(raw);
+  const sentences = splitSent(raw.replace(/\*\*([^*]+)\*\*(?=\w)/g,"$1 ").replace(/\*\*([^*]+)\*\*/g,"$1"));
   const sents = mode === "recall" ? recallSentences(sentences) : sentences;
-  const defRe = /^((?:\{\{[^}]+\}\}|[A-Z])[^,.:;]{0,42}?)\s(is|are|means)\s(.+)$/;
-  const defs = sents.filter(x => defRe.test(x) && !/^(This|That|It|They|There|These|Those|A|An|The|Most|Many|Some|Labs?|Your|Each|Every|When|If|Below|Above|Normal)\b/.test(x.replace(/[{}]/g, "")));
   const notes = BEAT_NOTES.get(raw) || {}; const extra = mode==="recall"?"":`${notes.key ? `<div class="tkey"><span>Key point</span>${gloss(esc(notes.key), seen, true)}</div>` : ""}${notes.hook ? `<div class="thook"><span>💡 Memory hook</span>${gloss(esc(notes.hook), seen, true)}</div>` : ""}`;
-  if (defs.length >= 2) return `<div class="tb">${sents.map(x => { const m = x.match(defRe); return m && defs.includes(x) ? `<div class="tdef"><span class="tterm">${R(m[1])}</span><span class="tdesc">${R(m[2] + " " + m[3])}</span></div>` : `<p class="tp">${R(x)}</p>`; }).join("")}${extra}</div>`;
   return `<div class="tb"><p class="tp">${R(sents.join(" "))}</p>${extra}</div>`;
 };
 /* ===================== v52.2 · apply rewritten lessons (keeps ids → keeps progress) ===================== */
@@ -14137,8 +14119,37 @@ new MutationObserver(()=>{
 }).observe(document.documentElement,{childList:true,subtree:true});
 /* ---------- 14. Sources for every lesson ---------- */
 const UNIT_SOURCES = { heme: ["Rodak’s Hematology: Clinical Principles and Applications", "CLSI H20 (leukocyte differential counts)"], coag: ["Rodak’s Hematology (hemostasis chapters)", "CLSI H21 (coagulation specimen collection)"], chem: ["Tietz Fundamentals of Clinical Chemistry and Molecular Diagnostics", "Bishop’s Clinical Chemistry"], micro: ["Bailey & Scott’s Diagnostic Microbiology", "CLSI M100 (susceptibility breakpoints)"], bb: ["AABB Technical Manual", "AABB Standards for Blood Banks and Transfusion Services"], immuno: ["Stevens’ Clinical Immunology and Serology"], ua: ["Strasinger’s Urinalysis and Body Fluids"], lab: ["Henry’s Clinical Diagnosis and Management by Laboratory Methods", "CLSI GP41 (venipuncture) and CLIA regulations (42 CFR 493)"], mol: ["Tietz (molecular chapters)", "Buckingham’s Molecular Diagnostics"] };
+function lessonSources77(l){
+ const topic=topic68.get(l.id);
+ const refs=[...new Set([...(l.beats||[]).map(b=>b.source).filter(Boolean),...sourcesFor(l)])];
+ const links=topic?TissueAtlas.pick(topic.id):[];
+ return `<details class="lsrc2 end77"><summary>Sources</summary><ul>${refs.map(t=>`<li>${esc(t)}</li>`).join("")}${["cbc","wbc","blood","plt"].includes(topic?.id)?'<li><a target="_blank" rel="noopener noreferrer" href="https://www.histologyguide.com/slideview/MH-033hr-blood-smear/07-slide-2.html">Histology Guide · Blood smear</a></li>':""}${links.map(p=>`<li><a target="_blank" rel="noopener noreferrer" href="https://www.histologyguide.com/${esc(p[2])}">Histology Guide · ${esc(p[0])}</a></li>`).join("")}</ul></details>`
+}
+function lessonVisual77(l){
+ const topic=topic68.get(l.id),recap=ST.stage.querySelector(".recap");
+ if(!topic||!recap)return;
+ const key=topic.id,pair=LessonPairs77[key],tissue=TissueAtlas.pick(key).length;
+ const cells=["cbc","wbc","blood","plt"].includes(key),chart=["rbc","heme","anemia","hgb"].includes(key);
+ if(!pair&&!tissue&&!cells&&!chart)return;
+ const box=document.createElement("details");
+ box.className="visual77";
+ box.innerHTML=`<summary>${icon("layers")} Review · ${esc(topic.title)} ${icon("right")}</summary><div class="atlas71"></div>`;
+ recap.after(box);
+ box.ontoggle=()=>{
+  if(!box.open||box.dataset.ready)return;
+  box.dataset.ready="1";
+  const host=box.querySelector(".atlas71");
+  host.innerHTML=`${pair?`<div class="compare77">${[0,2].map(i=>`<div><b>${esc(pair[i])}</b><p>${esc(pair[i+1])}</p></div>`).join("")}</div>`:""}
+  ${tissue?'<section class="tissue73"></section>':""}${cells?VisualLab.gallery():""}${chart?VisualLab.indices():""}`;
+  if(tissue)TissueAtlas.mount(host,key,"");
+  if(cells)VisualLab.practice(host,key);
+  if(chart)VisualLab.chart(host)
+ }
+}
+
+
 function sourcesFor(l) { const u = String(l.unit || "") + " " + l.id; const k = /heme|wbc|rbc|anemia|leuk|hgb|blood|plt/.test(u) ? "heme" : /coag|hemostasis/.test(u) ? "coag" : /micro|gpc|gnr|ast|afb|para|myco|virus/.test(u) ? (/virus|sero/.test(u) ? "immuno" : "micro") : /abo|xm|bbid|txrxn/.test(u) ? "bb" : /immune|hyper|sero/.test(u) ? "immuno" : /ua|fluid/.test(u) ? "ua" : /mol/.test(u) ? "mol" : /lyte|glu|marker|lipid|tdm|instr|chem/.test(u) ? "chem" : "lab"; return UNIT_SOURCES[k]; }
-new MutationObserver(() => { const r = ST && ST.lessonRef && ST.stage && ST.stage.querySelector(".results:not([data-src])"); if (!r) return; r.dataset.src = 1; const src = sourcesFor(ST.lessonRef); r.insertAdjacentHTML("beforeend", `<details class="lsrc2"><summary>Sources</summary><p>This lesson summarizes standard MLS references:</p><ul>${src.map(s => `<li>${esc(s)}</li>`).join("")}</ul><p class="small muted">Always follow your program’s materials and your lab’s procedures when they differ.</p></details>`); }).observe(document.documentElement, { childList: true, subtree: true });
+
 /* ===================== v53 · sharing, challenges, onboarding, rotation mode, about ===================== */
 Object.assign(ICONS, { flask: ICONS.flask || '<path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/>', link: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>', share2: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>', trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M10 17h4M9 21h6M12 13v4"/>', bench: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' });
 /* ---------- 10. Deck sharing: file or link; always imported as a fresh copy ---------- */
@@ -15099,7 +15110,7 @@ function decorateLesson(l) {
     if (keys.length) { const h = st.querySelector("h2"); const box = `<div class="dg-recap"><h3>Picture it again</h3>${keys.map(k => diagramHtml(k)).join("")}</div>`; if (h && h.parentElement) h.parentElement.insertAdjacentHTML("beforeend", box); else st.insertAdjacentHTML("beforeend", box); }
   }
   const card = st.querySelector(".bootcard");
-  if (card && !card.querySelector(".dg") && !st.querySelector("input.blankin") && !st.querySelector("#opts")) {
+  if (card && !card.matches(".step77") && !card.querySelector(".dg") && !st.querySelector("input.blankin") && !st.querySelector("#opts")) {
     const tp = card.querySelector(".tp"); const key = Number.isInteger(ST.stepIndex) && l.beats[ST.stepIndex]?.stepId ? l.beats[ST.stepIndex].diagram : tp && diagramFor(l.id, tp.textContent);
     if (key) card.insertAdjacentHTML("afterbegin", diagramHtml(key));
   }
@@ -15539,15 +15550,7 @@ try { const dh = diagramHtml; diagramHtml = function (key, ...a) { const out = d
 try { const dl = decorateLesson; decorateLesson = function (l) {
     dl.call(this, l);
     try {
-      const st = ST.stage, isRead = st.querySelector(".bootcard") && !st.querySelector("input.blankin") && !st.querySelector("#opts");
-      if (isRead) { const f = st.querySelector(".bootcard .dg:not(.dg-ghost)"); ST.curDg = f ? f.dataset.dg : null; }
-      else if (!st.querySelector(".trail69") && ST.curDg && !st.querySelector(".dg") && (st.querySelector("input.blankin") || st.querySelector("#opts"))) {
-        const ghost = diagramHtml(ST.curDg).replace('<figure class="dg"', '<figure class="dg dg-ghost" aria-hidden="true"');
-        const card = st.querySelector(".bootcard"), label = st.querySelector(":scope > .steplabel");
-        if (card && st.querySelector("input.blankin")) card.insertAdjacentHTML("afterbegin", ghost);
-        else if (label) label.insertAdjacentHTML("afterend", ghost);
-      }
-      if (!st.querySelector(".bootcard, #opts")) ST.curDg = null;
+      const st=ST.stage;
       /* remember that every step is done, so the lesson can reopen at its checkpoint */
       if (/Ready for your checkpoint/i.test(st.textContent)) { const P = prep(); P.lessons = P.lessons || {}; const r = P.lessons[l.id] = P.lessons[l.id] || {}; if (!r.done && !r.stepsDone) { r.stepsDone = Date.now(); r.slips = LESSON_SLIPS.id === l.id ? LESSON_SLIPS.n : 0; saveMeta(); } }
       /* toolbar: add to memory hooks */
@@ -16103,7 +16106,7 @@ const TissueAtlas=(()=>{
   let i=Math.max(0,all.findIndex(p=>norm(terms(p)).includes(norm(term||"")))),side=Math.random()<.5?0:1;
   function draw(){
    const p=all[i],target=p[3+side];
-   host.innerHTML=`<div class="plateTop73"><h3>${p[0]}</h3><small>Teaching diagram</small></div>${figure(p,side)}${Microscopy.reference(p[0])}<p>Which structure is marked?</p><div class="picks72">${shuffle([0,1]).map(k=>`<button class="btn sm" data-choice="${k}">${esc(p[3+k][0])}</button>`).join("")}</div><div aria-live="polite"></div><a href="https://www.histologyguide.com/${esc(p[2])}" target="_blank" rel="noopener noreferrer">View specimen at Histology Guide ↗</a>`;
+   host.innerHTML=`<div class="plateTop73"><h3>${p[0]}</h3><small>Teaching diagram</small></div>${figure(p,side)}${Microscopy.reference(p[0])}<p>Which structure is marked?</p><div class="picks72">${shuffle([0,1]).map(k=>`<button class="btn sm" data-choice="${k}">${esc(p[3+k][0])}</button>`).join("")}</div><div aria-live="polite"></div>`;
    for(const b of host.querySelectorAll("button"))b.onclick=()=>{
     const ok=Number(b.dataset.choice)===side;
     Tutor71.log(topic,"structure",ok,p[0]+side);
@@ -16182,6 +16185,7 @@ async function boot() {
   applyDocs(docs);
   // copy anything that only existed in localStorage into IndexedDB
   for (const [k, v] of Object.entries(docs)) IDB.put(k, v);
+  if(hasDuplicatePacks77())await Recovery71.persist();
   tagLegacyPacks();
   for(const d of Object.values(S.decks)){
     const p=!d.source70&&PACKS.find(x=>x.id===d.pack);

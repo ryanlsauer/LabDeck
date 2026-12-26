@@ -117,16 +117,33 @@ const Workspace64=(()=>{
        actions["unit"+i]=()=>startUnitReview(u.id);
        detail.push(actionRow("unit"+i,"target","Optional unit review",best!=null?"Practice · "+best+"% best · No effect on completion":"Mix these lessons. No effect on completion."));
      }
+     const packs=[...new Set(ls.flatMap(x=>(x.unlock||[]).map(y=>y.pack)))].map(id=>PACKS.find(p=>p.id===id)).filter(Boolean);
+     const games=Object.entries(GAME_REQ).filter(([id,req])=>GAME_NAMES[id]&&req.some(lid=>ls.some(x=>x.id===lid)));
+     if(packs.length||games.length){
+       const items=packs.map(p=>{
+         const d=findPackDeck(p.id),x=ls.find(x=>x.unlock?.some(y=>y.pack===p.id));
+         const k="starter-"+i+"-"+p.id;
+         actions[k]=()=>d?go("d-"+d.id):startLesson(x);
+         return actionRow(k,"layers",p.name,d?"Open deck":"Lesson · "+x.title)
+       });
+       for(const [id,req] of games){
+         const k="game-"+i+"-"+id,ready=gameUnlocked(id),x=ls.find(x=>req.includes(x.id)&&!lessonState(x).passed);
+         if(!TOOL_FN["g_"+id])continue;
+         actions[k]=()=>!ready&&x?startLesson(x):TOOL_FN["g_"+id]();
+         items.push(actionRow(k,"grid",GAME_NAMES[id],ready?"Play":x?"Lesson · "+x.title:"View requirements"))
+       }
+       detail.push(`<details class="resources77"><summary>${icon("layers")}Linked decks and games ${icon("right")}</summary>${items.join("")}</details>`);
+     }
      const remembered=opened68.get(u.id);
      const expand=remembered?.stamp===sub?remembered.open:current===u.id;
      rows.push(`<details class="module68 stack64" data-unit68="${esc(u.id)}" data-status68="${esc(sub)}" style="--accent68:${color}" ${expand?"open":""}><summary><span class="cap68">${capIcon(u.color,u.shape,26)}</span><span class="words64">${esc(u.name)}<small>${esc(sub)}</small>${n===ls.length?"":`<span class="line68" aria-hidden="true"><i style="width:${pct}%"></i></span>`}</span>${icon("right")}</summary>${detail.join("")}</details>`);
    }
-   return section("Course modules",`<div class="units68">${rows.join("")}</div>`,`<div class="links67">${link("atlas71","Atlas")}${link("setup","Head start")}</div>`);
+   return section("Course modules",`<div class="units68">${rows.join("")}</div>`,`<div class="links67">${link("setup","Head start")}</div>`);
  }
 
  function tools(actions){
    return Object.entries(ORDERED_TOOLS()).map(([key,items])=>{
-     const cells=(key==="play"&&items.length>4?[...items.filter(x=>x[0]!=="allGames").slice(0,3),items.find(x=>x[0]==="allGames")].filter(Boolean):items).map(([id,ic,t,g],i)=>{
+     items=items.filter(x=>x[0]!=="mapBtn");const cells=(key==="play"&&items.length>4?[...items.filter(x=>x[0]!=="allGames").slice(0,3),items.find(x=>x[0]==="allGames")].filter(Boolean):items).map(([id,ic,t,g],i)=>{
        const game=id.startsWith("g_"), locked=g&&!gameUnlocked(g);
        actions[id]=id==="examsBtn"?examsPicker:()=>TOOL_FN[id]();
        const symbol=locked?"lock":game?({g_smear:"micro",g_critical:"target",g_westgard:"chart",g_tubes:"layers"}[id]||"grid"):ic;
@@ -186,7 +203,7 @@ const Workspace64=(()=>{
      <section class="hero64${guided?"":" toolsHero76"}"><div class="copy64">
        <div class="eyebrow75">${icon(guided?"book":near?"calendar":"brain")}${caption}${guided&&l.mins&&!rec?.stepsDone&&!rec?.attempt70?`<span>·</span>${l.mins} min`:""}</div>
        <h2>${esc(title)}</h2><p>${esc(summary)}</p>
-       <button data-action64="primary" class="main64">${esc(cta)} ${icon("right")}</button>
+       <button data-action64="primary" class="main64" id="today77">${esc(cta)} ${icon("right")}</button>
      </div>${guided?illustration64():reviewArt76(near)}</section>`;
    const limit=S.meta.settings.newPerDay??20;
    const data={npd:limit,newDone:S.meta.newDay===dayKey()?S.meta.newCount||0:0,tasks:[daily70.filter(x=>x.v.done).length,daily70.length]};
@@ -198,7 +215,7 @@ const Workspace64=(()=>{
        <b>${n}<small> / ${max}</small></b><span>${name}</span></div>`
    }).join("")}</div>`,link("progress","Progress"));
    const taskBlock=section("Today’s plan",`<div class="stack64">${taskList.join("")}</div>`,link("plan","Study plan"));
-   actions.rotation70=startRotations;actions.atlas71=()=>Atlas71.open();
+   actions.rotation70=startRotations;
    const lab=section("Lab tools",`<div class="tools67">${tools(actions)}</div>`,S.meta.settings.bench?link("rotation70","Rotation log"):"");
    const decksBlock=section("My decks",`<div data-slot="decks"></div>${decks.length?"":`<div class="stack64">${actionRow("packs","layers","Browse starter decks","Choose a subject to start reviewing")}</div>`}`,`<div class="links67">${decks.length?link("packs","Starters"):""}${link("import","Import")}${link("newDeck","New deck")}</div>`);
    const tabs=[["modules","book","Modules",modules(actions,l)],["decks","layers","Decks",decksBlock],["tools","grid","Lab tools",lab]];
@@ -289,7 +306,7 @@ const Workspace64=(()=>{
  function search(){
    if(!S.ready||document.querySelector(".scrim,.study"))return;
    const decks=Object.values(S.decks).filter(d=>!d.hidden);
-   const tools=Object.values(ORDERED_TOOLS()).flat();
+   const tools=Object.values(ORDERED_TOOLS()).flat().filter(x=>x[0]!=="mapBtn");
    const lessons=LESSONS.map(l=>({l,title:norm(l.title+" "+(UNITS.find(u=>u.id===l.unit)?.name||"")),text:l.beats.map(b=>modPlain(b[0]))}));
    modal(mhead("Search LabDeck")+`<div class="workspace64 searchPanel76">
      <label class="fieldSearch76">${icon("search")}<input type="search" autocomplete="off" placeholder="Lessons, cards and tools" aria-label="Search lessons, cards and tools"></label>
@@ -317,7 +334,6 @@ const Workspace64=(()=>{
          if(next)add("Continue studying","book",next.title,lessonState(next).r.resumeId?"Continue lesson":"Next lesson",()=>startLesson(next));
          quick("brain","Today’s review",()=>startLearn(null));
          quick("list","Glossary",()=>startGlossary());
-         quick("micro","Scientific atlas",()=>Atlas71.open());
          quick("calendar","Add exam",()=>examModal());
        }else{
          for(const d of decks){
@@ -329,15 +345,12 @@ const Workspace64=(()=>{
            if(norm(course.code+" "+course.name).includes(q))add("Program","school",course.name,plural(course.units.length,"unit"),()=>go("c-"+i));
          });
          const tool=(words,ic,name,fn)=>{if(norm(words).includes(q))add("Tools",ic,name,"",fn)};
-         tool("scientific atlas illustrations microscopy","micro","Scientific atlas",()=>Atlas71.open());
          tool("lis lab shift worklist simulator","list","Lab shift",Worklist71.open);
          tool("schedule add exam calendar date","calendar","Add exam",()=>examModal());
          tool("add new deck","plus","New deck",()=>editDeckModal());
          for(const [id,ic,name] of tools)if(typeof TOOL_FN[id]==="function"||id==="examsBtn")
            tool(name+(id==="packsBtn"?" starter decks":""),ICONS[ic]?ic:"grid",id==="packsBtn"?"Starter decks":name,()=>id==="examsBtn"?examsPicker():TOOL_FN[id]());
-         for(const t of concepts68)if(norm([t.title,...(Atlas71.pairs[t.id]||[])].join(" ")).includes(q))add("Atlas","micro",t.title,"Topic",()=>Atlas71.open(t.id));
          if(q.length>=3){
-           for(const plate of TissueAtlas.plates)if(norm([plate[0],plate[3][0],plate[4][0]].join(" ")).includes(q))add("Atlas","micro",plate[0],"Tissue atlas",()=>Atlas71.open(plate[1].split(" ")[0],term));
            for(const {l,text} of lessons){
              const n=text.findIndex(t=>norm(t).includes(q));if(n<0)continue;
              const sentence=text[n],start=Math.max(0,sentence.toLowerCase().indexOf(term.toLowerCase())-36);

@@ -750,3 +750,70 @@ body .weekly76.noReviews76 p{text-align:center;margin:12px 0 0}
 body .study .stage .face :is(.kicker,.main-text,.sub-text){overflow-wrap:anywhere}
 body .study .flip.fit76 .flip-inner>.face[aria-hidden=true]{pointer-events:none}
 
+
+/* Module navigation and lesson surface */
+body .frame64 .home67 .module68 .resources77{border-top:1px solid var(--line);background:var(--wash);padding:0 14px}
+body .frame64 .home67 .module68 .resources77>summary,body .study .visual77>summary{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--violet-deep);font-weight:600;cursor:pointer;min-height:48px;padding:10px 4px;list-style:none}
+.resources77 summary::-webkit-details-marker,.visual77 summary::-webkit-details-marker{display:none}
+:is(.resources77,.visual77)>summary .i{height:17px;width:17px;flex:none}
+:is(.resources77,.visual77)>summary .i:last-child{margin-left:auto;transform:rotate(90deg)}
+:is(.resources77,.visual77)[open]>summary .i:last-child{transform:rotate(-90deg)}
+body .home67 .module68 .resources77 .entry64{background:transparent!important;padding:10px 4px;border-top:1px solid var(--line)}
+body .home67 .module68 .resources77 .entry64 .words64{font-size:14px}
+body .lesson-run .stage .step77,body .lesson-run .stage .step77 *{animation:none!important}
+body .lesson-run .stage .step77{padding:clamp(16px,3vw,26px)!important;border:1px solid var(--line-2)!important;box-shadow:var(--raise69)!important;border-radius:18px!important}
+body .lesson-run .stage .step77 .context77:empty{display:none}
+body .lesson-run .stage .step77 .context77>:last-child{margin-bottom:17px}
+body .lesson-run .stage .step77 .context77 .dg{margin-top:0}
+body .lesson-run .stage .step77 .context77 .dg svg{max-height:min(33svh,295px)}
+body .lesson-run .stage .step77 .focus70{font-size:15px;line-height:1.45;border-radius:12px;padding:13px 16px}
+body .lesson-run .stage .step77 .body77 :is(.tp,.qtext){font-size:clamp(17px,2vw,20px)!important;line-height:1.65!important;letter-spacing:-.012em;overflow-wrap:anywhere;margin:0!important}
+body .lesson-run .stage .step77 .body77 .qtext{font-weight:600}
+body .lesson-run .stepActions77{display:grid;gap:12px;width:100%;min-width:0}
+.stepActions77 :is(#rfb,#fb):empty{display:none}
+body .lesson-run .stepActions77>.row{gap:8px;flex-wrap:wrap;align-items:center;margin:0}
+body .lesson-run .stepActions77>.row .btn{min-height:43px}
+body .study .visual77,body .study .end77{border:1px solid var(--line);background:var(--surface);width:100%;border-radius:15px;padding:3px 16px;text-align:left;min-width:0}
+body .study .visual77 .atlas71{width:100%;margin:0;padding:0 0 16px}
+body .study .visual77 .compare77{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:4px 0 12px}
+.compare77>div{border-radius:12px;padding:14px;background:var(--wash)}
+.compare77 b{color:var(--violet-deep)}
+body .study .visual77 .compare77 p{margin:6px 0 0;font-size:15px;color:var(--ink-2)}
+body .study .end77{background:transparent;border:0;border-top:1px solid var(--line-2);border-radius:0;margin-top:18px;order:100;padding-inline:4px}
+body .study .end77 summary{cursor:pointer;color:var(--ink-2);font-size:14px;padding-block:12px;font-weight:600}
+body .study .end77 ul{font-size:14px;line-height:1.55;padding-left:18px;overflow-wrap:anywhere;color:var(--ink-2)}
+/* Timer */
+body .scrim .modal .tm-list{overflow:hidden;border-radius:16px;border:1px solid var(--line)}
+body .scrim .modal button.tm-opt{display:grid!important;grid-template-columns:62px minmax(0,1fr) 21px;gap:12px;padding:16px 14px!important;background:var(--surface);align-items:center}
+body .scrim .modal button.tm-opt.on{background:var(--wash)}
+body .scrim .modal .tm-opt .tm-big{display:flex!important;align-items:baseline;flex-wrap:nowrap!important;gap:3px;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;min-width:62px;width:auto;letter-spacing:-.03em;font-size:25px}
+body .scrim .modal .tm-opt.on .tm-big{color:var(--violet-deep)}
+body .scrim .modal .tm-big small{font-size:11px;letter-spacing:0;color:var(--ink-2)}
+body .scrim .modal .tm-opt .tm-t{min-width:0;line-height:1.35}
+body .scrim .modal .tm-t small{font-size:13px;color:var(--ink-2)}
+/* Walkthrough */
+body .scrim .modal:has(.tour77){max-width:460px}
+body .tour77 .tour-body{min-height:335px;padding:0}
+.tourScene77{min-height:145px;display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;background:radial-gradient(circle at 90% 10%,var(--field),transparent 68%),var(--wash);border-radius:17px;overflow:hidden}
+.tourScene77 .mini77,.tourScene77>span{display:flex;align-items:center;gap:9px;color:var(--violet-deep);border-radius:15px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 18px #37267312;padding:15px}
+.tourScene77>span{flex-direction:column;font-size:13px;padding:13px 10px;min-width:62px}
+.tourScene77 .mini77 small{display:block;color:var(--ink-2);margin-bottom:3px}
+.tourScene77 button.mini77{flex-direction:column;min-width:65%;cursor:pointer;font-size:18px}
+.tourScene77 .mini77>div{text-align:left;margin-right:14px}
+.tourScene77 .i{width:23px;height:23px}
+.ring77{display:grid;place-items:center;border-radius:100%;height:98px;width:98px;border:8px solid #268c80;font-size:24px;font-weight:700;background:var(--surface)}
+.bars77{display:flex;gap:9px;align-items:flex-end}
+.bars77 i{display:block;width:18px;border-radius:6px 6px 0 0;background:var(--violet);opacity:.55}
+.bars77 i:last-child{opacity:1}
+.tour77 .tour-body>small{color:var(--violet-deep);font-size:13px;font-weight:600}
+body .tour77 .tour-body h2{margin:7px 0 10px;font-size:23px}
+body .tour77 .tour-body p{font-size:15px;line-height:1.5}
+body .tour77 .modal-foot{flex-wrap:nowrap}
+body .tour77 .modal-foot .btn{padding-inline:14px!important}
+@media(max-width:380px){
+body .scrim .modal button.tm-opt{gap:6px;padding:13px 10px!important}
+body .lesson-run .stepActions77>.row{gap:4px}
+body .lesson-run .stepActions77>.row .btn{font-size:13px!important;padding:9px!important}
+body .tour77 .modal-foot .btn{padding-inline:11px!important}
+}
+@media(prefers-reduced-motion:reduce){body .tour77 *{animation:none!important}}
