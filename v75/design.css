@@ -934,3 +934,234 @@ body .study .stage .menu78 button>svg:first-child{color:#158668}
 body .study .write78 .field select{max-width:none}
 body .study .write78 textarea{resize:vertical}
 body .study .stage .write78 #tx{min-height:145px}
+
+/* 75.4 | compact Home, one setup and a continuous lesson */
+body .frame64 .workspace64.home67 .hero64 .copy64 h1{font:710 clamp(29px,3.2vw,40px)/1.12 var(--font-display);letter-spacing:-.045em!important;overflow-wrap:anywhere;text-wrap:balance;margin:10px 0 9px;color:var(--ink)}
+.heroButtons79{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap}
+.heroButtons79 .link64{color:var(--violet-deep);font-size:14px;min-height:40px;text-align:left}
+.heroButtons79 .link64:hover{text-decoration:underline}
+.home67 .hero64 .eyebrow75{flex-wrap:wrap;gap:5px 8px;line-height:1.38}
+.frame64 .home67 .day75>.block64:has(.goalgrid){margin-top:0;order:0}
+.frame64 .home67 .day75>.block64:has(.tasks79){margin-top:22px;order:1}
+.frame64 .home67 .day75 .tasks79 .entry64{gap:11px;min-height:60px;padding:15px 17px}
+.frame64 .home67 .day75 .tasks79 .entry64 .symbol64{width:23px!important;height:26px;background:none!important;border:0;box-shadow:none;flex:none;color:var(--violet-deep)}
+.frame64 .home67 .day75 .tasks79 .entry64 .symbol64 .i{width:20px;height:20px}
+.frame64 .home67 .day75 .tasks79 .complete67{opacity:1;color:var(--ink-2)}
+.frame64 .home67 .day75 .tasks79 .complete67 .symbol64,.tasks79 .complete67 .symbol64 svg{color:color-mix(in srgb,#0bb07a 80%,var(--ink))!important;stroke-width:2.6}
+.home67 .day75 .complete67 .words64{font-weight:500}
+@media(max-width:759px){
+ body .frame64 .workspace64.home67 .hero64 .copy64 h1{font-size:clamp(22px,5.9vw,30px)}
+ .frame64 .home67 .day75>.block64:has(.tasks79){width:100%;margin:0}
+ .frame64 .home67 .day75 .tasks79 .entry64{padding:11px 14px}
+ .home67 .goalgrid.stack64{padding:13px 6px}
+ .home67 .meter75 svg{width:40px;height:40px;margin:0}
+ .home67 .meter75 b{font-size:18px}
+ .heroButtons79 .link64{font-size:13px;min-height:34px}
+ .home67 .hero64 .copy64{padding-bottom:16px}
+ .frame64 .home67 .copy64 p{margin-bottom:14px}
+}
+body .frame64 .setgroups section.setgroup{display:block;grid-template-columns:none;box-shadow:var(--raise69)}
+body .frame64 .setgroups section.setgroup header.sg-h{width:100%;box-sizing:border-box;margin:0;gap:12px;padding:15px 20px!important}
+.setupSummary79{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.setupSummary79 p{margin-top:5px}
+.phasePicker79{padding:0;border:0;margin:0 0 16px;min-width:0;display:grid;gap:8px}
+.phasePicker79 legend{padding:0;margin-bottom:12px;font-weight:600}
+.phasePicker79 label{display:flex;align-items:center;gap:13px;cursor:pointer;background:var(--surface);color:var(--ink);border:1px solid var(--line-2);border-radius:15px;padding:13px}
+.phasePicker79 label:has(:checked){background:var(--wash);border-color:var(--violet)}
+.phasePicker79 label span{flex:1}
+.phasePicker79 small{display:block;color:var(--ink-2);line-height:1.4;font-size:14px;margin-top:3px}
+.phasePicker79 input{accent-color:var(--violet);width:19px;height:19px}
+.phasePicker79 .i{color:var(--violet-deep)}
+#headStart79:not([hidden]){display:grid;gap:7px;margin-bottom:14px;font-size:14px;font-weight:600}
+#headStart79 .input{width:100%;max-width:100%;min-width:0}
+.frame64 .deckStudy76{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.frame64 .deckStudy76:not(:has(>.btn:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr))}
+.frame64 .deckStudy76>.btn:only-of-type{grid-column:1/-1}
+.practice79{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:8px}
+.frame64 .practice79 button.pill{display:flex;gap:8px;align-items:center;justify-content:center;white-space:normal;margin:0;min-height:44px;font-size:14px;padding:9px 8px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2);cursor:pointer}
+.frame64 .practice79 button.pill .i{width:17px;height:17px;color:var(--violet-deep);flex:none}
+.frame64 .practice79 button.pill:hover{background:var(--wash);border-color:var(--violet)}
+@media(max-width:550px){
+ .frame64 .deckStudy76{gap:7px}
+ .frame64 .deckStudy76>.btn{flex-direction:column;gap:4px;white-space:normal;font-size:13px;padding:9px 3px!important}
+ .practice79{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .frame64 .practice79 button.pill{font-size:13px;line-height:1.3;gap:5px}
+ .frame64 .practice79 button.pill:only-child{grid-column:1/-1}
+}
+body .study .stage .blankin{box-sizing:border-box!important;max-width:calc(100% - 6px)!important;padding:4px 10px!important;min-height:38px;line-height:1.4!important;margin:3px 1px!important;vertical-align:baseline;font-variant-ligatures:none}
+.correction79{background:var(--surface-2);padding:4px 7px;border-radius:7px;overflow-wrap:anywhere;color:var(--ink)}
+.history79,.aids79{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.aids79:empty{display:none}
+body .study.lesson-run .stage .aids79>*{margin:0!important;box-sizing:border-box;min-width:0;width:100%;padding:14px 18px!important;border-radius:15px!important;font-size:16px;line-height:1.55;color:var(--ink);background:color-mix(in srgb,var(--note79,var(--violet)) 7%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--note79,var(--violet)) 24%,var(--line))!important}
+.aids79 .key79{--note79:#069778}
+.aids79 .hook79,.aids79 .tip79{--note79:#e89620}
+.aids79 .note79 strong,body .study .aids79 .focus70 small{display:block;margin-bottom:4px;font-size:14px;font-weight:680;color:color-mix(in srgb,var(--note79,var(--violet)) 65%,var(--ink))}
+.aids79 .note79 p{margin:0;line-height:1.5;color:var(--ink)}
+body .study .aids79 details>summary{margin:0;padding:0}
+body .study .stage .history79 .past69 .tp{color:var(--ink);line-height:1.58}
+body .study .stage .history79 .reason69{line-height:1.53}
+body .study .stage .history79 .phase69{margin-bottom:10px}
+body .study.lesson-run .stage .history79 .dg{margin-top:0}
+body .study .stage .step77 .context77:empty{display:none}
+
+
+/* The game surface owns the dot grid in either theme. */
+html:root body .study.gamemode2,html:root[data-theme] body .study.gamemode2{
+ background-color:var(--bg)!important;
+ background-image:radial-gradient(circle,color-mix(in srgb,var(--ink) 17%,var(--bg)) 1.1px,transparent 1.4px)!important;
+ background-size:19px 19px!important;background-position:2px 2px!important
+}
+body .study .games75>.hubgrid[hidden],body .study .games75>.hubsec[hidden]{display:none!important}
+.hubHead79{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hubHead79 h1{font-size:clamp(24px,4vw,31px);letter-spacing:-.04em}
+.hubHead79 p{font-size:14px;color:var(--ink-2);margin:4px 0}
+.hubHead79 select.input{max-width:245px}
+body .study .stage .games75 .hubcard{min-width:0;gap:8px;text-align:left;align-items:flex-start;padding:16px!important;color:var(--ink);border-radius:18px!important}
+body .study .stage .games75 .hubcard b{font-size:17px;line-height:1.21;color:var(--ink);overflow-wrap:break-word}
+body .study .stage .games75 .hubcard small{font-size:14px;line-height:1.4}
+body .study .stage .games75 .hubmeta{color:color-mix(in srgb,var(--ink) 60%,var(--tone78));font-size:13px;text-align:left;line-height:1.4}
+body .study .stage .games75 .hubcard:hover{box-shadow:0 5px 15px color-mix(in srgb,var(--tone78) 12%,transparent)!important}
+body .study.gamemode2 .stage .levels .lvl.on{border-color:var(--gcap)!important;background:color-mix(in srgb,var(--gcap) 14%,var(--surface))!important}
+body .study.gamemode2 .stage .levels .lvl{min-width:0;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+body .study.gamemode2 .stage .levels .lvl.on b{color:var(--ink)}
+body .study.gamemode2 .stage .levels .lvl:focus-visible{outline-offset:1px!important}
+body .study.gamemode2 .stage .g2-mm-bar{background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:15px;flex-wrap:wrap;gap:8px 20px;line-height:1.45}
+/* Some WebKit compositors expose the reversed answer on a 3D back face.
+   Display one face at a time, with the same responsive grid track for both. */
+body .study.gamemode2 .stage .g2-mm-grid{perspective:none;grid-auto-rows:1fr}
+body .study.gamemode2 .stage .g2-card{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;
+  min-width:0;width:100%;min-height:clamp(86px,19vw,110px)!important;
+  transform:none!important;transform-style:flat;aspect-ratio:auto!important;
+  padding:0!important;border-radius:14px;transition:none
+}
+body .study.gamemode2 .g2-card .g2-face{
+ position:relative;grid-area:1/1;inset:auto;transform:none;
+ backface-visibility:visible;min-width:0
+}
+body .study .g2-card .g2-front{
+ padding:8px 5px;line-height:1.28;font-size:clamp(12px,2.1vw,15px);overflow-wrap:anywhere
+}
+body .study .g2-card:not(.up,.done) .g2-front,
+body .study .g2-card:is(.up,.done) .g2-back{visibility:hidden}
+body .study.gamemode2 .g2-card .g2-back{
+ color:#fff;background:radial-gradient(circle at 0 0,#a288ff 1px,transparent 1.5px) 2px 2px / 11px 11px,linear-gradient(135deg,#8059e3,#5834bd)
+}
+body .study .g2-back::after{position:absolute;inset:5px;border-radius:10px;border:1px solid #ffffff47;width:auto;aspect-ratio:auto}
+body .study .g2-back .i{color:#fff;width:35px;height:35px;padding:6px;border-radius:50%;background:#7650da;box-shadow:0 0 0 2px #ffffff52}
+body .study .g2-card.done{opacity:.95}
+.study .panel.bcat .badges.sq .badge:not(.on){opacity:1}
+.study .panel.bcat .badges.sq .badge:not(.on) small{color:var(--ink-2)}
+@media(prefers-reduced-motion:no-preference){
+ .study .g2-card.up:not(.done) .g2-front{animation:reveal79 .18s ease-out}
+ @keyframes reveal79{from{scale:.42 1}to{scale:1}}
+}
+.g2-card:focus-visible{outline:3px solid var(--violet)!important}
+.g2-slot[role=button]{cursor:pointer}
+.g2-slot[role=button]:hover{background:var(--violet-soft)}
+.g2-fb #nx{display:block;margin:14px auto}
+.g2-spep .ref79{display:none}
+.g2-spep .ref79.show{display:block}
+.compareTrace79[aria-pressed=true]{background:var(--violet-soft);color:var(--violet-deep)}
+.round79{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px;color:var(--ink-2);font-size:14px;font-variant-numeric:tabular-nums}
+.tries79{color:#d53b66;font-size:19px;letter-spacing:2px}
+.tries79 i{font-style:normal}
+.steps79{display:flex;flex:1;gap:4px}
+.steps79 i{flex:1;height:6px;border-radius:5px;background:var(--line)}
+.steps79 .here{background:var(--violet)}
+.steps79 .hit{background:#169b76}
+.steps79 .miss{background:#db567b}
+.clock79{display:block;margin:10px 0 18px;height:7px;accent-color:var(--violet);width:100%}
+.labels79{display:grid;gap:15px;grid-template-columns:minmax(0,1fr);max-width:600px;width:100%;margin-inline:auto}
+.labelLead79 small{color:var(--violet-deep);font-weight:650}
+.labelLead79 h2{font-size:clamp(22px,3vw,28px);margin:5px 0}
+.labelLead79 p{color:var(--ink-2);margin:0}
+.proof79{border-radius:18px;border:1px solid var(--line-2);overflow:hidden;background:var(--surface)}
+.proof79 :is(.proofHead79,button){width:100%;box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;gap:4px 12px;padding:14px 20px}
+.proofHead79{background:var(--wash);color:var(--violet-deep)}
+.proof79 button{border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.proof79 button:focus-visible{outline-offset:-4px!important}
+.proof79 button:hover:not(:disabled){background:var(--surface-2)}
+.proof79 button span{grid-column:1/-1;font-size:13px;color:var(--ink-2)}
+.proof79 button code{font:600 clamp(16px,3vw,21px)/1.35 ui-monospace,monospace;letter-spacing:.04em}
+.proof79 button[aria-pressed=true]{box-shadow:inset 5px 0 var(--violet);background:var(--wash)}
+.proof79 button[aria-pressed=true] span:before{content:"✓ ";font-weight:700}
+.proof79 button:disabled{opacity:1;cursor:default}
+.proof79 .found79{background:color-mix(in srgb,#169b76 13%,var(--surface))!important}
+.proof79 .missed79{background:color-mix(in srgb,#db567b 13%,var(--surface))!important}
+.proof79 mark{border-radius:3px;background:#ffdc88;color:#312016}
+.labels79 #gFb:empty{display:none}
+.labels79 #gFb{background:var(--surface);border-radius:12px;padding:12px 16px;color:var(--ink)}
+@media(max-width:520px){
+ .hubHead79 select.input{width:100%;max-width:none}
+ body .study .stage .games75 .hubcard{padding:12px!important}
+ body .study .stage .games75 .hubcard b{font-size:15px}
+ body .study .stage .games75 .hubcard small{font-size:13px}
+ body .study.gamemode2 .stage .levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .proof79 :is(.proofHead79,button){padding:12px}
+ .proof79 button code{font-size:15px}
+ .round79{gap:8px;padding:10px 12px;font-size:13px}
+ .steps79{gap:2px}
+ body .study .g2-mm-grid{gap:7px}
+}
+@media(max-width:350px){
+ body .study .stage .games75 .hubgrid{grid-template-columns:1fr!important}
+ body .study .stage .games75 .hubcard{display:grid;grid-template-columns:48px 1fr;gap:3px 11px}
+ body .study .stage .games75 .hubcard .hubemo{width:46px!important;height:46px!important;grid-row:1/4;font-size:26px!important}
+ body .study .stage .games75 .hubcard .hubmeta{grid-column:2;margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .steps79 i,.proof79 button{transition:background-color .16s,box-shadow .16s}
+ .games75 .hubcard:hover .hubemo{transform:rotate(-6deg)}
+ .games75 .hubcard .hubemo{transition:transform .18s}
+ .g2-slot.f:last-of-type,.steps79 i.hit{animation:pop79 .16s ease}
+ @keyframes pop79{50%{transform:scale(1.08)}}
+}
+
+/* Keep the range controls independent of the similarly named procedure tiles. */
+.study .g2-dil :is(.g2-ctrls,.g2-step,.g2-step input){min-width:0}
+.study .g2-dil .g2-step{box-shadow:none;padding:0;gap:6px}
+.study .g2-dil .g2-step input{width:0;margin:0;flex:1 1 auto;min-height:38px}
+.study .g2-dil .g2-step button{flex:none;width:38px;height:38px}
+.study .g2-chain{flex-wrap:wrap;row-gap:12px}
+.study .g2-ch{min-width:0}
+.study .g2-vals span{display:flex;flex-wrap:wrap;gap:0 5px}
+.study .g2-vals b{white-space:nowrap}
+@media(max-width:460px){
+ .study .g2-dil .g2-bench{gap:12px;padding:12px}
+ .study .g2-dil .g2-tubewrap,.study .g2-dil .g2-tubewrap .g2-tube{width:clamp(44px,14vw,64px)}
+ .study .g2-dil .g2-vals{grid-template-columns:1fr;font-variant-numeric:tabular-nums}
+ .study .g2-dil .g2-vals span{justify-content:space-between}
+ .study .g2-ch .g2-tube{width:40px}
+ .study .g2-chain{gap:4px}
+}
+.study .stage .pghead{margin-bottom:4px}
+.study .stage .pghead>div{min-width:0}
+.study .stage .hkacts{flex:1 1 auto;justify-content:space-between}
+.study .stage .hkfilters>*{min-width:0!important}
+.study .stage .hkfilters input{min-width:0;width:100%}
+.study .stage .hookcard{overflow-wrap:anywhere;min-width:0}
+.study .stage .emptyExam79{max-width:480px;margin:auto;padding:clamp(20px,4vw,32px)}
+.study .stage .emptyExam79 p{max-width:36ch;margin:0 auto 8px}
+.study .bcat .badges.sq .badge{height:auto!important;min-height:132px;aspect-ratio:auto!important;gap:6px}
+.study .bcat .badges.sq .badge :is(b,small){display:block!important;overflow:visible;-webkit-line-clamp:unset!important;overflow-wrap:anywhere;line-height:1.28}
+.study .bcat .badges.sq .badge small{font-size:12px}
+@media(max-width:560px){
+ .study .stage .hkfilters{display:grid;grid-template-columns:1fr;gap:9px}
+ .study .stage .hkfilters :is(select,.search){width:100%;max-width:none!important;min-height:44px}
+ .study .stage .hkacts .btn{padding:0 8px;min-height:44px}
+ .study .stage .hkacts #pall{flex:1.2}
+ .study .stage :is(#cw,#qn,#qt,#cn,#ct){width:100%;display:flex;flex-wrap:wrap}
+ .study .stage :is(#cw,#qn,#qt,#cn,#ct) button{min-height:40px;white-space:normal;line-height:1.27;flex:1 1 0;padding:6px}
+ .study .stage #cw button{flex-basis:100%}
+ .study .stage .row:has(>div>#cn),.study .stage .row:has(>div>#qn){display:grid;grid-template-columns:minmax(0,1fr);gap:14px!important}
+ .study .bcat .badges.sq{grid-template-columns:repeat(auto-fit,minmax(min(112px,100%),1fr))!important}
+}
+
+body .frame64 .deckStudy76 .practice79 .pill{
+ border-radius:12px!important;background:var(--surface)!important;
+ border:1px solid var(--line)!important;color:var(--ink)!important;
+}
+body .frame64 .deckStudy76 .practice79 .pill:hover{
+ background:var(--violet-soft)!important;border-color:var(--violet)!important
+}

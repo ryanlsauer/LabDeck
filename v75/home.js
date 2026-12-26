@@ -69,16 +69,65 @@ function reviewArt76(exam){
  </g></svg>`;
 }
 
+// Four additional illustrations use the same glass, stains and reticle as the original set.
+function labArt79(n){
+ const vial=(x,y,angle,cap,fluid)=>`<g transform="translate(${x} ${y}) rotate(${angle})">
+  <rect x="-18" y="-60" width="36" height="145" rx="18" fill="url(#frost79)" stroke="#9784d0" stroke-width="1.5"/>
+  <path d="M-15 6Q0 11 15 6V66A15 15 0 0 1-15 66Z" fill="${fluid}"/>
+  <ellipse cy="6" rx="15" ry="3" fill="white" opacity=".48"/>
+  <rect x="-17" y="-34" width="34" height="49" rx="4" fill="#fff"/>
+  <path stroke="#625392" stroke-width="2" d="M-8 -26v30m4 -30v30m6 -30v30m5 -30v30m3 -30v30"/>
+  <rect x="-22" y="-79" width="44" height="34" rx="7" fill="${cap}"/>
+  <path d="M-15 -74v23m6 -23v23m6 -23v23m6 -23v23m6 -23v23m6 -23v23" stroke="#fff" opacity=".35" stroke-width="2"/>
+  <path d="M-12 -39V65" stroke="#fff" stroke-width="4" opacity=".52" stroke-linecap="round"/></g>`;
+ const helix=(x,phase)=>Math.sin(x*Math.PI/94+phase)*44;
+ const curve=phase=>Array.from({length:231},(_,i)=>`${i?"L":"M"}${i-115} ${helix(i-115,phase).toFixed(1)}`).join("");
+ const draw=[
+ ()=>vial(-57,7,-16,"#8672e1","#c84e6b")+vial(53,2,16,"#eda838","#f3ba60")+vial(0,-8,0,"#33afa7","#e25d71"),
+ ()=>`<circle cy="6" r="88" fill="#a06baa"/><circle r="87" fill="url(#frost79)" stroke="white" stroke-width="3"/><circle r="78" fill="url(#agar79)"/>
+ ${Array.from({length:45},(_,i)=>{
+  const r=Math.sqrt(i)*10.5,x=Math.cos(i*2.4)*r,y=Math.sin(i*2.4)*r;
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${2.5+i%5}" fill="${i%4?"#fff0c7":"#fff"}" stroke="#cb657d" stroke-width="1" opacity=".91"/>`
+ }).join("")}<path d="M-68 -23Q-55 -62 -11 -70M-62 -7Q-45 -50 -22 -55" fill="none" stroke="white" opacity=".5" stroke-width="5" stroke-linecap="round"/>`,
+ ()=>`<g transform="rotate(-28)">${Array.from({length:23},(_,i)=>{
+ const x=10*i-110,a=helix(x,0);
+ return `<path d="M${x} ${a}V0" stroke="${i%2?"#ef8592":"#8e7fd9"}" stroke-width="7"/><path d="M${x} ${-a}V0" stroke="${i%2?"#f7bd75":"#57bfbf"}" stroke-width="7"/>`
+ }).join("")}
+ ${[0,Math.PI].map((offset,i)=>`<path d="${curve(offset)}" stroke="${i?"url(#indigo79)":"url(#aqua79)"}" fill="none" stroke-width="13" stroke-linecap="round"/>`).join("")}</g>`,
+ ()=>`<g stroke-linejoin="round">
+ <path d="M-19 -44C77 -75 91 59 25 67" fill="none" stroke="url(#indigo79)" stroke-width="27" stroke-linecap="round"/>
+ <rect x="-61" y="69" width="132" height="19" rx="9" fill="url(#indigo79)"/>
+ <path d="M-40 69L-7 43H35L53 69Z" fill="#9182e6"/>
+ <rect x="-73" y="18" width="109" height="12" rx="6" fill="#524291"/>
+ <rect x="-59" y="10" width="66" height="8" rx="4" fill="url(#aqua79)"/>
+ <g transform="translate(-24 -38) rotate(28)">
+ <rect x="-13" y="-54" width="26" height="45" rx="4" fill="#59469a"/>
+ <rect x="-20" y="-59" width="40" height="11" rx="5" fill="url(#indigo79)"/>
+ <rect x="-21" y="-31" width="42" height="60" rx="10" fill="url(#frost79)" stroke="#9784d0" stroke-width="2"/>
+ <rect x="-12" y="24" width="24" height="17" rx="4" fill="url(#aqua79)"/>
+ <rect x="-25" y="19" width="50" height="10" rx="5" fill="#57468e"/></g>
+ <circle cx="52" cy="9" r="19" fill="#514189"/><circle cx="52" cy="9" r="13" fill="url(#frost79)"/><circle cx="52" cy="9" r="6" fill="#7c68d2"/></g>`
+ ];
+ return `<svg class="art64" viewBox="0 0 360 238" aria-hidden="true"><defs>
+ ${[["frost","#fff","#cec5fa"],["indigo","#af99ff","#5633bd"],["aqua","#8de7da","#228997"],["agar","#ffa8ab","#d86081"]].map(([key,a,b])=>`<linearGradient id="${key}79" x2=".8" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}
+ </defs><g transform="translate(181 119)">
+ <g fill="none" stroke="#9579da" opacity=".44"><circle r="104"/><circle r="114" stroke-dasharray="1 7" stroke-width="4"/><path d="M-143 0h53M90 0h53M0 -119v23M0 96v23"/></g>
+ <ellipse cy="87" rx="74" ry="9" fill="#6547be" opacity=".13"/>
+ <g class="float64">${draw[n]()}</g>
+ ${[[-113,-52,7],[103,65,6],[115,-29,12],[-94,47,11],[-135,-32,4],[100,-69,5]].map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${i%2?"aqua":"agar"}79)" stroke="#fff" stroke-width="1.5"/>`).join("")}</g></svg>`
+}
+
 // Rotating microscope fields. Keep the same field during background re-renders.
 let lastField78="",fieldIndex78=0;
 function fieldArt78(task){
  const key=dayKey()+task;
  if(lastField78!==key){
    lastField78=key;
-   fieldIndex78=(Number(LS.get("field78")||-1)+1)%8;
+   fieldIndex78=(Number(LS.get("field78")||-1)+1)%12;
    LS.set("field78",fieldIndex78)
  }
- const n=fieldIndex78;
+ const n=[0,8,1,3,9,2,10,4,6,11,5,7][fieldIndex78]??0;
+ if(n>=8)return labArt79(n-8);
  if(n===0)return illustration64();
  if(n===3||n===6)return reviewArt76(n===6);
  const shapes=[
@@ -126,13 +175,13 @@ const Workspace64=(()=>{
      const states=ls.map(lessonState), n=states.filter(x=>x.passed).length;
      const started=states.some(({r})=>r.read||r.resumeId||r.stepsDone||r.done||r.best);
      const active=n<ls.length&&(started||current===u.id);
-     const counts=states.reduce((sum,x,j)=>sum+(x.passed?1:x.r.stepsDone ? .95 : Math.max(0,resumeIndex68(ls[j]))/Math.max(1,ls[j].beats?.length||1)),0);
+     const counts=states.reduce((sum,x,j)=>sum+(x.passed?1:Number(x.r.stepsDone)>1e12 ? .95 : Math.max(0,resumeIndex68(ls[j]))/Math.max(1,ls[j].beats?.length||1)),0);
      const pct=Math.min(100,Math.round(100*counts/ls.length));
      const best=prep().units[u.id], color=CAPS[u.color]||"var(--violet)";
      const sub=[n+" of "+ls.length+" complete",n===ls.length?"":current===u.id?"Up next":active?"In progress":"",best!=null?"Review "+best+"%":""].filter(Boolean).join(" · ");
      const detail=ls.map((x,j)=>{
        const a=states[j],k="lesson-"+i+"-"+j;actions[k]=()=>startLesson(x);
-       const status=a.passed?"Passed":a.r.resumeId?"Step "+(resumeIndex68(x)+1)+" of "+x.beats.length:a.r.stepsDone?"Checkpoint ready":a.r.attempt70||a.r.best!=null&&!a.r.placed?"Retry check":x===l?"Next lesson":a.r.read?"Continue":"";
+       const status=a.passed?"Passed":a.r.resumeId?"Step "+(resumeIndex68(x)+1)+" of "+x.beats.length:walked79(x,a.r)?(a.r.attempt70?"Retry check":"Checkpoint ready"):x===l?"Next lesson":a.r.read?"Continue":"";
        return actionRow(k,a.passed?"check":x===l?"target":"book",x.title,[status,x.mins?x.mins+" min":""].filter(Boolean).join(" · ")).replace('class="entry64"',`class="entry64${x===l?" next68":""}${a.passed?" passed68":""}"`);
      });
      if(states.every(a=>a.passed)){
@@ -143,7 +192,7 @@ const Workspace64=(()=>{
      const expand=remembered?.stamp===sub?remembered.open:current===u.id;
      rows.push(`<details class="module68 stack64" data-unit68="${esc(u.id)}" data-status68="${esc(sub)}" style="--accent68:${color}" ${expand?"open":""}><summary><span class="cap68">${capIcon(u.color,u.shape,26)}</span><span class="words64">${esc(u.name)}<small>${esc(sub)}</small>${n===ls.length?"":`<span class="line68" aria-hidden="true"><i style="width:${pct}%"></i></span>`}</span>${icon("right")}</summary>${detail.join("")}</details>`);
    }
-   return section("Course modules",`<div class="units68">${rows.join("")}</div>`,`<div class="links67">${link("setup","Head start")}</div>`);
+   return section("Course modules",`<div class="units68">${rows.join("")}</div>`,`<div class="links67">${link("setup","Study setup")}</div>`);
  }
 
  function tools(actions){
@@ -165,8 +214,23 @@ const Workspace64=(()=>{
  }
  function homeModel(decks){
    const l=nextLesson(),history=S.meta.history[dayKey()]||0,goal=GOAL();
-   const actions={add:()=>examModal(),newDeck:()=>editDeckModal(),packs:()=>packsModal(),import:()=>pickDeckFile(),setup:()=>prepSetupModal(),progress:()=>go("stats"),program:()=>go("program"),weak:()=>startWeakSpots(),games:()=>startGamesHub()};
-   const daily70=todayPlan().map(it=>({it,v:planView(it)})).filter(x=>x.v);
+   const actions={add:()=>examModal(),newDeck:()=>editDeckModal(),packs:()=>packsModal(),import:()=>pickDeckFile(),setup:()=>startOnboarding(),progress:()=>go("stats"),program:()=>go("program"),weak:()=>startWeakSpots(),games:()=>startGamesHub()};
+   const phase=studyPhase79();
+   const shortcuts={
+     pre:["Lesson order",actions.setup],
+     prog:["My program",actions.program],
+     rot:["Bench reference",()=>startBenchRef()],
+     board:["Exam practice",()=>examsPicker()]
+   };
+   const [shortcut,open]=shortcuts[phase];actions.feature79=open;
+   // Keep dated commitments and due reviews first. Only change the order of flexible tasks.
+   function priority({it}){
+      if(it.pri<=2||it.id==="review")return it.pri;
+      const focus={pre:["lessons"],prog:["lprep","lrev"],rot:["jreview","weak"],board:["weak","jreview","goal"]};
+      return focus[phase].includes(it.id.split(":")[0])?2.5:it.pri;
+   }
+   const daily70=todayPlan().map(it=>({it,v:planView(it)})).filter(x=>x.v)
+     .sort((a,b)=>Number(!!a.v.done)-Number(!!b.v.done)||priority(a)-priority(b));
    const tasks=daily70.map(x=>x.v);
    const completed=tasks.filter(t=>t.done).length;
    const next=daily70.find(x=>!x.v.done&&x.v.fn);
@@ -182,15 +246,13 @@ const Workspace64=(()=>{
      return actionRow("task"+i,ICONS[t.ic]?t.ic:"target",t.t,t.s);
    });
    if(!tasks.length)taskList.push(actionRow("packs","layers","Choose a starter deck"));
-   const date=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
-   const caption=next?"Up next":"Today";
+   const caption=next||!tasks.length?"Up next":"Well done";
    const pace=tasks.reduce((n,t)=>n+(t.done?1:Math.max(0,Math.min(.99,Number(t.prog)||0))),0);
-   const hero=`<div class="head64"><h1>Today</h1><p>${icon("calendar")}${esc(date)}</p></div>
-     <section class="hero64${guided?"":" toolsHero76"}"><div class="copy64">
-       <div class="eyebrow75">${icon(guided?"book":"target")}${caption}${next?`<span>·</span>Today’s plan`:""}</div>
-       <h2>${esc(title)}</h2><p>${esc(summary)}</p>
-       <button data-action64="primary" class="main64" id="today77">${esc(cta)} ${icon("right")}</button>
-     </div>${fieldArt78(next?.it.id||"complete")}</section>`;
+   const hero=`     <section class="hero64${guided?"":" toolsHero76"}"><div class="copy64">
+       <div class="eyebrow75">${icon(guided?"book":"target")}${caption}<span>·</span>${phases79[phase][0]}</div>
+       <h1>${esc(title)}</h1><p>${esc(summary)}</p>
+       <div class="heroButtons79"><button data-action64="primary" class="main64" id="today77">${esc(cta)} ${icon("right")}</button>${link("feature79",shortcut)}</div>
+     </div>${fieldArt78(phase+(next?.it.id||"complete"))}</section>`;
    const limit=S.meta.settings.newPerDay??20;
    const data={npd:limit,newDone:S.meta.newDay===dayKey()?S.meta.newCount||0:0,tasks:[daily70.filter(x=>x.v.done).length,daily70.length]};
    const metrics=[["Reviews",history,goal,"#7352de"],["New cards",data.newDone,data.npd,"#26978c"],["Tasks",data.tasks[0],data.tasks[1],"#d47a54"]];
@@ -200,7 +262,7 @@ const Workspace64=(()=>{
        <svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${val} 100" transform="rotate(-90 22 22)"/></svg>
        <b>${n}<small> / ${max}</small></b><span>${name}</span></div>`
    }).join("")}</div>`,link("progress","Progress"));
-   const taskBlock=section("Today’s plan",`${tasks.length?`<progress class="pace78" max="${tasks.length}" value="${pace}" aria-label="Daily task progress"></progress>`:""}<div class="stack64">${taskList.join("")}</div>`,tasks.length?`<span class="small muted">${completed} of ${tasks.length}</span>`:"");
+   const taskBlock=section("Today’s plan",`${tasks.length?`<progress class="pace78" max="${tasks.length}" value="${pace}" aria-label="Daily task progress"></progress>`:""}<div class="stack64 tasks79">${taskList.join("")}</div>`,tasks.length?`<span class="small muted">${completed} of ${tasks.length}</span>`:"");
    const lab=section("Lab tools",`<div class="tools78">${tools(actions)}</div>`);
    const decksBlock=section("My decks",`<div data-slot="decks"></div>${decks.length?"":`<div class="stack64">${actionRow("packs","layers","Browse starter decks","Choose a subject to start reviewing")}</div>`}`,`<div class="links67">${decks.length?link("packs","Starters"):""}${link("import","Import")}${link("newDeck","New deck")}</div>`);
    const tabs=[["modules","book","Modules",modules(actions,l)],["decks","layers","Decks",decksBlock],["tools","grid","Lab tools",lab]];
@@ -208,7 +270,7 @@ const Workspace64=(()=>{
      <div class="choices75" role="tablist" aria-label="Study materials">${tabs.map(([key,ic,name])=>`<button type="button" id="tab-${key}" role="tab" aria-controls="panel-${key}" aria-selected="${libraryTab===key}" tabindex="${libraryTab===key?0:-1}">${icon(ic)}${name}</button>`).join("")}</div>
      ${tabs.map(([key,,,content])=>`<div role="tabpanel" id="panel-${key}" aria-labelledby="tab-${key}" ${libraryTab!==key?"hidden":""}>${content}</div>`).join("")}
    </section>`;
-   return {actions,html:hero+`<div data-slot="day"></div><div class="columns75">${library}<aside class="day75">${taskBlock}<div data-slot="schedule"></div>${goals}<div data-slot="notice"></div></aside></div>`};
+   return {actions,html:hero+`<div data-slot="day"></div><div class="columns75">${library}<aside class="day75">${goals}${taskBlock}<div data-slot="schedule"></div><div data-slot="notice"></div></aside></div>`};
  }
  let libraryTab="modules";
  function bindLibrary(host){
@@ -240,7 +302,7 @@ const Workspace64=(()=>{
       const target=host.querySelector('[data-slot="'+name+'"]');
       for(const node of v.querySelectorAll(selector))target.append(node);
     }
-    place("day",".donecard,.a3exam,.benchcard");
+    place("day",".donecard,.a3exam");
     place("notice",".notice");
     const day=host.querySelector(".a3exam");
     if(day){
@@ -291,7 +353,7 @@ const Workspace64=(()=>{
  function search(){
    if(!S.ready||document.querySelector(".scrim,.study"))return;
    const decks=Object.values(S.decks).filter(d=>!d.hidden);
-   const tools=[...Object.values(ORDERED_TOOLS()).flat(),["formBtn","quiz","Formulas"],["rotBtn","check","Rotations"]].filter(x=>x[0]!=="mapBtn");
+   const tools=[...Object.values(ORDERED_TOOLS()).flat(),["formBtn","quiz","Formulas"],["rotBtn","check","Rotations"]].filter(x=>x[0]!=="mapBtn"&&!x[0].startsWith("g_"));
    const lessons=LESSONS.map(l=>({l,title:norm(l.title+" "+(UNITS.find(u=>u.id===l.unit)?.name||"")),text:l.beats.map(b=>modPlain(b[0]))}));
    modal(mhead("Search LabDeck")+`<div class="workspace64 searchPanel76">
      <label class="fieldSearch76">${icon("search")}<input type="search" autocomplete="off" placeholder="Lessons, cards and tools" aria-label="Search lessons, cards and tools"></label>
@@ -336,6 +398,9 @@ const Workspace64=(()=>{
          tool("add new deck","plus","New deck",()=>editDeckModal());
          for(const [id,ic,name] of tools)if(typeof TOOL_FN[id]==="function"||id==="examsBtn")
            tool(name+(id==="packsBtn"?" starter decks":""),ICONS[ic]?ic:"grid",id==="packsBtn"?"Starter decks":name,()=>id==="examsBtn"?examsPicker():TOOL_FN[id]());
+         for(const [id,name,subject] of GAMES){
+           if(norm(name+" "+subject).includes(q))add("Games","target",name,gameUnlocked(id)?subject:"Locked · See required lessons",TOOL_FN["g_"+id]);
+         }
          if(q.length>=3){
            for(const {l,text} of lessons){
              const n=text.findIndex(t=>norm(t).includes(q));if(n<0)continue;
