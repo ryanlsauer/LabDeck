@@ -1197,7 +1197,7 @@ Object.assign(ICONS, {
 
 
 /* ---------- state ---------- */
-const APP_VERSION = "75.4";
+const APP_VERSION = "75.5";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -1859,8 +1859,106 @@ function syncHtml() {
 }
 function toast(msg) { $$(".toast").forEach(t => t.remove()); const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role","status"); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 function route() { const h = (location.hash || "").slice(1); if (h.startsWith("d-")) return { v: "deck", id: h.slice(2) }; if (h.startsWith("import-")) return { v: "import", id: h.slice(7) }; if (h === "stats" || h === "more" || h === "program") return { v: h }; if (h.startsWith("c-")) return { v: "course", id: +h.slice(2) }; return { v: "home" }; }
-function go(h) { if (location.hash.slice(1) === h) render(); else location.hash = h; }
-window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+// Navigation memory lives only in this tab. Never store answers or personal form values.
+const places80=(()=>{
+ const pages=new Map(),clicks=new WeakMap();
+ let painted="",ticket=0,returning=false;
+ const key=()=>location.hash.slice(1)||"home";
+ const main=()=>document.querySelector("#app");
+ const targets=["data-action64","data-g","data-lv","data-mode","data-bc","data-flow","data-pr","data-h","data-ec","data-unit68","href"];
+ function mark(el){
+   if(!el)return "";
+   if(el.id)return "#"+CSS.escape(el.id);
+   for(const a of targets)if(el.hasAttribute(a))return "["+a+'="'+CSS.escape(el.getAttribute(a))+'"]';
+   const parent=el.closest("details[data-unit68]");
+   return parent?mark(parent)+" > summary":""
+ }
+ document.addEventListener("click",e=>{
+   const el=e.target.closest?.("a,button,summary,[role=button]");
+   const root=el?.closest(".study,#app");
+   if(root)clicks.set(root,el)
+ },true);
+ function take(root){
+   if(!root)return null;
+   const el=clicks.get(root)||document.activeElement;
+   const target=root.contains(el)?mark(el):"";
+   const list=[...root.querySelectorAll("details:not(.module68)")];
+   const open=list.filter(d=>d.open).map(d=>mark(d)||d.querySelector("summary")?.textContent.trim());
+   const filters={};
+   if(root!==main()){
+     for(const ctrl of root.querySelectorAll("#subject79,#area78,#hq,#hs,#gq,#jq,#jsrc,#scope80,.games75 input[type=search]")){
+       if(ctrl.id)filters[ctrl.id]=ctrl.value
+     }
+   }
+   return {top:root===main()?window.scrollY:root.scrollTop,open,filters,target,
+     tab:root.querySelector('[role=tab][aria-selected=true]')?.id,
+     cases:[...root.querySelectorAll(".modes78 button")].findIndex(b=>b.classList.contains("on")||b.getAttribute("aria-pressed")==="true"),
+     mine:root.querySelector("#gmine")?.classList.contains("primary"),
+     level:root.querySelector(".levels .lvl.on")?.dataset.lv,
+     deck:root===main()&&deckFilter.id?{...deckFilter}:null}
+ }
+ function put(root,m,focus=true){
+   if(!root||!m)return;
+   if(m.tab&&root!==main()){
+     const tab=root.querySelector("#"+CSS.escape(m.tab));
+     if(tab&&tab.getAttribute("aria-selected")!=="true")tab.click()
+   }
+   if(m.cases>0)root.querySelectorAll(".modes78 button")[m.cases]?.click();
+   if(m.mine&&!root.querySelector("#gmine.primary"))root.querySelector("#gmine")?.click();
+   if(m.level)root.querySelector('.levels .lvl[data-lv="'+m.level+'"]:not(.on)')?.click();
+   for(const [id,val] of Object.entries(m.filters)){
+     const c=root.querySelector("#"+id);
+     if(c&&c.value!==val){
+       c.value=val;
+       if(c.value===val)c.dispatchEvent(new Event(c.tagName==="SELECT"?"change":"input",{bubbles:true}))
+     }
+   }
+   for(const d of root.querySelectorAll("details:not(.module68)")){
+     if(m.open.includes(mark(d)||d.querySelector("summary")?.textContent.trim()))d.open=true
+   }
+   const el=m.target?root.querySelector(m.target):null;
+   if(focus&&el?.getClientRects().length&&!document.querySelector(".scrim")&&(root!==main()||!ST))el.focus({preventScroll:true});
+   if(root!==main())clicks.delete(root);
+   const position=()=>{if(!root.isConnected)return;if(root===main())window.scrollTo(0,m.top);else root.scrollTop=m.top};
+   position();
+   const id=++ticket;
+   requestAnimationFrame(()=>{if(ticket===id)position()})
+ }
+ if("scrollRestoration" in history)history.scrollRestoration="manual";
+ function before(){
+   const routeKey=key(),changed=painted!==routeKey;
+   if(painted&&main()?.querySelector("#view")&&!painted.startsWith("import")){
+     pages.set(painted,take(main()));
+     if(pages.size>60)pages.delete(pages.keys().next().value)
+   }
+   const dest=pages.get(routeKey);
+   if(changed&&routeKey.startsWith("d-")&&dest?.deck&&deckFilter.id!==routeKey.slice(2))deckFilter={...dest.deck};
+   painted=routeKey;
+   return {dest,changed}
+ }
+ function after({dest,changed}){
+   if(changed)clicks.delete(main());
+   if(dest)put(main(),dest,changed||returning);
+   else if(changed)window.scrollTo(0,0);
+   returning=false
+ }
+ function backToPage(){returning=true}
+ function toDecks(){
+   const saved=pages.get("home");
+   if(saved?.tab==="tab-decks"){go("home");return true}
+   if(saved)pages.delete("home");
+   return false
+ }
+ return {take,put,before,after,backToPage,toDecks}
+})();
+function go(h){if(key80()===h)render();else location.hash=h}
+const key80=()=>location.hash.slice(1)||"home";
+window.addEventListener("hashchange",()=>{
+ if(ST)disposeStudy(true);
+ NAV.layer="";NAV.stack=[];NAV.cur=null;
+ render()
+});
+
 function applyTheme() { const t = S.meta.settings.theme; if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 const imgSrc = id => S.images[id] || "";
 
@@ -2563,16 +2661,17 @@ function openStudy(title, onKey = null, lesson = null) {
   const origin=ST?.origin76||document.activeElement;
   const origin76=origin?.id?origin.id:typeof origin==="string"?origin:"";
   COMBO = 0; $$(".scrim").forEach(sc => { if (sc.querySelector(".unl")) sc.remove(); });
-  if(typeof NAV!=="undefined"&&!NAV.inWrap&&!NAV.reopening&&navOpen()&&NAV.cur){
-   NAV.stack.push(NAV.cur);NAV.cur=null
-  }
-  closeStudy(true);
+  if(!NAV.inWrap&&!NAV.reopening&&NAV.cur)navSave80();
+  if(ST)disposeStudy(true);
+  NAV.pending=null;
   const el = document.createElement("div"); el.className = "study";
+  document.documentElement.classList.add("study-open");
+  if(title==="Explain it")el.classList.add("pg-explain");
   el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",title||"Study");el.tabIndex=-1;
   el.innerHTML = `<div class="study-top"><button class="btn ghost icon" id="sx" aria-label="Exit">${icon("x")}</button><div class="t">${esc(title)}</div><div id="sr" class="row" style="gap:6px"></div></div><div class="prog"><i style="width:0%"></i></div><div class="stage" id="stage"></div>`;
   document.body.appendChild(el); document.body.style.overflow = "hidden";
   el.focus({preventScroll:true});
-  const keyh = e => { if(ST?.el!==el||e.defaultPrevented||$(".scrim")||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("select,input[type=range],[contenteditable=true]")||(e.key!=="Escape"&&e.target.closest?.("summary")))return; if(e.repeat&&["Enter"," "].includes(e.key)){e.preventDefault();return} if(["Enter"," "].includes(e.key)){
+  const keyh = e => { if(ST?.el!==el||el.querySelector("dialog[open]")||e.defaultPrevented||$(".scrim")||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.("select,input[type=range],[contenteditable=true]")||(e.key!=="Escape"&&e.target.closest?.("summary")))return; if(e.repeat&&["Enter"," "].includes(e.key)){e.preventDefault();return} if(["Enter"," "].includes(e.key)){
     if(e.target.matches("a,textarea,input[type=checkbox],input[type=radio]"))return;
     if(e.target.matches("button")&&!e.target.closest(".opts.locked")&&!e.target.disabled){
       if(!e.target.matches("#nx,#next,#go,#chk,#cgo,#cchk,#again,#show,#flShow,#flNext,#continue75,#retake"))return;
@@ -2601,25 +2700,43 @@ function openStudy(title, onKey = null, lesson = null) {
     owner.timers.push(setTimeout(style,0));
   }
   $("#sx", el).onclick = () => { if (ST.confirmExit && !ST.confirmExit()) return; closeStudy(); };
-  mountGlossaryButton(ST);
+  el.addEventListener("click",e=>{
+    if(e.target.closest("#go")&&el.querySelector(".ghero"))ST.menu80=places80.take(el)
+  },true);
+  studyLayer80();mountGlossaryButton(ST);
   return ST;
 }
 function closeStudy(silent=false){
- if(!silent&&ST?.psBack){const back=ST.psBack;ST.psBack=null;return back()}
- if(typeof NAV==="undefined")return disposeStudy(silent);
- if(silent||NAV.reopening){NAV.softAt=Date.now();return disposeStudy(silent)}
- const cur=NAV.cur;
- const game=cur&&GAMES.some(g=>String(g[3]).includes(cur.name));
- const target=game&&ST&&!ST.stage.querySelector(".levels")&&navSig()!==cur.sig?cur:NAV.stack.pop();
+ if(!ST)return;
+ if(silent){
+   if(NAV.cur&&!NAV.inWrap&&!NAV.reopening)NAV.cur.place=places80.take(ST.el);
+   const token=NAV.pending={};
+   disposeStudy(true);
+   queueMicrotask(()=>{
+     if(NAV.pending!==token)return;
+     NAV.pending=null;
+     if(!ST){NAV.cur=null;NAV.stack=[];releaseLayer80()}
+   });
+   return
+ }
+ if(ST.psBack){const back=ST.psBack;ST.psBack=null;return back()}
+ if(ST.el.dataset.game&&NAV.cur&&ST.menu80&&!ST.stage.querySelector(".levels,.results,.ghero")){
+   NAV.cur.place=ST.menu80;NAV.stack.push(NAV.cur)
+ }
+ const target=NAV.stack.pop();
  NAV.cur=null;
- if(!target)return disposeStudy(false);
+ if(!target){
+   places80.backToPage();disposeStudy(false);releaseLayer80();return
+ }
  disposeStudy(true);NAV.reopening=true;
  try{
    (window[target.name]||target.raw)(...target.args);
-   NAV.cur={...target,sig:navSig()}
- }catch(err){NAV.stack=[];console.warn(err);render()}
+   NAV.cur=target;
+   if(ST)places80.put(ST.el,target.place)
+ }catch(err){NAV.stack=[];NAV.cur=null;console.warn(err);if(ST)disposeStudy(true);render();releaseLayer80()}
  finally{NAV.reopening=false}
 }
+
 function disposeStudy(silent) {
   if (!ST) return;
   ST.focusStage77?.disconnect();ST.lessonObs?.disconnect(); document.body.classList.remove("in-lesson");
@@ -2627,7 +2744,7 @@ function disposeStudy(silent) {
   window.speechSynthesis?.cancel?.();
   ST.trailObserver70?.disconnect(); ST.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); document.removeEventListener("keydown", ST.keyh);
   const origin=ST.origin76;
-  ST.el.remove(); ST = null; document.body.style.overflow = "";
+  document.documentElement.classList.remove("study-open");ST.el.remove(); ST = null; document.body.style.overflow = "";
   if(!silent){
     render();
     if(origin&&!document.querySelector(".study,.scrim,dialog[open]"))document.getElementById(origin)?.focus({preventScroll:true});
@@ -7388,10 +7505,6 @@ function gameLockedScreen(id, name, start) {
 
 }
 const gated = (id, name, fn) => () => gameUnlocked(id) ? fn() : gameLockedScreen(id, name, fn);
-function levelTabs(levels, cur, unlocked) {
-  return `<div class="levels">${levels.map((l, i) => { const n = i + 1, open = n <= unlocked; return `<button class="lvl ${n === cur ? "on" : ""}" data-lv="${n}" ${open ? "" : "disabled"}><span>Level ${n}</span><b>${esc(l)}</b>${open ? "" : `<small>Locked</small>`}</button>`; }).join("")}</div>`;
-}
-
 /* ===================== Tube trainer (4 levels) ===================== */
 const TUBES = [
   { id: "cult", name: "Blood culture bottles", cap: "yellow", rank: 1, add: "SPS broth" },
@@ -7434,7 +7547,7 @@ function startTubeTrainer() {
       <div class="qcard"><p>${["Put every tube in the CLSI order of draw. Get it fully right twice to unlock Level 2.", "Real draws rarely use every tube. Order a few random combinations. Get all 5 right to unlock Level 3.", "You’ll see the tests ordered. Choose the tubes needed and put them in order. Get all 5 right to unlock Level 4.", "Something went wrong during collection. Figure out what. Get all 6 right to master the trainer."][lv - 1]}</p><p class="small muted" style="margin-top:6px">Tube choices vary a little by lab; always follow your lab’s test directory.</p></div>
       <button class="btn primary" id="go">Start level ${lv}</button>`;
     $$(".lvl").forEach(b => b.onclick = () => { lv = +b.dataset.lv; menu(); });
-    $("#go").onclick = () => [l1, l2, l3, l4][lv - 1]();
+    $("#go").onclick = () => [l1, l2, l3, l4][lv - 1]();gameMenu80("tubes",menu);
   };
   const advance = (ok, toLevel) => { roundFinished78("tubes");gs.plays++; if (ok && gs.level < toLevel) { gs.level = toLevel; toast(toLevel > 4 ? "Tube trainer mastered" : `Level ${toLevel} unlocked`); } saveMeta(); stat("tubeRounds"); };
   /* ordering widget shared by levels 1 and 2 */
@@ -7564,19 +7677,19 @@ makeSmear = function (types, W = 380, H = 260) {
 /* ===================== Bench unknown ===================== */
 function startBench() {
   const sets = ["gpc", "gnr"].map(id => PACKS.find(p => p.id === id));
-  openStudy("Bench unknown");
+  if(!ST?.stage.querySelector(".ghero"))openStudy("Bench unknown");
   let round = 0, total = 0; const N = 5;
   const next = () => {
-    if (round >= N) { setProg(1); roundFinished78("bench");statMax("benchBest", total); stat("benchSolved", 0); ST.stage.innerHTML = `<div class="results"><h2>${total} points</h2><p class="muted">Fewer tests and no wrong guesses earn more points. Best: ${Math.max(total, (S.meta.stats || {}).benchBest || 0)}.</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><button class="btn" id="dn">Done</button></div></div>`; $("#again").onclick = startBench; $("#dn").onclick = () => closeStudy(); return; }
+    if (round >= N) { setProg(1); roundFinished78("bench");gstate("bench").plays++;saveMeta();statMax("benchBest", total); stat("benchSolved", 0); ST.stage.innerHTML = `<div class="results"><h2>${total} points</h2><p class="muted">Fewer tests and no wrong guesses earn more points. Best: ${Math.max(total, (S.meta.stats || {}).benchBest || 0)}.</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><button class="btn" id="dn">Done</button></div></div>`; $("#again").onclick = startBench; $("#dn").onclick = () => closeStudy(); return; }
     const p = rpick(sets); const [name, vals] = rpick(p.rows); const fields = p.fields.filter(f => !/Clinical/.test(f));
-    const shown = new Set([fields[0]]); let pts = 100, solved = false;
+    const shown = new Set([fields[0]]),order80=shuffle(p.rows.map(r=>r[0])); let pts = 100, solved = false;
     const candidates = () => p.rows.filter(([, v]) => [...shown].every(f => norm(v[p.fields.indexOf(f)] || "—") === norm(vals[p.fields.indexOf(f)] || "—"))).map(r => r[0]);
     const draw = msg => {
       setProg(round / N); ST.right.innerHTML = `<span class="small muted">Unknown ${round + 1} of ${N} · ${total} pts</span>`;
       ST.stage.innerHTML = `<div class="qcard"><div class="kicker">${p.id === "gpc" ? "Gram-positive cocci" : "Gram-negative rods"} · worth ${pts} pts</div><div class="clues">${fields.filter(f => shown.has(f)).map(f => `<div class="clue"><b>${esc(f)}</b><span>${escG(vals[p.fields.indexOf(f)] || "Not applicable")}</span></div>`).join("")}</div>
-        <p class="small muted" style="margin-top:8px">${candidates().length} organism${candidates().length === 1 ? "" : "s"} still fit these results.</p></div>
+        <p class="small muted" style="margin-top:8px"><progress class="narrow80" max="${p.rows.length}" value="${p.rows.length-candidates().length+1}"></progress>${candidates().length} organism${candidates().length === 1 ? "" : "s"} still fit these results.</p></div>
         ${solved ? "" : `<p class="lbl">Run a test (−12 pts)</p><div class="palette">${fields.filter(f => !shown.has(f)).map(f => `<button class="pal" data-f="${esc(f)}">${esc(f)}</button>`).join("") || `<span class="small muted">No tests left.</span>`}</div>
-        <p class="lbl" style="margin-top:12px">Identify it (wrong guess −25)</p><div class="opts two" id="opts">${shuffle(p.rows.map(r => r[0])).map((o, j) => `<button class="opt" data-o="${esc(o)}"><span>${escG(o)}</span></button>`).join("")}</div>`}<div id="fb">${msg || ""}</div>`;
+        <p class="lbl" style="margin-top:12px">Identify it (wrong guess −25)</p><div class="opts two" id="opts">${order80.map((o, j) => `<button class="opt" data-o="${esc(o)}"><span>${escG(o)}</span></button>`).join("")}</div>`}<div id="fb">${msg || ""}</div>`;
       $$("[data-f]").forEach(b => b.onclick = () => { shown.add(b.dataset.f); pts = Math.max(10, pts - 12); draw(); });
       $$("#opts .opt").forEach(b => b.onclick = () => {
         if (b.dataset.o === name) { solved = true; total += pts; stat("benchSolved"); fields.forEach(f => shown.add(f)); draw(`<div class="feedback ok"><div style="flex:1">Correct: ${escG(name)} (+${pts})</div></div><div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn primary" id="nx">Next unknown</button></div>`); $("#nx").onclick = () => { round++; next(); }; }
@@ -8027,12 +8140,71 @@ startJournal = function () {
 function dayStat(k, n = 1) { const d = dayKey(); const D = S.meta.daily = S.meta.daily || {}; D[d] = D[d] || {}; D[d][k] = (D[d][k] || 0) + n; saveMeta(); }
 Object.assign(GAME_REQ, { sediment: ["b-ua", "l-ua2"], panel: ["b-bbid", "l-bbid"], acidbase: ["b-lytes", "l-lytes"] });
 const unlockMsg = (gs, lvl, total) => { if (gs.level < lvl && lvl <= total) { gs.level = lvl; toast(`Level ${lvl} unlocked`); } };
+const playStyles80={
+ tubes:"Arrange the rack",critical:"Make the call",westgard:"Judge the run",smear:"Find the cell",anemia:"Read the indices",coag:"Trace the pathway",gram:"Read the slide",flow:"Follow the evidence",bench:"Narrow the field",abo:"Interpret reactions",panel:"Rule out antibodies",acidbase:"Balance the values",sediment:"Inspect the field",uacorr:"Connect the clues",fluids:"Compare the findings",xmatch:"Check compatibility",diff:"Count and classify",hemocyt:"Count the grid",sort:"Route the specimen",dilbench:"Mix and measure",procs:"Sequence the steps",spep:"Compare the traces",match2:"Find the pairs",terms:"Build the word",labels:"Spot the change"
+};
+function gameMenu80(id,menu){
+ const owner=ST,stage=owner.stage;
+ const lv=stage.querySelector(".levels"),go=stage.querySelector("#go");
+ if(!lv||!go)return;
+ const speed=SPEED[id];
+ if(speed){
+   const b=document.createElement("button");
+   b.className="lvl";b.disabled=!!lv.lastElementChild.disabled&&!ovOn(id);
+   b.innerHTML=`<span class="lvn">${b.disabled?LOCK_SVG:"⚡"}</span><span class="lvt"><small>Bonus</small><b>${speed.name}</b></span>`;
+   b.onclick=()=>{
+     for(const t of lv.children){t.classList.toggle("on",t===b);t.setAttribute("aria-pressed",String(t===b))}
+     stage.querySelector(".levels ~ .qcard p").textContent=speed.sub;
+     go.textContent="Start "+speed.name.toLowerCase();
+     go.onclick=()=>runSpeed(id)
+   };
+   lv.append(b)
+ }
+ if(["westgard","anemia","coag","gram","abo","acidbase","sediment","uacorr","fluids","xmatch","spep"].includes(id)){
+   const choice=document.createElement("label");choice.className="sprint80";
+   choice.innerHTML=`<input type="checkbox" ${owner.sprint80?"checked":""}> Sprint <span>20 seconds per question</span>`;
+   choice.firstChild.onchange=e=>owner.sprint80=e.target.checked;
+   go.before(choice)
+ }
+
+ for(const b of lv.children)b.setAttribute("aria-pressed",String(b.classList.contains("on")));
+}
+// A replay uses the same material, without changing a grade, personal best or unlock.
+function replay80(items,label){
+ const owner=ST,stage=owner.stage,summary=[...stage.childNodes];
+ mcRounds(shuffle(items.slice()),label,(score,total)=>{
+   owner.practice80=false;stage.replaceChildren(...summary);
+   const b=stage.querySelector("#retry80");
+   if(b){b.textContent=`Practice · ${score} of ${total} correct`;b.disabled=true}
+   owner.right.innerHTML="";owner.onKey=null;owner.el.scrollTop=0;setProg(1)
+ },0,true)
+}
+function inspect80(card){
+ for(const img of card.querySelectorAll("svg:not(.i),img,table")){
+   if(img.closest("button")||img.getBoundingClientRect().width<94)continue;
+   img.classList.add("zoom80");img.setAttribute("title","Enlarge diagram");img.setAttribute("role","button");img.tabIndex=0;
+   img.setAttribute("aria-label",(img.getAttribute("aria-label")||"Figure")+" · Enlarge");
+   const enlarge=()=>{
+     const dialog=document.createElement("dialog");dialog.className="lens80";
+     const copy=img.cloneNode(true);copy.removeAttribute("role");copy.removeAttribute("tabindex");
+     dialog.innerHTML='<button class="btn" autofocus>Close</button><div></div>';
+     dialog.lastChild.append(copy);ST.el.append(dialog);
+     dialog.querySelector("button").onclick=()=>dialog.close();
+     dialog.onclose=()=>dialog.remove();dialog.showModal()
+   };
+   const expand=document.createElement("button");expand.className="zoomButton80";expand.type="button";
+   expand.textContent="Enlarge";expand.onclick=enlarge;card.append(expand);
+   img.onclick=enlarge;img.onkeydown=e=>{if(["Enter"," "].includes(e.key)){e.preventDefault();enlarge()}}
+ }
+}
+
+
 function leveledGame(id, title, LV, intros, runners) {
   const gs = gstate(id); let lv = Math.max(1,Math.min(gs.level||1, LV.length));
   openStudy(title);const owner=ST;
   function play(){
     if(owner!==ST)return;
-    LAST_PTS=null;owner.el.scrollTop=0;owner.onKey=null;
+    LAST_PTS=null;owner.el.scrollTop=0;owner.onKey=null;owner.menu80=places80.take(owner.el);
     dayStat("games");
     runners[lv-1](result)
   }
@@ -8041,12 +8213,12 @@ function leveledGame(id, title, LV, intros, runners) {
     ST.right.innerHTML = ""; setProg(0); lv = Math.min(lv, gs.level);
     ST.stage.innerHTML = `${gameHero(id, title, LV.length)}${levelTabs(LV, lv, gs.level)}<div class="qcard"><p>${intros[lv - 1]}</p></div><button class="btn primary" id="go">Start level ${lv}</button>`;
     $$(".lvl").forEach(b => b.onclick = () => { lv = +b.dataset.lv; menu(); });
-    $("#go").onclick = play;
+    $("#go").onclick = play;gameMenu80(id,menu);
   };
   const result = (score, total, need) => {
     if(owner!==ST)return;
     owner.onKey=null;owner.el.scrollTop=0;
-    gs.plays++; roundFinished78(id);need = total; const pass = score >= need; if (pass) { unlockMsg(gs, lv + 1, LV.length); if (lv === LV.length) statMax(id + "Master", 1); } saveMeta(); stat(id + "Rounds");
+    gs.plays++; roundFinished78(id);gs.best ||= {};gs.best[lv]=Math.max(gs.best[lv]||0,Math.round(100*score/total));need = total; const pass = score >= need; if (pass) { unlockMsg(gs, lv + 1, LV.length); if (lv === LV.length) statMax(id + "Master", 1); } saveMeta(); stat(id + "Rounds");
     setProg(1); ST.right.innerHTML = "";
     ST.stage.innerHTML = `<div class="results">${ring(Math.round(score / total * 100))}<h2>${score} of ${total}</h2>${LAST_PTS ? ptsLine(LAST_PTS) : ""}<p class="muted">${pass ? (lv < LV.length ? "Next level unlocked." : "Top level cleared.") : `Score ${need} of ${total} to move on.`}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">${pass&&lv<LV.length?"Next level":"Play again"}</button><button class="btn" id="lvls">Levels</button><button class="btn" id="dn">Done</button></div></div>`;
     lv = pass ? Math.min(lv + 1, gs.level) : lv;
@@ -8061,13 +8233,14 @@ function wait79(fn,ms){
  const id=setTimeout(()=>{if(ST===owner&&owner.el.isConnected)fn()},ms);
  owner.timers.push(id);
 }
-function mcRounds(items,label,onEnd,need){
+function mcRounds(items,label,onEnd,need,practice=false){
  const owner=ST,id=owner.el.dataset.game||items[0]?.game||"game",sc=makeScorer(id);
  let i=0,score=0,lives=3,streak=0;
- const history=[];
+ const history=[],missed=[];owner.practice80=practice;
  function bar(){
    owner.right.innerHTML=`${sc.chip()}<span class="small muted">${i+1}/${items.length}</span>`;
    const strip=owner.stage.querySelector(".round79");
+   if(practice){strip.textContent="Practice · "+score+" correct";owner.right.textContent=(i+1)+" / "+items.length;return}
    strip.innerHTML=`<span class="tries79" aria-label="${lives} lives left">${"♥".repeat(lives)}<i>${"♡".repeat(3-lives)}</i></span>
      <span class="steps79" aria-hidden="true">${items.map((_,k)=>`<i class="${k<history.length?(history[k]?"hit":"miss"):k===i?"here":""}"></i>`).join("")}</span>
      <span>${streak>1?"🔥 "+streak+" streak":score+" correct"}</span>`;
@@ -8075,10 +8248,19 @@ function mcRounds(items,label,onEnd,need){
  function next(){
    if(ST!==owner)return;
    if(i>=items.length||!lives){
-     LAST_PTS=sc.save();owner.onKey=null;
-     return onEnd(score,items.length,need)
+     owner.onKey=null;
+     if(practice)return onEnd(score,items.length);
+     LAST_PTS=sc.save();
+     onEnd(score,items.length,need);
+     const results=owner.stage.querySelector(".results");
+     if(results&&missed.length){
+       const retry=document.createElement("button");retry.id="retry80";retry.className="btn ghost";
+       retry.textContent="Practice missed questions ("+missed.length+")";
+       retry.onclick=()=>replay80(missed,label);results.append(retry)
+     }
+     return
    }
-   const it=items[i],opts=it.keep?it.opts:shuffle(it.opts),secs=it.timed||Number(/On the clock · (\d+) seconds/.exec(it.kicker||"")?.[1]);
+   const it=items[i],opts=it.keep?it.opts:shuffle(it.opts),secs=practice?0:it.timed||(owner.sprint80?20:0)||Number(/On the clock · (\d+) seconds/.exec(it.kicker||"")?.[1]);
    let done=false,timer;
    owner.el.scrollTop=0;setProg(i/items.length);
    owner.stage.innerHTML=`<div class="round79"></div>
@@ -8088,7 +8270,7 @@ function mcRounds(items,label,onEnd,need){
      <div class="opts ${opts.length<=4&&opts.every(o=>o.length<34)?"two":""}" id="opts">
      ${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${k+1}</span><span>${escG(o)}</span></button>`).join("")}</div>
      <div id="fb" aria-live="polite"></div>`;
-   bar();sc.start();
+   bar();sc.start();if(!secs)inspect80(owner.stage.querySelector(".qcard"));
    if(owner.stage.querySelector(".ref79"))owner.stage.querySelector(".g2-spep").insertAdjacentHTML("afterend",'<button type="button" class="btn sm compareTrace79" aria-pressed="false">Compare with normal</button>');
    const overlay=owner.stage.querySelector(".compareTrace79");
    if(overlay)overlay.onclick=()=>{
@@ -8103,15 +8285,15 @@ function mcRounds(items,label,onEnd,need){
      done=true;clearInterval(timer);
      const timeout=k<0,picked=timeout?"Time expired":opts[k],ok=!timeout&&picked===it.a,gain=sc.hit(ok);
      if(ok){score++;streak++}else{
-       lives--;streak=0;
-       logMistake({src:label,game:it.game||id,q:it.mq||it.q,yours:picked,right:it.a,opts,why:it.why,html:it.html&&it.html.length<9000?it.html:undefined,vis:it.vis})
+       missed.push(it);if(!practice)lives--;streak=0;
+       if(!practice)logMistake({src:label,game:it.game||id,q:it.mq||it.q,yours:picked,right:it.a,opts,why:it.why,html:it.html&&it.html.length<9000?it.html:undefined,vis:it.vis})
      }
      history.push(ok);bar();setProg((i+1)/items.length);
      $("#opts",owner.stage).classList.add("locked");
      buttons.forEach((b,j)=>{b.setAttribute("aria-disabled","true");if(opts[j]===it.a)b.classList.add("right");else if(j===k)b.classList.add("wrong")});
-     $("#fb",owner.stage).innerHTML=`<div class="feedback ${ok?"ok":"no"}"><div style="flex:1">${ok?`Correct · +${gain}`:(timeout?"Time’s up · ":"Answer: ")+escG(it.a)}${it.why?`<span class="det">${escG(it.why)}</span>`:""}</div></div>
+     $("#fb",owner.stage).innerHTML=`<div class="feedback ${ok?"ok":"no"}"><div style="flex:1">${ok?(practice?"Correct":`Correct · +${gain}`):(timeout?"Time’s up · ":"Answer: ")+escG(it.a)}${it.why?`<span class="det">${escG(it.why)}</span>`:""}</div></div>
      <div class="row" style="margin-top:10px"><span class="small muted">${lives?"":"Out of lives"}</span><div class="spacer"></div><button class="btn primary" id="nx">${!lives||i===items.length-1?"See results":"Next"}</button></div>`;
-     const nx=$("#nx",owner.stage);nx.onclick=()=>{i++;next()};nx.focus();
+     const nx=$("#nx",owner.stage);nx.onclick=()=>{i++;next()};nx.focus({preventScroll:true});nx.scrollIntoView({block:"nearest"});
    }
    buttons.forEach((b,k)=>b.onclick=()=>answer(k));
    if(secs){
@@ -8486,7 +8668,14 @@ function makeScorer(id) {
   let pts = 0, combo = 0, t0 = Date.now();
   return {
     start() { t0 = Date.now(); },
-    hit(ok) { if (!ok) { combo = 0; return 0; } const secs = (Date.now() - t0) / 1000; const p = Math.round((100 + Math.max(0, 50 - secs * 5)) * (1 + Math.min(combo, 10) * .1)); combo++; pts += p; return p; },
+    hit(ok) { if (!ok) { combo = 0; return 0; } const secs = (Date.now() - t0) / 1000; const p = Math.round((100 + Math.max(0, 50 - secs * 5)) * (1 + Math.min(combo, 10) * .1)); combo++; pts+=p;
+      if(ST?.el.classList.contains("gamemode2")&&!ST.practice80){
+        ST.el.querySelector(".gain80")?.remove();
+        const badge=document.createElement("span");badge.className="gain80";badge.setAttribute("aria-hidden","true");
+        badge.textContent=(combo>=3?"🔥 "+combo+" ×  ":"")+"+"+p;
+        ST.el.append(badge);wait79(()=>badge.remove(),850)
+      }
+      return p; },
     chip() { return `<span class="ptschip">${pts.toLocaleString()} pts${combo > 1 ? ` · ×${(1 + Math.min(combo - 1, 10) * .1).toFixed(1)}` : ""}</span>`; },
     total() { return pts; },
     save() { roundFinished78(id);const k = "pts_" + id; const best = (S.meta.stats || {})[k] || 0; statMax(k, pts); return { pts, best: Math.max(best, pts), record: pts > best && pts > 0 }; }
@@ -8598,14 +8787,14 @@ startSmear = function (opts = {}) {
       <p class="small muted" style="margin-top:8px">Simplified drawings for recognition practice, matched to your hematology objectives. Confirm on real slides.</p></div>
       <button class="btn primary" id="go">Start: ${esc(name)}</button>`;
     $$(".lvl").forEach(b => b.onclick = () => { lv = +b.dataset.lv; menu(); });
-    $("#go").onclick = () => mode === "order" ? series() : mode === "diff" ? diff() : rounds(cat, mode);
+    $("#go").onclick = () => mode === "order" ? series() : mode === "diff" ? diff() : rounds(cat, mode);gameMenu80("smear",menu);
   };
   const finishRound = (score, total, sc) => {
     const pass = score >= total; if (pass && gs.level === lv && lv < SMEAR_LEVELS.length) { gs.level = lv + 1; toast(`Level ${lv + 1} unlocked`); } if (pass && lv === SMEAR_LEVELS.length - 1) statMax("smearMaster", 1);
     gs.plays++; saveMeta(); stat("smearRounds"); const r = sc.save();
     setProg(1); ST.right.innerHTML = "";
     ST.stage.innerHTML = `<div class="results">${ring(Math.round(score / total * 100))}<h2>${score} of ${total}</h2>${ptsLine(r)}<p class="muted">${pass ? (lv < SMEAR_LEVELS.length ? "Next level unlocked." : "Every level cleared.") : "Get every one right to move on."}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">${pass&&lv<LV.length?"Next level":"Play again"}</button><button class="btn" id="lvls">Levels</button><button class="btn" id="dn">Done</button></div></div>`;
-    $("#again").onclick = () => $("#go") || menu() || $("#go").click(); $("#lvls").onclick = menu; $("#dn").onclick = () => closeStudy();
+    $("#lvls").onclick = menu; $("#dn").onclick = () => closeStudy();
     $("#again").onclick = () => { menu(); $("#go").click(); };
   };
   const rounds = (cat, mode, focus) => {
@@ -9289,6 +9478,14 @@ function dragOrder(items, onDone) {
     $$(".tubeitem").forEach(el => {
       let ghost = null, sx = 0, sy = 0, moved = false;
       const from = el.dataset.from, k = +el.dataset.k;
+      el.tabIndex=0;el.setAttribute("role","button");
+      el.setAttribute("aria-label",(from==="tray"?"Rack ":"Remove ")+el.textContent.trim());
+      el.onkeydown=e=>{
+        if(!["Enter"," "].includes(e.key))return;
+        e.preventDefault();
+        if(from==="tray")place(tray.splice(k,1)[0]);else{tray.push(slots[k]);slots[k]=null}
+        draw();($("#chk")||$("#tray .tubeitem")||$(".tubeitem"))?.focus()
+      };
       el.onpointerdown = e => { sx = e.clientX; sy = e.clientY; moved = false; el.setPointerCapture(e.pointerId); };
       el.onpointermove = e => { if (!el.hasPointerCapture(e.pointerId)) return; if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 8) return; if (!moved) { moved = true; ghost = el.cloneNode(true); ghost.className = "tubeitem ghost"; document.body.appendChild(ghost); el.style.opacity = ".3"; } ghost.style.left = e.clientX - 30 + "px"; ghost.style.top = e.clientY - 40 + "px"; $$(".slot").forEach(s => { const r = s.getBoundingClientRect(); s.classList.toggle("over", e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom); }); };
       el.onpointerup = e => {
@@ -9373,15 +9570,14 @@ const GAME_META = {
   westgard: ["📊", "Accept or reject the run before results go out"], critical: ["📞", "Report, call or recollect: you’re on the bench"], bench: ["🧫", "Identify the unknown with the fewest tests"]
 };
 function gameHero(id, title, nLv) {
+  ST.el.dataset.game=id;ST.el.style.setProperty("--tone80",gameTint78(id));
+  ST.el.classList.add("gamemode2");gstate(id).last=Date.now();saveMeta();
   const gs = gstate(id), st = S.meta.stats || {}; const [, tag] = GAME_META[id] || ["", ""];
   const best = st["pts_" + id] || (id === "bench" ? st.benchBest : id === "gram" ? st.gramBest : 0) || 0;
-  const lvl = nLv ? Math.min(gs.level || 1, nLv) : 0, cleared = nLv ? Math.min(nLv, (gs.level || 1) - 1) : 0;
-  return `<div class="ghero" style="--tone78:${gameTint78(id)}"><div class="gemoji" aria-hidden="true">${gameIcon75(id)}</div><div class="gtitle"><h1>${esc(title)}</h1><p>${esc(tag)}</p>
+  const lvl=nLv?Math.min(gs.level||1,nLv):0,cleared=nLv?(gs.best?.[nLv]===100||st[id+"Master"]||id==="tubes"&&st.tubeMaster?nLv:Math.min(nLv,(gs.level||1)-1)):0;
+  return `<div class="ghero" style="--tone78:${gameTint78(id)}"><div class="gemoji" aria-hidden="true">${gameIcon75(id)}</div><div class="gtitle"><small class="goal80">${esc(playStyles80[id]||"Speed round")}</small><h1>${esc(title)}</h1><p>${esc(tag)}</p>
     <div class="gstats">${nLv ? `<div><b>${cleared}<small>/${nLv}</small></b><span>levels cleared</span></div>` : ""}<div><b>${best ? best.toLocaleString() : "—"}</b><span>high score</span></div><div><b>${gs.plays || 0}</b><span>games played</span></div></div></div></div>`;
 }
-levelTabs = function (levels, cur, unlocked) {
-  return `<div class="levels">${levels.map((l, i) => { const n = i + 1, open = n <= unlocked, done = n < unlocked; return `<button class="lvl ${n === cur ? "on" : ""} ${done ? "cleared" : ""}" data-lv="${n}" ${open ? "" : "disabled"}><span class="lvn">${done ? "★" : open ? n : "🔒"}</span><span class="lvt"><small>Level ${n}</small><b>${esc(l)}</b></span></button>`; }).join("")}</div>`;
-};
 function gameIntro(id, title, text, start) {
   return function () {
     openStudy(title); gameShell(); setProg(0);
@@ -9653,7 +9849,7 @@ moreBlanks = function (text, max) {
 
 /* ===================== Level tiles: a clean lock ===================== */
 const LOCK_SVG = `<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
-levelTabs = function (levels, cur, unlocked) {
+function levelTabs(levels, cur, unlocked) {
   return `<div class="levels">${levels.map((l, i) => { const n = i + 1, open = n <= unlocked, done = n < unlocked; return `<button class="lvl ${n === cur ? "on" : ""} ${done ? "cleared" : ""}" data-lv="${n}" ${open ? "" : "disabled"} title="${open ? "" : "Clear the level before to unlock"}"><span class="lvn">${done ? "★" : open ? n : LOCK_SVG}</span><span class="lvt"><small>Level ${n}</small><b>${esc(l)}</b></span></button>`; }).join("")}</div>`;
 };
 
@@ -10640,7 +10836,6 @@ const GAMES = [
   ["acidbase", "Acid-base", "Chemistry & urinalysis", () => startAcidBase()], ["sediment", "Urine sediment", "Chemistry & urinalysis", () => startSediment()], ["uacorr", "UA detective", "Chemistry & urinalysis", () => startUA()]
 ];
 GAMES.forEach(([id, n, , fn]) => { GAME_OPEN[id] = [n, fn]; TOOL_FN["g_" + id] = () => gated(id, n, fn)(); });
-{ const gh = gameHero; gameHero = function (id, title, nLv) { try { gstate(id).last = Date.now(); saveMeta(); } catch { } return gh(id, title, nLv); }; }
 const recentGames = () => { const played = GAMES.filter(g => gstate(g[0]).last).sort((a, b) => gstate(b[0]).last - gstate(a[0]).last); const rest = GAMES.filter(g => !gstate(g[0]).last && gameUnlocked(g[0])); return [...played, ...rest].slice(0, 4); };
 ORDERED_TOOLS = function () { return { learn: TOOLS.learn, test: TOOLS.test, play: [...recentGames().map(([id, n]) => ["g_" + id, "target", n, id]), ["allGames", "target", `All games (${GAMES.length})`]], plan: TOOLS.plan }; };
 TILE_SHORT.allGames = "All games";
@@ -10661,8 +10856,9 @@ function startGamesHub() {
   }).join("")}</div>`;
   const subjects=games=>[...new Set(games.map(g=>g[2]))];
   ST.stage.innerHTML=`<div class="games75">
-    <div class="hubHead79"><div><h1>Practice games</h1><p>${ready.length} of ${GAMES.length} unlocked</p></div>
+    <div class="hubHead79"><div><h1>Practice games</h1><p>${ready.length} of ${GAMES.length} unlocked · ${ready.filter(([id])=>gstate(id).roundDay78===dayKey()).length} played today</p></div>
     ${ready.length>6?`<select class="input" id="subject79" aria-label="Filter games by subject"><option value="">All subjects</option>${subjects(ready).map(s=>`<option>${esc(s)}</option>`).join("")}</select>`:""}</div>
+    <div class="mix80"><button class="btn" id="mix80">${icon("shuffle")} Pick for me</button><span class="small muted">${ready.length>6?"From your selected subject":"From unlocked games"}</span></div>
     ${ready.length<=6?group("Ready to play",ready):subjects(ready).map(s=>group(s,ready.filter(g=>g[2]===s))).join("")}
     ${locked.length?`<h3 class="hubsec">${icon("lock")} Unlock with lessons</h3>
     ${subjects(locked).map(s=>{
@@ -10672,6 +10868,11 @@ function startGamesHub() {
     }).join("")}`:""}
   </div>`;
   const filter=ST.stage.querySelector("#subject79");
+  $("#mix80").onclick=()=>{
+    const pool=ready.filter(g=>!filter?.value||g[2]===filter.value);
+    const fresh=pool.filter(([id])=>gstate(id).roundDay78!==dayKey());
+    if(pool.length)TOOL_FN["g_"+rpick(fresh.length?fresh:pool)[0]]()
+  };
   if(filter)filter.onchange=()=>{
     ST.stage.querySelectorAll(".games75>.hubgrid").forEach(grid=>{
       const title=grid.previousElementSibling;
@@ -11244,10 +11445,6 @@ startDrawSprint = function () {
 /* the two merged games live inside Tube trainer and Critical call */
 for (const id of ["drawrun", "critclock"]) { const i = GAMES.findIndex(g => g[0] === id); if (i >= 0) GAMES.splice(i, 1); }
 GAME_REQ.drawrun = GAME_REQ.tubes || []; GAME_REQ.critclock = GAME_REQ.critical || [];
-{ const gh = gameHero; gameHero = function (id, ...a) { const out = gh(id, ...a); try { ST.el.dataset.game = id; } catch { } return out; }; }
-const EXTRA_MODES = { tubes: ["🏃", "Draw order sprint", "Fast rounds: first, next, and spot the mistake", () => startDrawSprint()], critical: ["⏱️", "On the clock", "Call critical values before the timer runs out", () => startCritClock()] };
-new MutationObserver(() => { const el = ST && ST.el; if (!el || !el.isConnected) return; const id = el.dataset.game; const m = EXTRA_MODES[id]; if (!m) return; const hero = el.querySelector(".ghero"); if (!hero || el.querySelector("#xmode")) return; const anchor = el.querySelector(".levels") || hero; anchor.insertAdjacentHTML("afterend", `<div class="a3group xmode"><button class="a3row" id="xmode"><span class="a3sym xm-e">${m[0]}</span><span class="a3rt"><b>${m[1]}</b><small>${m[2]}</small></span><span class="a3chev">›</span></button></div>`); el.querySelector("#xmode").onclick = () => { closeStudy(true); m[3](); }; }).observe(document.documentElement, { childList: true, subtree: true });
-
 /* ---------- Your own formulas ---------- */
 const myFormulas = () => (S.meta.formulasUser || []).filter(f => !f.del);
 function formulaModal(f, after) {
@@ -11278,7 +11475,7 @@ function myFormulasHtml() {
 
 
 /* ---------- Glossary: the “Yours” tag sits with the term, away from the pencil ---------- */
-new MutationObserver(() => { $$(".gitem .row .tag").forEach(t => { const item = t.closest(".gitem"); const b = item && item.querySelector("b"); if (b && t.parentElement !== b.parentElement && /Yours/.test(t.textContent)) { b.insertAdjacentElement("afterend", t); t.classList.add("ytag"); } }); }).observe(document.documentElement, { childList: true, subtree: true });
+new MutationObserver(() => { if(!ST?.stage.querySelector(".gitem"))return; $$(".gitem .row .tag").forEach(t => { const item = t.closest(".gitem"); const b = item && item.querySelector("b"); if (b && t.parentElement !== b.parentElement && /Yours/.test(t.textContent)) { b.insertAdjacentElement("afterend", t); t.classList.add("ytag"); } }); }).observe(document.documentElement, { childList: true, subtree: true });
 /* every home tool tile works, including ones that moved sections */
 
 /* ===================== v28 ===================== */
@@ -11305,24 +11502,6 @@ document.addEventListener("keydown", e => {
 }, true);
 
 /* games: the sprint and the clock are extra levels inside Tube trainer and Critical call */
-const XLV = {
-  tubes: { base: 4, game: "drawrun", start: () => startDrawSprint(), names: ["Sprint: first or second", "Sprint: what comes next", "Sprint: spot the mistake"], unlock: n => n === 0 ? gstate("tubes").level >= 4 : gstate("drawrun").level > n },
-  critical: { base: 3, game: "critclock", start: () => startCritClock(), names: ["On the clock: 12 seconds", "On the clock: 8 seconds", "On the clock: 5 seconds"], unlock: n => n === 0 ? gstate("critical").level >= 3 : gstate("critclock").level > n }
-};
-for (const id in EXTRA_MODES) delete EXTRA_MODES[id];
-new MutationObserver(() => {
-  const el = ST && ST.el; if (!el || !el.isConnected) return; const id = el.dataset.game; const X = XLV[id]; if (!X) return;
-  const lv = el.querySelector(".levels"); if (!lv || lv.querySelector("[data-xlv]")) return;
-  const over = ovOn(id);
-  lv.insertAdjacentHTML("beforeend", X.names.map((nm, i) => { const open = over || X.unlock(i); return `<button class="lvl xlv" data-xlv="${i}" ${open ? "" : "disabled"}><span>Level ${X.base + i + 1}</span><b>${esc(nm)}</b>${open ? "" : `<small>${i ? `Clear level ${X.base + i} first` : `Reach level ${X.base} first`}</small>`}</button>`; }).join(""));
-  $$("[data-xlv]", lv).forEach(b => b.onclick = () => {
-    $$(".lvl", lv).forEach(x => x.classList.remove("on")); b.classList.add("on");
-    const go = el.querySelector("#go"); if (!go) return; const n = +b.dataset.xlv;
-    const intro=el.querySelector(".levels ~ .qcard p");if(intro)intro.textContent=X.names[n]+". "+GAME_META[X.game][1]+".";
-    go.textContent = `Start level ${X.base + n + 1}`;
-    go.onclick = e => { e.stopImmediatePropagation(); const st = gstate(X.game); st.level = Math.max(st.level || 1, n + 1); saveMeta(true); const keep = ovOn(id); closeStudy(true); X.start(); if (keep) setOverride(X.game, true); wait79(() => { const t = ST.el; if (!t) return; const tt = t.querySelector(".study-top .t"); if (tt) tt.textContent = id === "tubes" ? "Tube trainer" : "Critical call"; t.querySelector(`.lvl[data-lv="${n + 1}"]`)?.click(); t.querySelector("#go")?.click(); }, 60); };
-  });
-}).observe(document.documentElement, { childList: true, subtree: true });
 /* ===================== v29 ===================== */
 
 /* ---------- deck rows: a quiet two-tone bar (studied, and mastered) ---------- */
@@ -12073,7 +12252,7 @@ badgesPreviewHtml = function () {
     snap = {}; L.forEach(l => snap[l.id] = JSON.stringify({ ...l, t: 0 })); if (ch) saveMeta(true); } catch { } }, 1000); }
 
 /* ---------- merged games: one game, with a speed round inside it ---------- */
-for (const k of Object.keys(XLV)) delete XLV[k];
+
 function sprintItems(n) {
   const out = []; for (let i = 0; i < n; i++) { const kind = i % 3;
     if (kind === 0) { let a, b; do { [a, b] = pick(DRAW2, 2); } while (a[2] === b[2]); const first = a[2] < b[2] ? a : b; out.push({ kicker: "Speed round · order of draw", html: `<div class="drawpair">${tubeL2(a)}${tubeL2(b)}</div>`, q: "Which is drawn first?", opts: [a[0], b[0]], a: first[0], why: `${first[0]} comes first.`, game: "tubes" }); }
@@ -12082,15 +12261,9 @@ function sprintItems(n) {
   } return out;
 }
 function clockItems(n, secs) { const out = []; for (let i = 0; i < n; i++) { const c = rpick(CRIT); const crit = Math.random() < .5, lowSide = c.crit[0] && Math.random() < .5; const v = crit ? (lowSide ? c.crit[0] * R(.8, .97, 2) : c.crit[1] * R(1.03, 1.2, 2)) : R(c.ref[0], c.ref[1], 2); const val = (+v).toFixed(c.dec ?? 1); const isCrit = (c.crit[0] && +val < c.crit[0]) || +val > c.crit[1]; const ans = isCrit ? "Critical: call now" : "Not critical: report normally"; out.push({ kicker: `On the clock · ${secs} seconds`, html: `<div class="xmpt"><span>${esc(c.t)}</span><b>${val} <small>${esc(c.u)}</small></b></div><i hidden class="tans" data-a="${ans}"></i>`, q: "Call it in?", opts: ["Critical: call now", "Not critical: report normally"], a: ans, why: `${c.t} critical limits: ${c.crit[0] ? `below ${c.crit[0]} or ` : ""}above ${c.crit[1]} ${c.u}.`, game: "critical" }); } return out; }
-const SPEED = { tubes: { name: "Speed round", sub: "Order of draw against the clock: first, next, and spot the mistake.", run: done => mcAll(sprintItems(9), "Tube trainer", done) },
+const SPEED = { tubes: { name: "Speed round", sub: "Order of draw against the clock: first, next, and spot the mistake.", run: done => mcAll(sprintItems(9).map(it=>({...it,timed:12})), "Tube trainer", done) },
   critical: { name: "Beat the clock", sub: "Critical or not? Each result gets less time as you level up.", run: done => { const lv = Math.max(1, gstate("critical").level || 1); const secs = lv >= 3 ? 6 : lv >= 2 ? 9 : 12; mcAll(clockItems(10, secs), "Critical call", done); } } };
 
-new MutationObserver(() => { const el = ST && ST.el; if (!el || !el.isConnected) return; const id = el.dataset.game; if (!SPEED[id]) return;
-  const lv = el.querySelector(".levels"); if (lv && !lv.querySelector("[data-speedlv]") && !el.dataset.speeding) { const tiles = [...lv.querySelectorAll(".lvl")]; const n = tiles.length + 1; const open = tiles.length && !tiles[tiles.length - 1].disabled || ovOn(id); const best = (gstate(id).best || {}).speed;
-    const lockSvg = (lv.querySelector(".lvl[disabled] .lvn svg") || {}).outerHTML || "🔒"; lv.insertAdjacentHTML("beforeend", `<button class="lvl" data-speedlv ${open ? "" : "disabled"} title="${open ? (best != null ? `Best ${best}%` : "") : "Clear the level before to unlock"}"><span class="lvn">${open ? n : lockSvg}</span><span class="lvt"><small>Level ${n}</small><b>${SPEED[id].name}</b></span></button>`);
-    const t = lv.querySelector("[data-speedlv]"); t.onclick = () => { $$(".lvl", lv).forEach(x => x.classList.remove("on")); t.classList.add("on"); const go = el.querySelector("#go"); if (go) { const intro=el.querySelector(".levels ~ .qcard p");if(intro)intro.textContent=SPEED[id].sub;go.textContent = `Start ${SPEED[id].name.toLowerCase()}`; go.onclick = ev => { ev.stopImmediatePropagation(); runSpeed(id); }; } }; }
-  /* (speed rounds are now a level of their own) */
-}).observe(document.documentElement, { childList: true, subtree: true });
 function runSpeed(id){
  const owner=ST;owner.el.dataset.speeding="1";LAST_PTS=null;
  SPEED[id].run((score,total)=>{
@@ -12806,19 +12979,53 @@ for (const k of Object.keys(SPEED)) SPEED[k].asLevel = true;
 /* When you close a screen that was opened from another screen, LabDeck reopens the one before it.
    Inside a game, closing a level returns to that game’s levels first. Only menu-style screens are
    tracked, and this hooks into the normal close, so any “are you sure?” step still happens first. */
-const NAV = { stack: [], cur: null, inWrap: 0, reopening: false, softAt: 0 };
-const navSig = () => { try { return (ST.stage && ST.stage.innerHTML || "").slice(0, 400); } catch { return ""; } };
-const navOpen = () => !!(ST && ST.el && ST.el.isConnected) || Date.now() - NAV.softAt < 400;
-function navWrap(name) {
-  const raw = window[name]; if (typeof raw !== "function" || raw.__nav) return;
-  const w = function (...a) {
-    if (name === "startMixed" && a[0] === true) return raw.apply(this, a);
-    if (NAV.reopening) return raw.apply(this, a);
-    const was = navOpen(); if (!was) NAV.stack = []; else if (NAV.cur && NAV.cur.name !== name) { NAV.stack.push(NAV.cur); if (NAV.stack.length > 12) NAV.stack.shift(); }
-    NAV.inWrap++; let out; try { out = raw.apply(this, a); } finally { NAV.inWrap--; }
-    NAV.cur = { name, raw, args: a, sig: navSig() }; return out; };
-  w.__nav = true; window[name] = w;
+const NAV={stack:[],cur:null,inWrap:0,reopening:false,pending:null,returning:false,layer:""};
+function navSave80(){
+ if(!NAV.cur)return;
+ if(ST)NAV.cur.place=places80.take(ST.el);
+ NAV.stack.push(NAV.cur);
+ if(NAV.stack.length>12)NAV.stack.shift();
+ NAV.cur=null
 }
+function navWrap(name){
+ const raw=window[name];if(typeof raw!=="function"||raw.__nav)return;
+ const wrapped=function(...args){
+   if(NAV.reopening||NAV.inWrap||(name==="startMixed"&&args[0]===true))return raw.apply(this,args);
+   if(!ST&&!NAV.pending){NAV.stack=[];NAV.cur=null}
+   if(NAV.cur&&NAV.cur.name!==name){
+     const tabs=["startGlossary","startFormulas"];
+     if(!(tabs.includes(name)&&tabs.includes(NAV.cur.name)))navSave80()
+   }
+   NAV.inWrap++;
+   let out;try{out=raw.apply(this,args)}finally{NAV.inWrap--}
+   if(ST)NAV.cur={name,raw,args};
+   return out
+ };
+ wrapped.__nav=true;window[name]=wrapped
+}
+// One browser-history entry covers the overlay, regardless of the number of rounds.
+function studyLayer80(){
+ if(!ST||NAV.layer||NAV.returning||location.protocol==="file:")return;
+ try{
+   history.pushState({study80:true},"",location.href);
+   NAV.layer=location.href
+ }catch{}
+}
+function releaseLayer80(){
+ if(ST||!NAV.layer)return;
+ const here=NAV.layer===location.href&&history.state?.study80;
+ NAV.layer="";
+ if(here){NAV.returning=true;history.back()}
+}
+window.addEventListener("popstate",()=>{
+ if(NAV.returning){NAV.returning=false;if(ST)studyLayer80();return}
+ if(!NAV.layer)return;
+ const same=location.href===NAV.layer;NAV.layer="";
+ if(!same||!ST)return;
+ if(!ST.confirmExit||ST.confirmExit())closeStudy();
+ if(ST)studyLayer80()
+});
+
 const NAV_SCREENS = ["startGamesHub", "startMixed", "startCases", "startGlossary", "startFormulas", "startHooks", "startJournal", "startPlan", "startFlowPick", "examsPicker", "startBadges", "startRotations", "startTeachFizz", "startCapturePick"];
 GAMES.forEach(g => { const m = String(g[3]).match(/start[A-Za-z]+/); if (m) NAV_SCREENS.push(m[0]); });
 [...new Set(NAV_SCREENS)].forEach(navWrap);
@@ -13026,7 +13233,6 @@ const typedOk2 = typedOk;
 /* any learning screen that ends hands Space back to the review, never to a stale handler */
 
 /* ---------- full screens: the page behind never scrolls ---------- */
-new MutationObserver(() => { const open = !!document.querySelector("body > .study, .study.on, #study"); document.documentElement.classList.toggle("study-open", !!(ST && ST.el && ST.el.isConnected) || open); }).observe(document.body, { childList: true });
 
 /* ---------- games: X from a game’s level screen always leaves the game ---------- */
 
@@ -13132,7 +13338,6 @@ function hubSection(title, rows) { const s = document.createElement("section"); 
 /* ID flowcharts: one tile per chart */
 { const fp = startFlowPick; startFlowPick = function (...a) { const out = fp.apply(this, a); try { const gs = ST.stage.querySelectorAll(".a3group"); gs.forEach(g => { g.classList.add("hubgrid"); g.querySelectorAll(".a3row").forEach(r => hubTile(r, null)); }); } catch { } return out; }; }
 /* Explain it: a clear prompt card and a calm writing area */
-new MutationObserver(() => { const el = ST && ST.el; if (!el || !el.isConnected) return; const t = (el.querySelector(".study-top .t") || {}).textContent || ""; el.classList.toggle("pg-explain", t === "Explain it"); }).observe(document.documentElement, { childList: true, subtree: true });
 
 
 /* ---------- LabDeck Wrapped: more of your story ---------- */
@@ -13424,7 +13629,9 @@ function sortRound(level) {
         const item = $("#gItem"); item.classList.add(ok ? "in" : "bounce");
         $("#gFb").innerHTML = (ok ? `<span class="ok">✓ ${SORT_BINS[it.b][0]}</span>` : `<span class="no">${SORT_BINS[it.b][0]}.</span>`) + (it.why ? ` <span class="muted">${esc(it.why)}</span>` : "");
         if(ok&&!it.why)wait79(next,450);else pauseForReview79(next); };
-      $$(".g2-bin").forEach(x => x.onclick = () => drop(x.dataset.b));
+      const bins80=$$(".g2-bin",ST.stage);
+      bins80.forEach((x,i)=>{x.onclick=()=>drop(x.dataset.b);x.setAttribute("aria-keyshortcuts",String(i+1));x.title="Key "+(i+1)});
+      ST.onKey=e=>{if(!answered&&/^[1-9]$/.test(e.key))bins80[+e.key-1]?.click()};
       /* drag with mouse or finger */
       const el = $("#gItem"); let sx, sy, dragging = false;
       el.addEventListener("pointerdown", e => { if (answered) return; dragging = true; sx = e.clientX; sy = e.clientY; el.setPointerCapture(e.pointerId); el.classList.add("lift"); });
@@ -16080,6 +16287,7 @@ function pageDeckBanner(d){
 // Explicit ordered view lifecycle. No global function replacement.
 function render(){
 if (!S.ready) { const v = document.getElementById("view"); if (v && !v.querySelector(".boot-splash")) v.innerHTML = `<div class="boot-splash" role="status" aria-label="Loading LabDeck"><svg width="44" height="44" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#7B4FE0"></rect><path d="M12 7h6M13 7v6l-5 9a1.5 1.5 0 0 0 1.3 2.2h11.4A1.5 1.5 0 0 0 22 22l-5-9V7" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"></path></svg><span>LabDeck</span></div>`; return; }
+ const position80=places80.before();
  paint();
  pageSidebar();
  pageGames();
@@ -16093,6 +16301,7 @@ if (!S.ready) { const v = document.getElementById("view"); if (v && !v.querySele
  pageGroups();
  pagePreferences();
  pageCleanup();
+ places80.after(position80);
 }
 
 function pageSidebar(){

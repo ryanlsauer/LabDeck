@@ -340,6 +340,7 @@ const Workspace64=(()=>{
     v.replaceChildren(host);
  }
  function openDecks(){
+   if(places80.toDecks())return;
    libraryTab="decks";
    const reveal=()=>{
      const control=$("#tab-decks");
