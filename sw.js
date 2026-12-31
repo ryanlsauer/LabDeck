@@ -1,6 +1,6 @@
 // Only cache the static LabDeck shell. User data belongs to the app.
 const SCOPE = self.registration.scope;
-const CACHE = "labdeck-shell-v75-5|" + SCOPE;
+const CACHE = "labdeck-shell-v75-6|" + SCOPE;
 const SHELL = [
   "v75/app.js",
   "v75/base.css",

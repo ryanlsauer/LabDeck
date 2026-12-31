@@ -1276,3 +1276,45 @@ body .frame64 .choices75~[role=tabpanel]:not([hidden]),body .frame64 #view.new64
  .study .crittable td:nth-child(2):before,.study .crittable td:nth-child(3):before{display:block;color:var(--ink-2);font-size:12px;font-weight:500;content:"Critical low"}
  .study .crittable td:nth-child(3):before{content:"Critical high"}
 }
+
+/* 75.6 · Review, lesson transitions and goals */
+.meter75{position:relative}
+.meter75 i,#fresh81[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+ .meter75.cheer81 i{display:block!important;position:absolute;top:22px;left:50%;pointer-events:none;width:4px;height:7px;border-radius:2px;background:var(--ink81);animation:burst81 .86s both}
+ .cheer81 svg{animation:pop81 .56s both}
+ @keyframes burst81{0%{opacity:0;transform:rotate(var(--a)) translateY(-14px)}20%{opacity:1}100%{transform:rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(90deg);opacity:0}}
+ @keyframes pop81{0%{transform:scale(.8)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+}
+#cardlist .cr-top{padding-right:162px}
+@media(max-width:550px){#cardlist .cr-top{padding:41px 0 0}}
+.review81,.checkpoint81,.guess81{padding:clamp(16px,3vw,26px);margin:16px auto;background:var(--surface);border-radius:20px;border:1px solid var(--line);line-height:1.56;text-align:left}
+.review81 h2,.checkpoint81 h2{margin:0;font-size:1.22rem}
+.review81 ul{padding-left:1.2em;margin-bottom:0}
+.review81 li+li{margin-top:.7em}
+.actions81{text-align:center;margin:16px auto 32px}
+.guess81 strong{color:var(--violet-deep)}
+body .study.rv .flip.fit76 .flip-inner>.face{background:linear-gradient(158deg,color-mix(in srgb,var(--dc,var(--violet)) 6%,var(--surface)),var(--surface) 64%);border-radius:24px;border:1px solid var(--line);line-height:1.45;padding:clamp(22px,4vw,42px)}
+body .study.rv .flip.fit76 .flip-inner>.face.back{background:linear-gradient(158deg,color-mix(in srgb,#16ae91 8%,var(--surface)),var(--surface) 64%);border-color:color-mix(in srgb,#16ae91 29%,var(--line))}
+.rv #ctl .row{flex-wrap:wrap}
+body :is(.modal,.scrim .modal,.search67,.qcard,.face,.popover,.menu){scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+:is(.modal,.search67,.qcard,.face,.popover,.menu)::-webkit-scrollbar-track{margin-block:22px}
+body .scrim .modal{clip-path:inset(0 round 22px)}
+@media(max-width:620px){body .scrim .modal{clip-path:inset(0 round 22px 22px 0 0)}}
+
+#opts[hidden],#opts .opt[hidden]{display:none!important}
+.tools81{display:flex;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap;gap:6px;line-height:1.4}
+.tools81 small{color:var(--ink-2);font-size:14px}
+.tools81 input{max-width:100%;accent-color:var(--tone80)}
+.tools81 button{min-height:38px;min-width:38px}
+.tools81 button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.out81{opacity:.5;text-decoration:line-through}
+.veil81 :is(b,small){visibility:hidden}
+.veil81{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)!important}
+@media(prefers-reduced-motion:no-preference){
+ .g2-key.hit,.g2-bin.hit,.g2-slot.f:last-child,.g2-card.done,.wbc.hit,.g2-c.on,.tubeitem:active,.proof79 button[aria-pressed=true]{transform-box:fill-box;transform-origin:center;animation:pop81 .32s both}
+}
+#rack .slot.next81{border:2px dashed var(--tone80,var(--violet));background:var(--wash)}
+:is(.g2-c,.wbc):focus-visible{outline:2px solid var(--violet-deep);outline-offset:2px}
+.g2-bin kbd{font-size:.7rem;opacity:.76;margin-right:4px}
+@media(pointer:coarse){.g2-bin kbd{display:none}}

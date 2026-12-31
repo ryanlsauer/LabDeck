@@ -106,13 +106,11 @@ const ReviewQueue=(()=>{
     queue = []; const step = fresh.length ? Math.max(1, Math.floor(due.length / fresh.length)) : 0; let di = 0;
     fresh.forEach(f => { for (let k = 0; k < step && di < due.length; k++) queue.push(due[di++]); queue.push(f); });
     while (di < due.length) queue.push(due[di++]);
-    /* exam-weighted review: facts for an exam in the next two weeks come first, plus a few extra */
+    /* Exam priority changes order only. */
     const bx = upcomingExams().find(e => daysUntil(e) <= 14);
     if (bx && !deck) {
       const ids = new Set(bx.decks || []);
       queue.sort((a, b) => (ids.has(b.deck.id) ? 1 : 0) - (ids.has(a.deck.id) ? 1 : 0));
-      const extra = all.filter(f => ids.has(f.deck.id) && stOf(f) && !isDue(stOf(f), cutoff)).sort((a, b) => (stOf(a).i || 0) - (stOf(b).i || 0)).slice(0, 10);
-      queue.push(...extra.filter(f => !queue.includes(f)));
     }
   }
   const title = opts.title || (exam && opts.cram ? "Night-before cram: " + exam.name : exam ? "Exam prep: " + exam.name : opts.weak ? "Weak spots" : deck ? deck.name : "Today’s review");
@@ -1197,7 +1195,7 @@ Object.assign(ICONS, {
 
 
 /* ---------- state ---------- */
-const APP_VERSION = "75.5";
+const APP_VERSION = "75.6";
 const S = {
   decks: {},   // id -> deck
   srs: {},     // deckId -> { factKey: state }
@@ -2055,7 +2053,7 @@ function paintDeck(d) {
     ["listen", "listen", "Listen", "Hands-free audio", "speechSynthesis" in window && active.some(f=>f.q), "Add cards first"]
   ];
   const leeches = leechesOf(d).length, susN = factsOf(d).filter(isSus).length;
-  const stMap=cardStatusMap(d),reviewCount=c.due+Math.min(c.nw,newLeftToday());
+  const stMap=cardStatusMap(d),reviewCount=scheduled81(d).queue.length;
   const filters=[["due","Due"],["new","New"],["learning","Learning"],["mastered","Mastered"],["locked","Locked"],["paused","Suspended"]]
     .map(([k,t])=>[k,t,Object.values(stMap).filter(st=>st.k===k).length]).filter(([,t,n])=>n);
   if(!filters.some(([k])=>deckFilter.status===k))deckFilter.status="";
@@ -2099,6 +2097,10 @@ function paintDeck(d) {
     $("#count76").textContent=list.length===d.cards.length?"":list.length+" of "+d.cards.length;
     $("#cardlist").innerHTML=list.length?list.map(x=>cardRow(d,x,stMap[x.id])).join(""):`<div class="empty76">${icon(d.cards.length?"search":"cards")}<h3>${d.cards.length?"No matching cards":"Add your first card"}</h3>${d.cards.length?'<button class="btn" id="clear76">Clear filters</button>':'<p>Write a question, snap a photo or import your notes.</p>'}</div>`;
     if($("#clear76"))$("#clear76").onclick=()=>{resetDeckFilter(d.id);$("#q").value="";$("#cardStatus76").value="";$("#starF").setAttribute("aria-pressed","false");updateCards();$("#q").focus()};
+    for(const edit of $$("#cardlist [data-act=edit]")){
+      const move=document.createElement("button");move.className="btn ghost icon sm";move.dataset.act="move";move.dataset.id=edit.dataset.id;
+      move.title="Move to deck";move.setAttribute("aria-label",move.title);move.innerHTML=icon("layers");edit.after(move)
+    }
     $$("#cardlist [data-act=star]").forEach(b=>b.setAttribute("aria-pressed",String(b.classList.contains("on"))));
   };
   updateCards();
@@ -2117,6 +2119,7 @@ function paintDeck(d) {
   $("#cardlist").onclick = e => {
     const b = e.target.closest("button[data-act]"); if (!b) return;
     const card = d.cards.find(x => x.id === b.dataset.id); if (!card) return;
+    if(b.dataset.act==="move")return moveCard81(d,card);
     if (b.dataset.act === "edit") editCardModal(d, card);
     if (b.dataset.act === "star") { card.star = !card.star; saveDeck(d);
       if(deckFilter.star){updateCards();$("#starF")?.focus({preventScroll:true})}
@@ -2275,6 +2278,46 @@ function editDeckModal(deck) {
     bind();
   });
 }
+
+function moveCard81(d,card){
+ const options=Object.values(S.decks).filter(x=>x.id!==d.id).sort((a,b)=>a.name.localeCompare(b.name));
+ const old=stableStr(card);
+ modal(mhead("Move card")+`<p>Move this card and its review history from <b>${esc(d.name)}</b>.</p>
+ <label class="field">Destination deck<select class="input" id="dest81">${options.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}${t.hidden?" · Hidden":""}</option>`).join("")}<option value="">New deck…</option></select></label>
+ <label class="field" id="fresh81">Deck name<input class="input" maxlength="120"></label>
+ <div class="modal-foot"><button class="btn" data-close>Cancel</button><button class="btn primary" id="move81">Move card</button></div>`,(s,close)=>{
+   const sel=$("#dest81",s),fresh=$("#fresh81",s);
+   sel.onchange=()=>fresh.hidden=!!sel.value;sel.onchange();
+   $("#move81",s).onclick=()=>{
+     const from=S.decks[d.id],current=from?.cards.find(c=>c.id===card.id);
+     if(!current||stableStr(current)!==old)return toast("Card changed. Reopen it before moving.");
+     const name=fresh.querySelector("input").value.trim();
+     if(!sel.value&&!name)return fresh.querySelector("input").focus();
+     const to=sel.value?S.decks[sel.value]:normalizeDeck({id:uid(),name,color:"lavender",fields:[],cards:[]});
+     if(!to||to===from||to.cards.some(c=>c.id===card.id))return toast("Choose a different deck. This card may already be there.");
+     const belongs=k=>k===card.id||k.startsWith(card.id+"::");
+     const src=S.srs[from.id]||{},dst=S.srs[to.id]||{};
+     const keys=Object.keys(src).filter(belongs);
+     if(keys.some(k=>dst[k]))return toast("This deck already has history for that card.");
+     for(const k of keys){dst[k]=src[k];delete src[k]}
+     const learned=S.meta.lm?.[from.id];
+     if(learned)for(const k of Object.keys(learned).filter(belongs)){
+       lmStore(to)[k]=learned[k];delete learned[k]
+     }
+     if(current.type==="profile")for(const k of Object.keys(current.values||{}))if(!to.fields.includes(k))to.fields.push(k);
+     for(const field of ["versions70"])if(from[field]?.[card.id]){
+       (to[field]??={})[card.id]=from[field][card.id];delete from[field][card.id]
+     }
+     for(const h of S.meta.hooks||[])if(h.deckId===from.id&&h.cardId===card.id){h.deckId=to.id;h.t=Date.now()}
+     from.cards=from.cards.filter(c=>c!==current);to.cards.push(current);
+     S.decks[to.id]=to;S.srs[to.id]=dst;
+     for(const session of Object.values(S.meta.sessions||{}))for(const list of [session.items,session.fl])for(const row of list||[])if(row[0]===from.id&&belongs(row[1]))row[0]=to.id;
+     saveDeck(to);saveSrs(to.id);saveDeck(from);saveSrs(from.id);saveMeta(true);
+     close();renderDeck(from);toast("Moved to "+to.name)
+   }
+ })
+}
+
 
 function editCardModal(d, card, after, prefType) {
   const original=card&&stableStr(card);
@@ -2813,6 +2856,29 @@ function sizeFlip() {
 
 
 /* ---------- Learn: spaced repetition ---------- */
+function scheduled81(deck=null){
+  const {queue}=ReviewQueue.prepare(deck,{});
+  const primary=deck?"d:"+deck.id:"all";
+  const saved=session68(primary)||{restored:[],fl:[],fa:{},final:false};
+  const other=deck?["all"]:Object.keys(S.meta.sessions||{}).filter(k=>k.startsWith("d:"));
+  for(const k of other){
+    const alt=session68(k);
+    if(!saved.final&&alt&&!alt.final)for(const f of alt.restored)if(f._inst&&(!deck||f.deck.id===deck.id))saved.restored.push(f)
+  }
+  if(!saved.restored.length)return {queue};
+  const key=ReviewQueue.identity;
+  const pending=new Set(queue.map(key));
+  const seen=new Set(),restored=[];
+  for(const f of saved.restored){
+    const id=key(f);
+    if(seen.has(id)||(!pending.has(id)&&!f._inst&&!saved.final))continue;
+    if(!saved.final&&!pending.has(id)&&stOf(f)?.finished81===dayKey())continue;
+    seen.add(id);restored.push(f)
+  }
+  const more=queue.filter(f=>!seen.has(key(f)));
+  if(!restored.length)return {queue};
+  return {queue:[...restored,...more],saved:{...saved,final:saved.final&&!more.length}}
+}
 function startLearn(deck, opts = {}) {
   Object.assign(RV,{right:0,again:0,best:0,run:0,deckCache:{}}); 
   const startedAt=Date.now();
@@ -2868,12 +2934,29 @@ function startLearn(deck, opts = {}) {
     const f = queue[i], st = stOf(f);
     $("#fc").classList.add("on");const cue69=$(".prompt69 span");if(cue69)cue69.textContent="How well did you recall it?";
     $("#ctl").innerHTML = `<div class="grades">${[[1, "Again"], [2, "Hard"], [3, "Good"], [4, "Easy"]].map(([g, l]) => `<button class="g${g}" data-g="${g}" title="${{ 1: "Didn’t know it: try again in this session when possible.", 2: "Got it, but struggled: comes back once more this session. Small step forward.", 3: "Right, but not quick yet: done for today. Normal spacing.", 4: "Came instantly: done for today. Big step forward, and counts toward mastery." }[g]}"><b>${l}</b><small class="grade-hint">${["","Forgot","Struggled","Recalled","Instant"][g]}</small><kbd>${g}</kbd></button>`).join("")}</div>
-      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm ghost" id="whyB">${icon("brain")}Why?</button>${f.kind !== "occl" ? `<button class="btn sm ghost" id="teach">${icon("book")}Teach me this</button>` : ""}${typeof hookable === "function" && hookable(f) ? `<button class="btn sm ghost" id="hookB">${icon("brain")}Make a memory hook</button>` : ""}</div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm ghost" id="whyB">${icon("brain")}Why?</button>${f.kind !== "occl" ? `<button class="btn sm ghost" id="teach">${icon("book")}I guessed</button>` : ""}${typeof hookable === "function" && hookable(f) ? `<button class="btn sm ghost" id="hookB">${icon("brain")}Make a memory hook</button>` : ""}</div>
       `;
     $("#whyB").onclick = () => whyModal(f);
     $("#hookB") && ($("#hookB").onclick = () => hookModal({ title: f.kind === "field" ? `${f.q}: ${f.field}` : f.q, items: hookParts(f.a), ordered: /order|steps?|sequence|first|then/i.test(f.q + " " + (f.field || "")), method: "sentence", palace: "home" }, { fact: f, noPractice: true }));
-    $("#teach") && ($("#teach").onclick = () => { const sq = SESS[identity69(f)] = SESS[identity69(f)] || { first: !f._inst&&!ST.finalPhase, owe: 0 }; if (sq.first && !opts.cram && !opts.browse) { const pv = (S.srs[f.deck.id] || {})[f.key]; const wn = !pv && !seenNew.has(identity69(f)); recordReview(f.deck.id, f.key, 1, wn); if (wn) seenNew.add(identity69(f)); } sq.first = false; again++; (ST.forceIntro = ST.forceIntro || {})[identity69(f)] = 2; show(); });
-    $$(".grades button").forEach(b => b.onclick = () => grade(+b.dataset.g));
+    $$(".grades button").forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+    if($("#teach"))$("#teach").onclick=()=>{
+      if(!flipped)return;
+      const prompt=f.card.why||f.card.note||"Say what makes this answer fit. Which clue would help you recognize it next time?";
+      $("#ctl").innerHTML=`<div class="guess81"><strong>Connect the clue</strong><p>${esc(prompt)}</p><p class="small muted">This counts as Again. Try recalling it without the answer.</p><button class="btn primary" id="try81">Try it from memory</button><button class="btn ghost" id="cancel81">Back</button></div>`;
+      ST.onKey=null;$("#try81").focus();
+      $("#cancel81").onclick=()=>{flipped=false;ST.onKey=ST.reviewKey;flip()};
+      $("#try81").onclick=()=>{
+        const el=$("#fc");el.classList.remove("on");el.querySelector(".back").setAttribute("aria-hidden","true");el.querySelector(".face:not(.back)").removeAttribute("aria-hidden");
+        el.onclick=null;
+        $("#ctl").innerHTML=`<p class="coach">Recall it aloud, then check your answer.</p><button class="btn primary" id="reveal81">Check my recall</button>`;
+        $("#reveal81").focus();
+        $("#reveal81").onclick=()=>{
+          el.classList.add("on");el.querySelector(".back").removeAttribute("aria-hidden");el.querySelector(".face:not(.back)").setAttribute("aria-hidden","true");
+          $("#ctl").innerHTML=`<button id="guessed81" class="btn primary">${ST.finalPhase?"Review tomorrow":"Ask me again this session"}</button>`;
+          $("#guessed81").onclick=()=>grade(1);$("#guessed81").focus()
+        }
+      }
+    };
   }
   function grade(g) {
     const f = queue[i];
@@ -2892,15 +2975,18 @@ function startLearn(deck, opts = {}) {
     const sq = SESS[identity69(f)] = SESS[identity69(f)] || { first: !f._inst&&!ST.finalPhase, owe: 0 };
     sq.firstRating ??= g;
     if (ST.finalPhase && ST.finalSet && ST.finalSet.has(identity69(f))) { if (g === 1) sq.first = true; else stat("finalPass"); }
-    else if (sq.first && g >= 3 && !opts.browse && !opts.cram && !opts.queue && S.meta.settings.finalCheck !== false && !(ST.finalList = ST.finalList || []).some(x => identity69(x)===identity69(f))) { ST.finalList.push(f._base || f); (ST.finalAt = ST.finalAt || {})[identity69(f)] = i; }
-    if (opts.cram || opts.browse) recordQuiz(f, g > 1);
+    else if (sq.first && g >= 3 && !opts.browse && !opts.cram && !opts.queue && S.meta.settings.finalCheck === true && !(ST.finalList = ST.finalList || []).some(x => identity69(x)===identity69(f))) { ST.finalList.push(f._base || f); (ST.finalAt = ST.finalAt || {})[identity69(f)] = i; }
+    if (opts.cram || opts.browse) bumpHistory(false);
     else if (sq.first) { recordReview(f.deck.id, f.key, g, wasNew); if (wasNew) seenNew.add(identity69(f)); if (g === 1 && (stOf(f) || {}).l === 4) setTimeout(() => toast("That one’s a leech. Find it under Leeches in the deck to rewrite it."), 400); }
-    else recordQuiz(f, g > 2);
+    else bumpHistory(false);
     sq.first = false;
     const final=ST.finalPhase&&ST.finalSet?.has(identity69(f));
     const pending=ReviewQueue.repeat(queue,i,g,final);
     if(g===1){again++;if(!final)sq.agains=(sq.agains||0)+1}else good++;
     if(!final&&!pending)doneN++;
+    if(!opts.cram&&!opts.browse&&!pending&&stOf(f)){
+      stOf(f).finished81=dayKey();saveSrs(f.deck.id)
+    }
     i++; show();
   }
   function doUndo() {
@@ -2939,16 +3025,21 @@ function startLearn(deck, opts = {}) {
     setProg(1);
     const first=new Map(Object.entries(SESS).filter(([,s])=>s.firstRating).map(([k,s])=>[k,s.firstRating]));
     const missed=[...first.values()].filter(n=>n===1).length;
+    const rest81=scheduled81().queue.length;
     const seconds=Math.round((Date.now()-startedAt)/1000);
     const time=seconds<60?"Under a minute":plural(Math.round(seconds/60),"minute");
     ST.right.innerHTML = "";
     ST.stage.innerHTML = `<div class="results review-summary">
       ${first.size?ring(Math.round(100*(first.size-missed)/first.size)):""}
-      <h2>Session complete</h2>
+      <h2>${rest81?"Session complete":"Daily review complete"}</h2>
+      <p>${rest81?plural(rest81,"fact")+" left in today’s review":"You’re caught up for today."}</p>
       <p class="muted">${plural(total,"fact")} · ${time}</p>
       ${first.size?`<p>You recalled <b>${first.size-missed} of ${first.size}</b> on the first rating in this session.</p>`:""}
       <p class="small muted">${again?plural(again,"Again rating")+" including repeats. ":""}${opts.cram||opts.browse?"Extra practice is complete.":"Your ratings guide future reviews."}</p>
       <div class="row" style="justify-content:center">${undo.length ? `<button class="btn" id="un">${icon("undo")}Undo last</button>` : ""}<button class="btn primary" id="dn">Done</button></div></div>`;
+    if(rest81){
+      const resume=document.createElement("button");resume.className="btn primary";resume.textContent="Continue daily review";resume.onclick=()=>startLearn(null);$("#dn").before(resume)
+    }
     $("#dn").onclick = () => closeStudy(); $("#un") && ($("#un").onclick = doUndo);
   }
   ST.onKey = e => {
@@ -2959,15 +3050,15 @@ function startLearn(deck, opts = {}) {
   };
   ST.reviewKey = ST.onKey;
   /* only a plain daily review or a plain deck session resumes; exams, practice sets and every special session start fresh */
-  const special = Object.keys(opts || {}).some(k => k !== "title" && opts[k] != null && opts[k] !== false);
+  const special = Object.keys(opts || {}).some(k => k !== "title" && k !== "reverse" && opts[k] != null && opts[k] !== false);
   const sessKey = special ? null : (deck ? "d:" + deck.id : "all"); ST.sessKey = sessKey;
-  const saved68=session68(sessKey);
-  if(saved68){
-    const identity=q=>JSON.stringify([q.deck.id,(q._base||q).key]);
-    const have=new Set(saved68.restored.map(identity));
-    queue=[...saved68.restored,...(saved68.final?[]:queue.filter(q=>!have.has(identity(q))))];
-    total=new Set(queue.map(identity69)).size;ST.finalList=saved68.fl;ST.finalAt=saved68.fa;ST.resumed=true;
-    if(saved68.final){ST.finalDone=true;ST.finalPhase=true;ST.finalSet=new Set(queue.map(identity69))}
+  if(sessKey){
+    const next=scheduled81(deck);
+    queue=next.queue;total=queue.length;
+    if(next.saved){
+      ST.finalList=next.saved.fl;ST.finalAt=next.saved.fa;ST.resumed=true;
+      if(next.saved.final){ST.finalDone=true;ST.finalPhase=true;ST.finalSet=new Set(queue.map(identity69))}
+    }
   }
   if (!queue.length) {
     const practice=all.filter(f=>stOf(f)||eligibleNew(f)), available=practice.length;
@@ -4890,7 +4981,7 @@ function prepHomeHtml() {
   let due = 0, nw = 0; Object.values(S.decks).forEach(d => { const c = deckCounts(d); due += c.due; nw += c.nw; });
   const newToday = Math.min(nw, newLeftToday());
   const nl = nextLesson();
-  const reviewDone = due === 0 && (S.meta.history[today] || 0) > 0;
+  const reviewLeft81=scheduled81().queue.length,reviewDone = !reviewLeft81 && (S.meta.history[today] || 0) > 0;
   const lessonDone = p.lastDay === today;
   const startedUnits = UNITS.filter(u => LESSONS.some(l => l.unit === u.id && (p.lessons[l.id] || {}).read));
   const toolPool = [...new Set(LESSONS.filter(l => l.tool && (p.lessons[l.id] || {}).read).map(l => l.tool))];
@@ -4911,7 +5002,7 @@ function prepHomeHtml() {
       </div>
       <div class="plan">
         <h3 style="margin-bottom:10px">Today’s plan</h3>
-        ${item(reviewDone, "brain", "Daily review", due + newToday ? `${due} due${newToday ? `, ${newToday} new from your lessons` : ""}` : "Nothing due.", due + newToday ? "Start" : "", "planReview")}
+        ${item(reviewDone, "brain", "Daily review",reviewLeft81?plural(reviewLeft81,"fact")+" left":"Nothing due.",reviewLeft81?"Start":"","planReview")}
         ${item(lessonDone, "book", nl ? (lessonDone ? "Lesson done for today" : "Next lesson: " + nl.title) : "Every lesson passed", nl ? `${UNITS.find(u => u.id === nl.unit).name}, about ${nl.mins} minutes${lessonDone ? ". Keep going if you have time." : ""}` : "Keep reviewing to master them all.", nl ? (lessonDone ? "Another" : "Start") : "", "planLesson")}
         ${item(practiceDone, "target", "Practice: " + TOOL_NAMES[tool], startedUnits.length ? "Apply what you’ve learned." : "A quick warm-up.", "Go", "planTool")}
       </div>
@@ -5108,24 +5199,17 @@ function renderLessonSession(l,jumpToCheck){
     if(passedNow)unlockForLesson(l);
     if (passedNow && (l.unlock || []).length && (!r.unlocked||firstTime)) { const n = unlockLesson(l); if (n) toast(`${plural(n, "card")} added to your reviews`); }
 
-    const onward=passedNow?nextLesson():null;
+    const onward=passedNow?nextLesson(l):null;
     ST.right.innerHTML="";
     ST.el.scrollTop=0;ST.stage.innerHTML = `<div class="results">${ring(score)}<h2>${score===100?(retry?"Retake passed":"Checkpoint passed"):"Review your missed ideas"}</h2><p class="muted" style="max-width:44ch">${score<100?plural(missed.length,"question")+" missed on the first attempt. Practice retries don’t change your score.":("You answered every question correctly on this "+(retry?"retake.":"checkpoint."))}</p></div>
       ${!passedNow ? `<div class="panel unlock">Answer every question correctly on a fresh checkpoint to pass.</div>` : (l.unlock || []).length ? `<div class="panel unlock"><p class="small">${icon("check")} This lesson’s cards are in your daily review.</p></div>` : ""}
-      ${passedNow && l.explain ? `<div class="panel explain"><h3>Explain it back</h3><p class="small muted" style="margin:4px 0 10px">Write a sentence or two, then compare with the model answer.</p><p><b>${esc(l.explain[0])}</b></p><textarea class="input" id="exT" aria-label="Your explanation" rows="3" placeholder="In your own words…" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="btn sm primary" id="exC">Compare with a model answer</button></div><div id="exOut"></div></div>` : ""}
       ${missed.length?`<section class="panel missed75"><h3>Review before retrying</h3>${missed.map(q=>`<article><b>${escG(q.q)}</b><p>${escG(q.opts[q.a])}</p><p class="muted">${escG(q.why)}</p></article>`).join("")}</section>`:""}
-      ${l.terms.length?`<details class="panel terms75"><summary>Key terms · ${l.terms.length}</summary><dl class="facts">${l.terms.map(([t,d])=>`<dt>${escG(t)}</dt><dd>${escG(d)}</dd>`).join("")}</dl></details>`:""}
       ${onward&&onward.id!==l.id&&score===100?`<p class="next75">Up next · ${esc(onward.title)}</p>`:""}
       <div class="row" style="justify-content:center">
         ${score<100?'<button class="btn primary" id="retake">Retry checkpoint</button>':onward&&onward.id!==l.id?'<button class="btn primary" id="continue75">Next lesson</button>':passedNow&&l.tool?`<button class="btn primary" id="tool">${icon("target")}${esc(TOOL_NAMES[l.tool]||"Practice")}</button>`:""}
         <button class="btn" id="dn">Done</button>
       </div>${lessonSources77(l)}`;
     if($("#continue75"))$("#continue75").onclick=()=>startLesson(onward);
-    $("#exC") && ($("#exC").onclick = () => {
-      $("#exOut").innerHTML = `<div class="callout key" style="margin-top:10px"><b>Model answer</b><p>${escG(l.explain[1])}</p></div><p class="small" style="margin-top:10px">How did yours compare?</p><div class="row" style="margin-top:6px">${[["got", "Nailed it"], ["part", "Partly"], ["miss", "Missed it"]].map(([k, t]) => `<button class="btn sm" data-ex="${k}">${t}</button>`).join("")}</div>`;
-      $$("[data-ex]").forEach(b => b.onclick = () => { rec().explain = b.dataset.ex; saveMeta(); $("#exOut").insertAdjacentHTML("beforeend", `<p class="small muted" style="margin-top:8px">${b.dataset.ex === "got" ? "Great. That understanding will make the flashcards easy." : "Reread the model answer and the lesson’s key point. Explaining it again tomorrow will lock it in."}</p>`); $$("[data-ex]").forEach(x => x.disabled = true); });
-    });
-
     if($("#retake"))$("#retake").onclick=()=>{if(l.beats){l._ready=false;prepBootLesson(l)}quizRunner(l.quiz,"Checkpoint",finish)};
     $("#reread") && ($("#reread").onclick = () => { if (l.beats) return startBootcamp(l); i = 0; show(); });
     $("#tool") && ($("#tool").onclick = () => runTool(l.tool));
@@ -6106,8 +6190,8 @@ function gloss(html, seen, force) {
     const end = off + whole.length; const after = str.slice(end, end + 3);
     if (/;$/.test(pre) && /&[a-z#0-9]*$/.test(str.slice(Math.max(0, off - 8), off + 1))) return whole;
     let x = "";
-    if (expand && !seen.has(key) && !after.startsWith(" (") && !/^[\/\-–]/.test(after) && !str.toLowerCase().includes(g[0].split(" (")[0].toLowerCase())) x = `<span class="acx"> (${esc(g[0].split(" (or")[0])})</span>`;
-    seen.add(key);
+    if (expand && !seen.has(key) && !seen.has(g[0].toLowerCase()) && !after.startsWith(" (") && !/^[\/\-–]/.test(after) && !str.toLowerCase().includes(g[0].split(" (")[0].toLowerCase())) x = `<span class="acx"> (${esc(g[0].split(" (or")[0])})</span>`;
+    seen.add(key);seen.add(g[0].toLowerCase());
     return `${pre}<span class="ac" data-ac="${esc(key)}" tabindex="0" role="button" title="${esc(g[0])}">${m}</span>${x}`;
   });
 }
@@ -6507,6 +6591,13 @@ function playLessonSteps(l){
     ST.stage.innerHTML = `${lessonHead(l)}<div class="bootcard step77"><div class="context77">${figure}</div><div class="body77">${formatTeach(text)}</div></div>${notes79(l,i)}<div class="stepActions77">
       <div class="row"><button class="btn icon" id="bk" ${i ? "" : "disabled"} aria-label="Back">${icon("left")}</button><div class="spacer"></div><button class="btn primary" id="nx">Continue</button></div></div>`;
     mountTrail69(trail69,l,i,"Read");
+    if(i>0){
+      const restart=document.createElement("button");restart.className="btn ghost sm";restart.id="restart81";restart.textContent="Restart lesson";
+      restart.onclick=()=>confirmModal("Restart lesson?","Go back to step one. Your scores and unlocked cards stay saved.","Restart",()=>{
+        track.resumeId="";track.slips=0;track.activity68=Date.now();LESSON_SLIPS={id:l.id,n:0};saveMeta(true);startBootcamp(l)
+      });
+      ST.stage.querySelector(".active69").append(restart)
+    }
     if(canSkip){
     const skip=document.createElement("button");
     skip.className="btn ghost sm skip78";skip.textContent="Skip to checkpoint";
@@ -6584,14 +6675,42 @@ function playLessonSteps(l){
     setProg(1); ST.right.innerHTML = "";
     const r=track; r.walk79=walkKey79(l);r.read ||= Date.now();r.activity68=Date.now();r.resumeId="";r.slips=LESSON_SLIPS.n;if(!passed70(r))r.stepsDone=r.activity68;saveMeta(true);
     extendTrail79(trail69,l,beats.length,ST.stage.querySelector(":scope > .aids79"));
-    ST.stage.innerHTML = `<div class="results"><p class="coach good">All ${beats.length} steps complete.</p><h2>Ready for your checkpoint?</h2><p class="muted" style="max-width:42ch">${plural(l.quiz.length, "question")} mixing what you just practiced. Only first attempts count toward your score. Missed ideas return for practice.</p>
-      ${lessonRecap(l)}<div class="row" style="justify-content:center"><button class="btn primary" id="go">Start the checkpoint</button><button class="btn" id="again">Run through again</button></div></div>`;
-    ST.stage.prepend(trail69);bindRecap(l);lessonVisual77(l);
-    const screen=ST;
-    requestAnimationFrame(()=>{if(screen===ST&&trail69.isConnected)screen.el.scrollTop=trail69.offsetTop+trail69.offsetHeight-screen.el.querySelector(".study-top").offsetHeight});
-    $("#go").onclick = () => bootChallenge(l, () => startLesson(l, true));
-    $("#again").onclick = () => startBootcamp(l, true);
-    ST.onKey = e => { if (e.key === "Enter") $("#go").click(); };
+    const owner=ST;
+    const panels=document.createElement("div");
+    panels.innerHTML=lessonRecap(l);
+    const recap=panels.querySelector(".recap");
+    const points=[...(recap?.querySelectorAll("li")||[])];
+    const steps=[];
+    for(let j=0;j<points.length;j+=3){
+      steps.push(`<section class="recap review81"><h2>Key ideas</h2><ul>${points.slice(j,j+3).map(li=>li.outerHTML).join("")}</ul>${j+3>=points.length?recap.querySelector("#recapSave")?.outerHTML||"":""}</section>`)
+    }
+    recap?.remove();
+    if(panels.textContent.trim())steps.push(`<section class="review81"><h2>Explain it back</h2>${panels.innerHTML}</section>`);
+    owner.stage.replaceChildren(trail69);
+    let pos=0;
+    const next=()=>{
+      if(ST!==owner)return;
+      owner.stage.querySelector(".actions81")?.remove();
+      if(pos<steps.length){
+        owner.stage.insertAdjacentHTML("beforeend",steps[pos++]);
+        if(pos===1){lessonVisual77(l);const visual=owner.stage.querySelector(".visual77");if(visual)visual.open=true}
+        bindRecap(l);
+        owner.stage.insertAdjacentHTML("beforeend",`<div class="actions81"><button class="btn primary" id="nx">Continue</button></div>`);
+        $("#nx").onclick=next;
+      }else{
+        owner.stage.insertAdjacentHTML("beforeend",`<section class="actions81 checkpoint81"><h2>Checkpoint</h2><p>${plural(l.quiz.length,"question")} · First attempts count</p><button class="btn primary" id="go">Start checkpoint</button><button class="btn ghost" id="again">Restart lesson</button></section>`);
+        $("#go").onclick=()=>startLesson(l,true);
+        $("#again").onclick=()=>startBootcamp(l)
+      }
+      owner.onKey=e=>{
+        if(["Enter"," "].includes(e.key)&&!e.repeat&&!e.target.closest?.("button,summary,input,select,textarea,a")){
+          e.preventDefault();owner.stage.querySelector(".actions81 .primary")?.click()
+        }
+      };
+      requestAnimationFrame(()=>{if(ST===owner)owner.el.scrollTop=owner.el.scrollHeight})
+    };
+    next()
+
   }
   read();
 }
@@ -7682,7 +7801,7 @@ function startBench() {
   const next = () => {
     if (round >= N) { setProg(1); roundFinished78("bench");gstate("bench").plays++;saveMeta();statMax("benchBest", total); stat("benchSolved", 0); ST.stage.innerHTML = `<div class="results"><h2>${total} points</h2><p class="muted">Fewer tests and no wrong guesses earn more points. Best: ${Math.max(total, (S.meta.stats || {}).benchBest || 0)}.</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><button class="btn" id="dn">Done</button></div></div>`; $("#again").onclick = startBench; $("#dn").onclick = () => closeStudy(); return; }
     const p = rpick(sets); const [name, vals] = rpick(p.rows); const fields = p.fields.filter(f => !/Clinical/.test(f));
-    const shown = new Set([fields[0]]),order80=shuffle(p.rows.map(r=>r[0])); let pts = 100, solved = false;
+    const discarded81=new Set(),shown = new Set([fields[0]]),order80=shuffle(p.rows.map(r=>r[0])); let pts = 100, solved = false;
     const candidates = () => p.rows.filter(([, v]) => [...shown].every(f => norm(v[p.fields.indexOf(f)] || "—") === norm(vals[p.fields.indexOf(f)] || "—"))).map(r => r[0]);
     const draw = msg => {
       setProg(round / N); ST.right.innerHTML = `<span class="small muted">Unknown ${round + 1} of ${N} · ${total} pts</span>`;
@@ -7690,10 +7809,11 @@ function startBench() {
         <p class="small muted" style="margin-top:8px"><progress class="narrow80" max="${p.rows.length}" value="${p.rows.length-candidates().length+1}"></progress>${candidates().length} organism${candidates().length === 1 ? "" : "s"} still fit these results.</p></div>
         ${solved ? "" : `<p class="lbl">Run a test (−12 pts)</p><div class="palette">${fields.filter(f => !shown.has(f)).map(f => `<button class="pal" data-f="${esc(f)}">${esc(f)}</button>`).join("") || `<span class="small muted">No tests left.</span>`}</div>
         <p class="lbl" style="margin-top:12px">Identify it (wrong guess −25)</p><div class="opts two" id="opts">${order80.map((o, j) => `<button class="opt" data-o="${esc(o)}"><span>${escG(o)}</span></button>`).join("")}</div>`}<div id="fb">${msg || ""}</div>`;
+      for(const b of $$("#opts [data-o]"))if(discarded81.has(b.dataset.o)){b.disabled=true;b.classList.add("out81")}
       $$("[data-f]").forEach(b => b.onclick = () => { shown.add(b.dataset.f); pts = Math.max(10, pts - 12); draw(); });
       $$("#opts .opt").forEach(b => b.onclick = () => {
         if (b.dataset.o === name) { solved = true; total += pts; stat("benchSolved"); fields.forEach(f => shown.add(f)); draw(`<div class="feedback ok"><div style="flex:1">Correct: ${escG(name)} (+${pts})</div></div><div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn primary" id="nx">Next unknown</button></div>`); $("#nx").onclick = () => { round++; next(); }; }
-        else { pts = Math.max(10, pts - 25); logMistake({ src: "Bench unknown", q: "Identify the unknown: " + [...shown].map(f => f + " " + (vals[p.fields.indexOf(f)] || "n/a")).join("; "), yours: b.dataset.o, right: name, opts: p.rows.map(r => r[0]) }); b.disabled = true; b.classList.add("wrong"); toast("Not that one"); }
+        else { discarded81.add(b.dataset.o);pts = Math.max(10, pts - 25); logMistake({ src: "Bench unknown", q: "Identify the unknown: " + [...shown].map(f => f + " " + (vals[p.fields.indexOf(f)] || "n/a")).join("; "), yours: b.dataset.o, right: name, opts: p.rows.map(r => r[0]) }); b.disabled = true; b.classList.add("wrong"); toast("Not that one"); }
       });
     };
     draw();
@@ -8233,6 +8353,112 @@ function wait79(fn,ms){
  const id=setTimeout(()=>{if(ST===owner&&owner.el.isConnected)fn()},ms);
  owner.timers.push(id);
 }
+// Interaction layers reuse the round's original grading, feedback and replay.
+function cellKey81(g,name){
+ g.setAttribute("role","button");g.setAttribute("tabindex","0");g.setAttribute("aria-label",name);
+ g.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();g.onclick?.()}}
+}
+function play81(owner,id,opts,buttons,answer){
+ const stage=owner.stage,q=stage.querySelector(".qcard"),list=stage.querySelector("#opts");
+ const make=(p,label,fn)=>{
+   const b=document.createElement("button");b.className="btn sm";b.textContent=label;b.onclick=fn;p.append(b);return b
+ };
+ const row=(label="")=>{
+   const r=document.createElement("div");r.className="tools81";q.append(r);
+   if(label){const l=document.createElement("small");l.textContent=label;r.append(l)}
+   return r
+ };
+ const locked=()=>ST!==owner||list.classList.contains("locked");
+ const result=()=>{list.hidden=false;for(const b of buttons){b.hidden=false;b.classList.remove("out81")}
+   for(const b of q.querySelectorAll(".tools81 button"))b.disabled=true;
+   for(const el of q.querySelectorAll(".veil81"))el.classList.remove("veil81")
+ };
+ if(id==="critical"&&buttons.length===2){
+   const c=q.querySelector(".critcard")||q;
+   row("Swipe left for 1 or right for 2, or tap below.");
+   c.style.touchAction="pan-y";let start;
+   c.onpointerdown=e=>{if(locked())return;start=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};
+   c.onpointermove=e=>{if(start)c.style.transform=`translateX(${Math.min(38,Math.max(-38,e.clientX-start[0]))}px) rotate(${(e.clientX-start[0])/32}deg)`};
+   c.onpointercancel=()=>{start=null;c.style.transform=""};
+   c.onpointerup=e=>{if(!start)return;const x=e.clientX-start[0],y=e.clientY-start[1];c.onpointercancel();if(Math.abs(x)>48&&Math.abs(x)>Math.abs(y))answer(x>0?1:0)}
+ }
+ if(id==="abo"&&opts.every(x=>/^(A|B|AB|O)[+−]$/.test(x))){
+   list.hidden=true;
+   const picks=["",""],lines=[row("Group"),row("Rh")],send=make(lines[1],"Record",()=>answer(opts.indexOf(picks.join("")),picks.join("")));
+   send.disabled=true;
+   [["A","B","AB","O"],["+","−"]].forEach((set,j)=>set.forEach(t=>{
+     const b=make(lines[j],t,()=>{picks[j]=t;
+       for(const x of lines[j].querySelectorAll("button"))if(x!==send)x.setAttribute("aria-pressed",String(x===b));
+       send.disabled=!picks.every(Boolean);send.textContent="Record "+picks.join("")
+     });b.setAttribute("aria-pressed","false")
+   }));lines[1].append(send)
+ }
+ if(["gram","sediment"].includes(id)){
+   const svg=q.querySelector("svg.smear,svg.sedsvg");
+   if(svg){
+     const orig=svg.getAttribute("viewBox"),[x,y,w,h]=orig.split(/ +/).map(Number);
+     const r=row(id==="gram"?"Scan the stain":"Inspect the field");
+     for(const [name,j] of [["Left",0],["Center",1],["Right",2],["Full",3]])make(r,name,()=>{
+       svg.setAttribute("viewBox",j===3?orig:`${x+w*j/4} ${y+h/4} ${w/2} ${h/2}`);
+       for(const b of r.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.textContent===name))
+     })
+   }
+ }
+ if(["westgard","spep"].includes(id)){
+   const svg=q.querySelector(".lj,.g2-spep");
+   if(svg){
+     const probe=document.createElementNS(svg.namespaceURI,"line"),box=svg.viewBox.baseVal;
+     svg.append(probe);probe.setAttribute("stroke","#de653a");probe.setAttribute("stroke-width","2");probe.setAttribute("stroke-dasharray","4 3");
+     const input=document.createElement("input");input.type="range";input.value="50";
+     const label=id==="spep"?"Trace a peak":"Inspect a run";input.setAttribute("aria-label",label);
+     row(label).append(input);input.oninput=()=>{
+       const x=box.x+box.width*input.value/100;
+       for(const [key,val] of Object.entries({x1:x,x2:x,y1:box.y,y2:box.y+box.height}))probe.setAttribute(key,val)
+     };input.oninput()
+   }
+ }
+ if(id==="panel"){
+   const table=q.querySelector(".agpanel");
+   if(table){const r=row("Cross out candidates");
+     for(const th of [...table.rows[0].cells].slice(1,-1)){
+       const b=make(r,th.textContent,()=>{const on=b.getAttribute("aria-pressed")!=="true";
+         b.setAttribute("aria-pressed",String(on));
+         for(const tr of table.rows)tr.cells[th.cellIndex]?.classList.toggle("out81",on)
+       })
+     }
+   }
+ }
+ if(["fluids","coag","acidbase"].includes(id)){
+   const labs=[...q.querySelectorAll(".lp,.fp,.abgrid>div")];
+   if(labs.length>1){
+     const r=row(id==="fluids"?"Order the next result":id==="coag"?"Run the clotting tests":"Uncover the blood gas results");
+     for(const el of labs.slice(1)){
+       const label=el.querySelector("span")?.textContent||"Result";
+       el.classList.add("veil81");const b=make(r,label,()=>{el.classList.remove("veil81");b.disabled=true;if(!q.querySelector(".veil81"))r.remove()})
+     }
+   }
+ }
+ if(["anemia","flow","uacorr","abo"].includes(id)&&!list.hidden&&buttons.length>2){
+    const r=row(({anemia:"Narrow the differential",flow:"Prune branches",uacorr:"Rule out mismatches",abo:"Exclude incompatible choices"})[id]);
+    let pruning=false;
+    const b=make(r,"Rule out",()=>{pruning=!pruning;b.textContent=pruning?"Choose answer":"Rule out";b.setAttribute("aria-pressed",String(pruning))});
+    buttons.forEach((el,k)=>el.onclick=()=>{
+      if(locked())return;
+      if(!pruning)return answer(k);
+      el.classList.toggle("out81");
+      if(buttons.filter(t=>!t.classList.contains("out81")).length===1)b.click()
+    })
+ }
+ if(id==="xmatch"){
+   let pos=0;const r=row("Cycle through units");
+   const show=()=>buttons.forEach((b,k)=>b.hidden=k!==pos);
+   make(r,"Previous",()=>{pos=(pos+buttons.length-1)%buttons.length;show()});
+   make(r,"Next unit",()=>{pos=(pos+1)%buttons.length;show()});
+   make(r,"Compare all",()=>{buttons.forEach(b=>b.hidden=false)});show()
+ }
+ return result
+}
+
 function mcRounds(items,label,onEnd,need,practice=false){
  const owner=ST,id=owner.el.dataset.game||items[0]?.game||"game",sc=makeScorer(id);
  let i=0,score=0,lives=3,streak=0;
@@ -8280,10 +8506,12 @@ function mcRounds(items,label,onEnd,need,practice=false){
      owner.stage.querySelector(".ref79").classList.toggle("show",active)
    };
    const buttons=$$("#opts .opt",owner.stage);
-   function answer(k){
+   let reveal81;
+   function answer(k,custom){
      if(ST!==owner||done)return;
+     reveal81?.();
      done=true;clearInterval(timer);
-     const timeout=k<0,picked=timeout?"Time expired":opts[k],ok=!timeout&&picked===it.a,gain=sc.hit(ok);
+     const timeout=k<0&&!custom,picked=custom||(timeout?"Time expired":opts[k]),ok=!timeout&&picked===it.a,gain=sc.hit(ok);
      if(ok){score++;streak++}else{
        missed.push(it);if(!practice)lives--;streak=0;
        if(!practice)logMistake({src:label,game:it.game||id,q:it.mq||it.q,yours:picked,right:it.a,opts,why:it.why,html:it.html&&it.html.length<9000?it.html:undefined,vis:it.vis})
@@ -8296,6 +8524,7 @@ function mcRounds(items,label,onEnd,need,practice=false){
      const nx=$("#nx",owner.stage);nx.onclick=()=>{i++;next()};nx.focus({preventScroll:true});nx.scrollIntoView({block:"nearest"});
    }
    buttons.forEach((b,k)=>b.onclick=()=>answer(k));
+   if(!secs||id==="critical")reveal81=play81(owner,id,opts,buttons,answer);
    if(secs){
      const deadline=Date.now()+secs*1000,progress=owner.stage.querySelector(".clock79");
      timer=setInterval(()=>{
@@ -8303,7 +8532,7 @@ function mcRounds(items,label,onEnd,need,practice=false){
        progress.value=Math.max(0,(deadline-Date.now())/1000);if(!progress.value)answer(-1)
      },100);owner.timers.push(timer)
    }
-   owner.onKey=e=>{if(!done&&/^[1-9]$/.test(e.key))buttons[+e.key-1]?.click();else if(done&&e.key==="Enter")$("#nx",owner.stage)?.click()}
+   owner.onKey=e=>{if(!done&&/^[1-9]$/.test(e.key)&&!buttons[0].parentElement.hidden&&!buttons[+e.key-1]?.hidden)buttons[+e.key-1]?.click();else if(done&&e.key==="Enter")$("#nx",owner.stage)?.click()}
  }
  next()
 }
@@ -8635,7 +8864,7 @@ function startStudy(d) {
   const fs=practiceFacts(d);
   if(!fs.length)return startLearn(d);
   const hasBasic = fs.some(f => f.kind === "basic" && f.a);
-  const counts = { today: fs.filter(f=>isDue(stOf(f))).length+Math.min(newLeftToday(),fs.filter(f=>!stOf(f)).length), all: fs.filter(f => stOf(f) || eligibleNew(f)).length, star: fs.filter(f => f.card.star).length, still: fs.filter(f => { const s = stOf(f); return s && (isWeak(s) || (s.i || 0) < 3); }).length, fresh: fs.filter(f => !stOf(f) && eligibleNew(f)).length };
+  const counts = { today: scheduled81(d).queue.length, all: fs.filter(f => stOf(f) || eligibleNew(f)).length, star: fs.filter(f => f.card.star).length, still: fs.filter(f => { const s = stOf(f); return s && (isWeak(s) || (s.i || 0) < 3); }).length, fresh: fs.filter(f => !stOf(f) && eligibleNew(f)).length };
   if(!counts[pref.src])pref.src=counts.today?"today":"all";openStudy("Flashcards · " + d.name); setProg(0);
   const draw = () => {
     ST.stage.innerHTML = `<div class="panel"><p class="lbl" style="margin-bottom:8px">What to study</p><div class="choice">${[["all", "All cards", "Practice without changing review dates."], ["today", "Today’s cards", "Due reviews and new cards within your daily limit."], ["still", "Still learning", "Cards you’ve missed or that are early in learning."], ["star", "Starred", "Only cards you’ve starred."], ["fresh", "New only", "Start scheduling unseen cards, including any beyond today’s limit."]].filter(([k]) => counts[k]).map(([k, t, s]) => `<button class="choicebtn ${pref.src === k ? "on" : ""}" data-src="${k}" ${counts[k] ? "" : "disabled"}><b>${t} <span class="small muted">· ${counts[k]}</span></b><span class="small muted">${s}</span></button>`).join("")}</div></div>
@@ -8816,6 +9045,7 @@ startSmear = function (opts = {}) {
         $("#fb").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}"><div style="flex:1">${ok ? `Correct · +${p}` : "That was: " + esc(chosen ? C[chosen].n : "a different cell")}<span class="det"><b>${esc(C[target].n)}:</b> ${escG(C[target].h)}</span></div></div><div class="row" style="margin-top:10px"><div class="spacer"></div><button class="btn primary" id="nx">Next</button></div>`;
         $("#nx").onclick = () => { r++; round(); }; $("#nx").focus();
       };
+      if(mode==="find")gsAll.forEach((g,k)=>cellKey81(g,"Cell "+(k+1)));
       if (mode === "find") { let d = false; gsAll.forEach(g => g.onclick = () => { if (d) return; d = true; done(g.dataset.type === target, g.dataset.type); }); }
       else {
         gsAll.find(x => x.dataset.type === target).classList.add("ringed");
@@ -8898,7 +9128,8 @@ function buildPlan() {
   upcomingExams().forEach(ex => { const d = daysUntil(ex); if (d <= 2) add(1, { ic: "exam", t: `Cram for ${ex.name}`, s: d <= 0 ? "Exam is today. Hit your weakest facts first." : `In ${plural(d, "day")}. Your weakest facts first.`, btn: "Cram", fn: () => startLearn(null, { exam: ex.id, cram: true }) }); else if (d <= 14) add(3, { ic: "exam", t: `Prep for ${ex.name}`, s: `In ${d} days. Its cards come first in today’s review.`, btn: "Prep", fn: () => startLearn(null, { exam: ex.id }) }); });
   const pm = pastExams().find(e => daysUntil(e) >= -5 && !pms()[e.id]); if (pm) add(2, { ic: "exam", t: `Post-mortem: ${pm.name}`, s: "Log what hurt; LabDeck rebuilds it.", btn: "Log", fn: () => postMortemModal(pm, render) });
   lecturesSoon().forEach(x => { if (x.dd === 1) add(3, { ic: "book", t: `Before tomorrow’s lecture`, s: `${x.c.code}: ${x.u.name}`, btn: "Prepare", fn: () => startLecture(x.ci, x.ui) }); if (x.dd === 0 || x.dd === -1) add(2, { ic: "book", t: `Tonight: review ${x.dd === 0 ? "today’s" : "yesterday’s"} lecture`, s: `${x.c.code}: ${x.u.name}`, btn: "Review", fn: () => startLecture(x.ci, x.ui) }); });
-  if (due + newToday) add(2, { ic: "brain", t: "Daily review", s: `${due} due${newToday ? `, ${newToday} new` : ""}`, btn: "Start", fn: () => startLearn(null) });
+  const left81=scheduled81().queue.length;
+  if(left81)add(2,{ic:"brain",t:"Daily review",s:plural(left81,"fact")+" left",btn:"Start",fn:()=>startLearn(null)});
   else if (reviewed) add(9, { ic: "brain", t: "Daily review", s: `Done: ${reviewed} reviews today`, done: true });
   const nl = nextLesson();
   if (nl && (prepOn() || LESSONS.some(l => lessonState(l).passed))) add(D.lessons ? 6 : 3, { ic: "book", t: D.lessons ? "Keep going: next lesson" : "Next lesson", s: `${nl.title} · about ${nl.mins} min`, btn: "Start", fn: () => startLesson(nl), done: false });
@@ -8981,7 +9212,7 @@ function planCandidates() {
   upcomingExams().forEach(ex => { const d = daysUntil(ex); if (d <= 2) out.push({ id: "cram:" + ex.id, pri: 1 }); else if (d <= 14) out.push({ id: "exam:" + ex.id, pri: 2 }); });
   const pm = pastExams().find(e => daysUntil(e) >= -5 && !pms()[e.id]); if (pm) out.push({ id: "pm:" + pm.id, pri: 2 });
   lecturesSoon().forEach(x => { if (x.dd === 1) out.push({ id: `lprep:${x.ci}|${x.ui}`, pri: 3 }); if (x.dd === 0 || x.dd === -1) out.push({ id: `lrev:${x.ci}|${x.ui}`, pri: 2 }); });
-  if (due + newToday) out.push({ id: "review", pri: 2, n0: due + newToday });
+  const remaining81=scheduled81().queue.length;if(remaining81)out.push({id:"review",pri:2,n0:remaining81});
   out.push({ id: "goal", pri: 3 });
   if (prepOn() && nextLesson()) out.push({ id: "lessons", pri: 3, n: paceLessonsToday() });
   else if (nextLesson()) out.push({ id: "lessons", pri: 4, n: 1 });
@@ -9011,7 +9242,10 @@ function planView(it) {
   const lect = ref && ref.includes("|") ? lecturesSoon().concat([]).find(x => `${x.ci}|${x.ui}` === ref) : null;
   let decks = Object.values(S.decks).filter(x => !x.hidden), due = 0; decks.forEach(d => due += deckCounts(d).due);
   switch (kind) {
-    case "review": return { ic: "brain", t: "Clear today’s reviews", s: due ? `${due} still due` : `${reviewed} reviewed`, done: due === 0 && (reviewed > 0 || !decks.some(d=>deckCounts(d).nw&&newLeftToday())), prog: Math.min(1, reviewed / Math.max(1, it.n0 || 1)), btn: "Review", fn: () => startLearn(null) };
+    case "review": {
+      const left=scheduled81().queue.length;
+      return {ic:"brain",t:"Today’s review",s:left?plural(left,"fact")+" left":"Caught up",done:!left,prog:reviewed/Math.max(1,reviewed+left),btn:"Review",fn:()=>startLearn(null)}
+    }
     case "goal": return { ic: "target", t: `Hit your daily goal of ${GOAL()}`, s: `${Math.min(reviewed, GOAL())} of ${GOAL()} answers`, done: reviewed >= GOAL(), prog: Math.min(1, reviewed / GOAL()), btn: due ? "Review" : "Practice", fn: () => due ? startLearn(null) : startMixed() };
     case "lessons": { const n = it.n || 1, got = D.lessons || 0, nl = nextLesson(); return { ic: "book", t: n > 1 ? `Complete ${n} lessons` : "Complete a lesson", s: nl ? `Next: ${nl.title}` : "All lessons done", done: got >= n||!nl, prog: Math.min(1, got / n), btn: "Start", fn: () => nl && startLesson(nl) }; }
     case "weak": return { ic: "target", t: "Drill your weak spots", s: "Facts you keep missing", done: (D.weak || 0) >= 1, btn: "Drill", fn: () => startLearn(null, { weak: true }) };
@@ -9470,7 +9704,15 @@ function dragOrder(items, onDone) {
     ST.stage.innerHTML = `<div class="qcard"><div class="qtext" style="font-size:1.1rem">Load the rack in order of draw</div><p class="small muted">Drag tubes into the rack, or tap a tube to place it in the next open slot. Tap a racked tube to take it back.</p></div>
       <div class="rack2" id="rack">${slots.map((t, k) => `<div class="slot ${t ? "full" : ""} ${checked && t ? (k === 0 || slots[k - 1].rank <= t.rank ? "right" : "wrong") : ""}" data-slot="${k}">${t ? `<div class="tubeitem" data-from="slot" data-k="${k}">${bigTube(t)}<small>${esc(t.short || t.name)}</small></div>` : `<span class="slotn">${k + 1}</span>`}${checked && t ? `<span class="rankn" title="Draw position">${t.rank}</span>` : ""}</div>`).join("")}</div>
       <div class="tray" id="tray">${tray.map((t, k) => `<div class="tubeitem" data-from="tray" data-k="${k}">${bigTube(t)}<small>${esc(t.short || t.name)}</small></div>`).join("") || `<span class="small muted">All tubes racked.</span>`}</div><div id="fb"></div>`;
-    if (!checked) bind();
+    if (!checked){
+      bind();
+      const empty=$("#rack .slot:not(.full)");
+      if(empty)empty.classList.add("next81");
+      if(tray.length<items.length){
+        $("#tray").insertAdjacentHTML("afterend",'<button class="btn sm" id="clear81">Empty rack</button>');
+        $("#clear81").onclick=()=>{tray.push(...slots.filter(Boolean));slots.fill(null);draw()}
+      }
+    }
     if (!tray.length && !checked) { $("#fb").innerHTML = `<button class="btn primary" id="chk" style="width:100%">Check my rack</button>`; $("#chk").onclick = () => { checked = true; draw(); result(); }; }
   };
   const place = (t, k) => { if (k == null) k = slots.findIndex(x => !x); if (k < 0) return; if (slots[k]) tray.push(slots[k]); slots[k] = t; };
@@ -10085,7 +10327,6 @@ const playSorted = list => list.slice().sort((a, b) => (a[3] && !gameUnlocked(a[
 document.addEventListener("click", e => { const b = e.target.closest("[data-relock]"); if (!b) return; const id = b.dataset.relock; setOverride(id, false); toast(`${GAME_NAMES[id] || "Game"} relocked until you pass its lesson`); if (ST && ST.el) closeStudy(true); render(); });
 
 /* ===================== Targets: an honest reviews bar ===================== */
-{ const pv = planView; planView = function (it) { const v = pv(it); if (v && it.id === "review") { const k = dayKey(); const rev = (S.meta.history || {})[k] || 0; let due = 0; Object.values(S.decks).forEach(d => due += deckCounts(d).due); v.prog = rev + due ? rev / (rev + due) : 1; } return v; }; }
 
 /* ===================== Journal: never show a picture question without its picture ===================== */
 journalVisible = function () { return (S.meta.journal || []).filter(x => !x.watch && !(x.q === "Image question" && !x.img)); };
@@ -10932,12 +11173,11 @@ function mixedOrder() {
   while (streams.some(x => x.q.length) && guard++ < 2000) { let moved = false; for (const st of streams) if (st.q.length && n >= st.s) { out.push(st.q.shift()); n++; moved = true; } if (!moved) n++; }
   const seen = new Set(out.map(l => l.id)); return [...out, ...pathOrder().filter(l => !seen.has(l.id))];
 }
-function lessonSeq(){return prep().order === "program" ? mixedOrder() : pathOrder()}
-function nextLesson(){
- const seq=lessonSeq(), records=prep().lessons;
- const inFlight=seq.filter(x=>{const r=records[x.id];return r&&!passed70(r)&&(r.resumeId||Number(r.stepsDone)>1e12||r.attempt70)});
- return inFlight.sort((a,b)=>(records[b.id].activity68||0)-(records[a.id].activity68||0))[0]||seq.find(l=>!lessonState(l).passed);
-};
+function lessonSeq(){return prepOn()&&prep().order === "program" ? mixedOrder() : pathOrder()}
+function nextLesson(after){
+ const seq=lessonSeq(),pos=after?seq.findIndex(l=>l.id===after.id):-1;
+ return seq.slice(pos+1).find(l=>!lessonState(l).passed)||seq.find(l=>!lessonState(l).passed)
+}
 /* one-time: everyone starts on course-by-course, matching Your path */
 { const om = migrateJournal; migrateJournal = function () { om(); if (!S.meta.v29order) { prep().order = "course"; S.meta.v29order = 1; saveMeta(true); } }; }
 /* ================= v23 design system: JS pieces ================= */
@@ -12193,7 +12433,6 @@ const revToday = () => (S.meta.history || {})[dayKey()] || 0;
 function taskCounts() { try { const vs = todayPlan().map(planView).filter(Boolean); return [vs.filter(v => v.done).length, vs.length]; } catch { return [0, 0]; } }
 { const pv = planView; planView = function (it) { const v = pv(it); if (!v || !it) return v; const goal = GOAL(), r = revToday();
     if (it.id === "goal") { v.s = `${Math.min(r, goal)} of ${goal} reviews today`; v.prog = Math.min(1, r / goal); v.done = r >= goal; }
-    if ((it.id === "review" || it.id === "reviews") && !v.done) { let due = 0; Object.values(S.decks).filter(d => !d.hidden).forEach(d => due += deckCounts(d).due); v.s = due ? `${due} due card${due === 1 ? "" : "s"} left` : "Start with new cards";if(!due)v.prog=0; }
     return v; }; }
 
 
@@ -12963,7 +13202,7 @@ document.addEventListener("mouseover", e => { const t = e.target.closest(".cab-t
     B("gloss50", "l", "📚", "Lexicon", "Add 50 terms to your glossary", 50, () => Object.values(S.meta.glossUser || {}).filter(x => x && !x.deleted).length),
     B("hooks20", "m", "🪝", "Hook collector", "Make 20 memory hooks", 20, () => (S.meta.hooks || []).filter(h => !h.del && !h.starter).length),
     B("form10", "l", "📐", "Formula fan", "Add 10 of your own formulas", 10, () => (S.meta.formulasUser || []).filter(f => !f.del).length),
-    B("teach10", "l", "🧑‍🏫", "Teach me", "Use “Teach me this” 10 times", 10, () => sv("teachUse"))
+    B("teach10", "l", "🧑‍🏫", "Teach me", "Use “I guessed” 10 times", 10, () => sv("teachUse"))
   ); }
 { const fl = startFirstLook; startFirstLook = function (d) { const out = fl(d); try { new MutationObserver((m, o) => { if (ST.stage && ST.stage.querySelector("#flDone") && !ST.stage.dataset.flc) { ST.stage.dataset.flc = 1; stat("flBatches"); } }).observe(ST.stage, { childList: true }); } catch { } return out; }; }
 document.addEventListener("click", e => { if (e.target.closest("#teach")) stat("teachUse"); }, true);
@@ -13486,7 +13725,7 @@ function organizeSettings() {
   findSettings69(wrap);
   /* extra study options, in the Study & sound panel */
   const sv = document.getElementById("svBox"); if (sv && !sv.querySelector("#swFinal")) { const list = sv.querySelector(".sw-list"); const sw = (id, on, t, s) => `<label class="sw-row"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" class="ios-sw" id="${id}" ${on ? "checked" : ""}></label>`;
-    list.insertAdjacentHTML("afterbegin", sw("swIntro", S.meta.settings.introNew !== false, "Type-to-learn for new cards", "New cards start with a quick round where you type the definition while looking at it.") + sw("swFinal", S.meta.settings.finalCheck !== false, "Final check", "In longer sessions, a few cards you got right early come back once at the end.") + sw("swSlip", S.meta.settings.slipping !== false, "Extra help for stubborn cards", "Cards you’ve missed 3+ times, including last time, get a quick typing round."));
+    list.insertAdjacentHTML("afterbegin", sw("swIntro", S.meta.settings.introNew !== false, "Type-to-learn for new cards", "New cards start with a quick round where you type the definition while looking at it.") + sw("swFinal", S.meta.settings.finalCheck === true, "Final check", "In longer sessions, a few cards you got right early come back once at the end.") + sw("swSlip", S.meta.settings.slipping !== false, "Extra help for stubborn cards", "Cards you’ve missed 3+ times, including last time, get a quick typing round."));
     $("#swIntro").onchange = e => { S.meta.settings.introNew = e.target.checked; saveMeta(true); }; $("#swFinal").onchange = e => { S.meta.settings.finalCheck = e.target.checked; saveMeta(true); }; $("#swSlip").onchange = e => { S.meta.settings.slipping = e.target.checked; saveMeta(true); };
     const h = sv.querySelector("h3"); if (h) h.textContent = "Study options"; }
   /* tidy up cards that earlier versions added automatically from lesson recaps */
@@ -13547,8 +13786,8 @@ function diffRound(types, n, timed) {
         <div class="g2-pad">${keys.map(([k, n]) => `<button class="g2-key" data-t="${k}"><span class="g2-kn">${n}</span><b>${WBC[k].name}</b><span class="g2-cnt">${counts[k]}</span></button>`).join("")}</div><div id="gFb" class="g2-fb"></div></div>`;
       if (timed) { const upd = () => { const left = Math.max(0, timed - Math.round((Date.now() - t0) / 1000)); const e = $("#gTim"); if (e) e.textContent = `${left}s`; if (!left) end(); }; clearInterval(tick); tick = setInterval(upd, 250); ST.timers.push(tick);upd(); }
       let answered = false;
-      const pickT = k => { if (answered) return; answered = true; counts[k]++; const ok = k === t; sc.hit(ok); if (ok) score++; else logMistake({ q: "Identify this white cell", right: WBC[t].name, src: "Cell counter" });
-        const b = ST.stage.querySelector(`[data-t="${k}"]`); b.classList.add(ok ? "hit" : "miss"); b.querySelector(".g2-cnt").textContent = counts[k];
+      const pickT = k => { if (answered) return; answered = true; counts[t]++; const ok = k === t; sc.hit(ok); if (ok) score++; else logMistake({ q: "Identify this white cell", right: WBC[t].name, src: "Cell counter" });
+        const b = ST.stage.querySelector(`[data-t="${k}"]`); b.classList.add(ok ? "hit" : "miss"); ST.stage.querySelector('[data-t="'+t+'"] .g2-cnt').textContent=counts[t];
         if (!ok) ST.stage.querySelector(`[data-t="${t}"]`).classList.add("hit");
         $("#gFb").innerHTML = ok ? `<span class="ok">✓ ${WBC[t].name}</span>` : `<span class="no">That was a ${WBC[t].name.toLowerCase()}.</span> <span class="muted">${WBC[t].why}</span>`;
         if(ok||timed)wait79(()=>{if(!ended)next()},ok?380:1500);else pauseForReview79(next); };
@@ -13590,8 +13829,11 @@ function hemoRound(mode) {
         <svg viewBox="-14 -14 228 228" class="g2-grid"><rect x="0" y="0" width="200" height="200" fill="#FBF7EE"/>${[50, 100, 150].map(v => `<line x1="${v}" y1="0" x2="${v}" y2="200" class="g2-gl"/><line x1="0" y1="${v}" x2="200" y2="${v}" class="g2-gl"/>`).join("")}<rect x="0" y="0" width="200" height="200" fill="none" class="g2-gb"/>${mode === 2 ? `<line x1="0" y1="0" x2="200" y2="0" class="g2-in"/><line x1="0" y1="0" x2="0" y2="200" class="g2-in"/><line x1="0" y1="200" x2="200" y2="200" class="g2-out"/><line x1="200" y1="0" x2="200" y2="200" class="g2-out"/>` : ""}
         ${cells.map((c, k) => `<g class="g2-c" data-k="${k}"><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="12" fill="transparent"/><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="6.5" class="g2-cd"/><circle cx="${(c.x - 1.8).toFixed(1)}" cy="${(c.y - 1.8).toFixed(1)}" r="2.2" fill="#fff" opacity=".5"/></g>`).join("")}</svg>
         <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px"><span class="g2-tally">Counted: <b id="gCnt">0</b></span><button class="btn primary" id="gChk">Done counting</button></div><div id="gFb" class="g2-fb"></div></div>`;
+        $("#gChk").insertAdjacentHTML("beforebegin",'<button class="btn sm" id="reset81">Recount</button>');
+        $("#reset81").onclick=()=>{marked.clear();$$(".g2-c").forEach(g=>g.classList.remove("on"));$("#gCnt").textContent=0};
+        $$(".g2-c").forEach((g,k)=>cellKey81(g,"Cell "+(k+1)));
       $$(".g2-c").forEach(g => g.onclick = () => { const k = +g.dataset.k; marked.has(k) ? marked.delete(k) : marked.add(k); g.classList.toggle("on", marked.has(k)); $("#gCnt").textContent = marked.size; });
-      $("#gChk").onclick = () => { const okSet = cells.map((c, k) => counts(c) ? k : null).filter(k => k != null); const exact = okSet.length === marked.size && okSet.every(k => marked.has(k)); const ok = exact || (mode === 1 && marked.size === truth);
+      $("#gChk").onclick = () => { $("#reset81").disabled=true;const okSet = cells.map((c, k) => counts(c) ? k : null).filter(k => k != null); const exact = okSet.length === marked.size && okSet.every(k => marked.has(k)); const ok = exact || (mode === 1 && marked.size === truth);
         sc.hit(ok); if (ok) score++; else logMistake({ q: mode === 1 ? "Hemocytometer: count the large square" : "Hemocytometer border rule", right: `${truth} cells`, src: "Hemocytometer" });
         $$(".g2-c").forEach(g => { const k = +g.dataset.k; const should = counts(cells[k]); g.classList.add(should ? "should" : "shouldnt"); });
         $("#gFb").innerHTML = ok ? `<span class="ok">✓ ${truth} cells</span>` : `<span class="no">The count is ${truth}.</span> <span class="muted">${mode === 2 ? "Green = counts, gray = touches the bottom or right line." : ""}</span>`; $("#gChk").textContent = "Next"; $("#gChk").onclick = next; };
@@ -13630,6 +13872,7 @@ function sortRound(level) {
         $("#gFb").innerHTML = (ok ? `<span class="ok">✓ ${SORT_BINS[it.b][0]}</span>` : `<span class="no">${SORT_BINS[it.b][0]}.</span>`) + (it.why ? ` <span class="muted">${esc(it.why)}</span>` : "");
         if(ok&&!it.why)wait79(next,450);else pauseForReview79(next); };
       const bins80=$$(".g2-bin",ST.stage);
+      bins80.forEach((b,j)=>b.insertAdjacentHTML("afterbegin","<kbd>"+(j+1)+"</kbd>"));
       bins80.forEach((x,i)=>{x.onclick=()=>drop(x.dataset.b);x.setAttribute("aria-keyshortcuts",String(i+1));x.title="Key "+(i+1)});
       ST.onKey=e=>{if(!answered&&/^[1-9]$/.test(e.key))bins80[+e.key-1]?.click()};
       /* drag with mouse or finger */
@@ -13661,6 +13904,8 @@ function dilRound(level) {
         const draw = () => { $("#gTube").innerHTML = dilTube(s, d, Math.max(1000, total)); $("#gVals").innerHTML = `<span>Sample <b>${s} µL</b></span><span>Diluent <b>${d} µL</b></span><span>Total <b>${s + d} µL</b></span><span>Ratio <b>${s ? `1:${+((s + d) / s).toFixed(2)}` : "–"}</b></span>`; };
         ST.stage.innerHTML = `<div class="g2-dil"><div class="qcard"><div class="kicker">Make a dilution</div><div class="qtext">Make <b>${total} µL</b> of a <b>1:${ratio}</b> dilution.</div></div>
           <div class="g2-bench"><div id="gTube" class="g2-tubewrap"></div><div class="g2-ctrls"><label>Sample <span class="g2-step"><button data-v="s" data-d="-10">−</button><input type="range" id="gS" min="0" max="${total}" step="10" value="0"><button data-v="s" data-d="10">+</button></span></label><label>Diluent <span class="g2-step"><button data-v="d" data-d="-10">−</button><input type="range" id="gD" min="0" max="${total}" step="10" value="0"><button data-v="d" data-d="10">+</button></span></label><div class="g2-vals" id="gVals"></div><button class="btn primary" id="gChk">Check</button></div></div><div id="gFb" class="g2-fb"></div></div>`;
+        $("#gD").closest("label").insertAdjacentHTML("afterend",'<button class="btn sm" id="fill81">Fill to volume</button>');
+        $("#fill81").onclick=()=>{d=total-s;$("#gD").value=d;draw()};
         $("#gS").oninput = e => { s = +e.target.value; draw(); }; $("#gD").oninput = e => { d = +e.target.value; draw(); };
         $$(".g2-step button").forEach(b => b.onclick = () => { if (b.dataset.v === "s") { s = Math.max(0, Math.min(total, s + +b.dataset.d)); $("#gS").value = s; } else { d = Math.max(0, Math.min(total, d + +b.dataset.d)); $("#gD").value = d; } draw(); });
         $("#gChk").onclick = () => { const ok = s === need && s + d === total; sc.hit(ok); if (ok) score++; else logMistake({ q: `Make ${total} µL of a 1:${ratio} dilution`, right: `${need} µL sample + ${total - need} µL diluent`, src: "Dilution bench" });
@@ -13721,6 +13966,12 @@ function mmRound(set, n, timed) {
       if(found<n)owner.stage.querySelector(".results h2")?.insertAdjacentHTML("afterend",`<p>Time’s up · ${found} of ${n} pairs matched</p>`)
     };
     if (timed) { tick = setInterval(() => { const left = Math.max(0, timed - Math.round((Date.now() - t0) / 1000)); const e = $("#mmT"); if (e) e.innerHTML = `Time <b>${left}s</b>`; if (!left) end(); }, 250);owner.timers.push(tick); }
+    const grid=owner.stage.querySelector(".g2-mm-grid");
+    grid.onkeydown=e=>{
+      const jump={ArrowLeft:-1,ArrowRight:1,ArrowUp:-Number(grid.style.getPropertyValue("--cols")),ArrowDown:Number(grid.style.getPropertyValue("--cols"))}[e.key];
+      if(!jump)return;e.preventDefault();
+      const all=[...grid.children];let k=all.indexOf(e.target)+jump;while(all[k]?.disabled)k+=jump;all[k]?.focus()
+    };
     $$(".g2-card").forEach(b => b.onclick = () => { if (lock || b.classList.contains("up") || b.classList.contains("done")) return; b.classList.add("up"); b.setAttribute("aria-label",cards[+b.dataset.i].t);open.push(b);
       if (open.length === 2) { lock = true; const [x, y] = open.map(e => cards[+e.dataset.i]);
         if (x.k === y.k) { sc.hit(true);found++;if(found===n)clearInterval(tick);
@@ -13759,6 +14010,9 @@ function procRound(level) {
       const draw = (mark) => { ST.stage.innerHTML = `<div class="g2-proc"><div class="qcard"><div class="kicker">Put it in order</div><div class="qtext">${esc(name)}</div><p class="small muted" style="margin:4px 0 0">Drag a step by its handle, or use the arrows.</p></div><ol class="g2-steps" id="gSteps">${order.map((k, pos) => `<li class="g2-step ${mark ? (k === pos ? "ok" : "no") : ""}" data-k="${k}"><span class="g2-n">${pos + 1}</span><span class="g2-t">${esc(steps[k])}</span>${mark ? "" : `<span class="g2-mv"><button class="g2-ar" data-d="-1" aria-label="Move up">▲</button><button class="g2-ar" data-d="1" aria-label="Move down">▼</button></span><span class="g2-grip" aria-label="Drag to reorder">⋮⋮</span>`}</li>`).join("")}</ol><button class="btn primary" id="gChk">${mark ? "Next" : "Check order"}</button><div id="gFb" class="g2-fb"></div></div>`;
         const list = $("#gSteps"); const sync = () => { order = $$(".g2-step", list).map(li => +li.dataset.k); $$(".g2-step", list).forEach((li, p) => li.querySelector(".g2-n").textContent = p + 1); };
         if (!mark) {
+          const start81=order.slice();
+          list.insertAdjacentHTML("afterend",'<button id="undo81" class="btn sm">Reset order</button>');
+          $("#undo81").onclick=()=>{order=start81.slice();draw()};
           $$(".g2-ar", list).forEach(b => b.onclick = e => { e.stopPropagation(); const li = b.closest(".g2-step"); const d = +b.dataset.d; if (d < 0 && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling); else if (d > 0 && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li); li.classList.add("bump"); setTimeout(() => li.classList.remove("bump"), 200); sync(); });
           $$(".g2-grip", list).forEach(g => g.addEventListener("pointerdown", e => { e.preventDefault(); const li = g.closest(".g2-step"); li.classList.add("drag"); document.body.classList.add("g2-dragging");
             /* track the pointer on the whole page: moving the step in the list can’t interrupt the drag */
@@ -13793,6 +14047,10 @@ function termRound(minL, maxL) {
         <div class="row" style="justify-content:center;gap:8px"><button class="btn sm" id="gBk" ${over ? "disabled" : ""}>⌫ Back</button><button class="btn sm" id="gHint" ${over ? "disabled" : ""}>Hint</button>${over ? `<button class="btn primary" id="gNx">Next</button>` : ""}</div><div id="gFb" class="g2-fb"></div></div>`;
         $$(".g2-tile").forEach(b => b.onclick = () => add(letters[+b.dataset.i]));
         $("#gBk").onclick = () => { typed.pop(); draw(); };
+        if(!over){
+          $("#gHint").insertAdjacentHTML("beforebegin",'<button class="btn sm" id="mix81">Shuffle</button>');
+          $("#mix81").onclick=()=>{const next=shuffle(letters.slice());letters.splice(0,letters.length,...next);draw()}
+        }
         if(!over)$$(".g2-slot.f",ST.stage).forEach((slot,k)=>{
           slot.title="Remove "+typed[k].ch;slot.tabIndex=0;slot.setAttribute("role","button");slot.setAttribute("aria-label",slot.title);
           slot.onclick=()=>{typed.splice(k,1);draw()};
@@ -13884,7 +14142,7 @@ function labelRound79(level){
      const toggle=!selected(b);
      if(level===1)buttons.forEach(x=>x.setAttribute("aria-pressed","false"));
      b.setAttribute("aria-pressed",String(toggle));
-     submit.textContent=buttons.some(selected)?"Check selection":"All fields match"
+     submit.textContent=buttons.some(selected)?"Check selection ("+buttons.filter(selected).length+")":"All fields match"
    });
    submit.onclick=()=>{
      if(checked){index++;draw();return}
@@ -14410,6 +14668,8 @@ function recallSentences(sentences) {
 const BEAT_NOTES = new Map();
 function formatTeach(raw, mode = "read") {
   const seen = new Set();
+  const plain=raw.replace(/[{}*]/g,"").toLowerCase();
+  for(const k of Object.keys(GLOSS))if(GLOSS[k]?.[0]&&plain.includes(GLOSS[k][0].split(" (")[0].toLowerCase()))seen.add(k);
   const R = str => str.split(/(\{\{.+?\}\})/).map(part => { const m = part.match(/^\{\{(.+)\}\}$/); if (m) return mode === "recall" ? blankInputs(m[1]) : gloss(esc(m[1]), seen, true); return gloss(esc(part), seen, true); }).join("");
   const sentences = splitSent(raw.replace(/\*\*([^*]+)\*\*(?=\w)/g,"$1 ").replace(/\*\*([^*]+)\*\*/g,"$1"));
   const sents = mode === "recall" ? recallSentences(sentences) : sentences;

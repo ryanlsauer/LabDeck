@@ -1,6 +1,6 @@
 # LabDeck | Design and development guide
 
-**Current handoff · v75.5 · December 30, 2026**
+**Current handoff · v75.6 · December 31, 2026**
 
 LabDeck helps Medical Laboratory Science students learn a concept, recall it, apply it, and remember it on the bench. It is organized around the Sentara RMH program. A learner opening the app between classes should see a useful next step and be able to start in one action.
 
@@ -25,8 +25,8 @@ If the request is for a plan or review only, stop before changing files. For an 
 
 ### Home and navigation
 
-- Lead with the next actionable unfinished item from **Today’s plan**. The banner, its button and the task list must agree. Drop the standalone Today heading. Rotate local lab artwork when the task or study phase changes, or on a new visit. Keep the artwork steady through background updates.
-- Show **Daily goals** above **Today’s plan**. On a phone, both come before Modules, Decks and Lab tools. Keep every task visible with a subtle progress bar. Pending items have plain icons. Completed items get green checks, a completion label, and move to the bottom. Keep them visible for the day.
+- Lead with the next actionable unfinished item from **Today’s plan**. The banner, its button and the task list must agree. Drop the standalone Today heading. Rotate local lab artwork when the task or study phase changes, or on a new visit. Keep the artwork steady through background updates. Follow the v75.5 scientific close-ups. Prefer irregular cell outlines, warm stain colors and fine texture. Avoid cartoon characters, mascots and generic corporate illustrations. Keep one task-specific action in the hero.
+- Show **Daily goals** above **Today’s plan**. On a phone, both come before Modules, Decks and Lab tools. Show every task with a small completed count. Omit the progress bar. When a goal ring fills, show a permanent check for the day and a brief confetti burst once. Respect reduced motion. Pending items have plain icons. Completed items get green checks, a completion label, and move to the bottom. Keep them visible for the day.
 - Use one **Study setup** in Program and Settings. Changes should gently affect Home. Keep due reviews and time-sensitive commitments prominent. Switching phases preserves decks, exam dates, history and scores.
 - Keep the same main destinations on desktop and mobile. Search should supplement visible navigation. Include Lab shift and other useful practice destinations in Lab tools. Search results must honor lesson and game prerequisites.
 - The tour should show actual tasks in the current interface and be easy to leave. Keep policy, security, notices and license text inside the app. No links from the app to the repository.
@@ -39,10 +39,16 @@ If the request is for a plan or review only, stop before changing files. For an 
 - Let bold phrases stay inside a natural sentence. Never infer a chart from a bold sentence opening. Keep real comparisons structured. Put sources at the bottom of the module end card only.
 - Fit blanks to the rendered answer, typed text and hints with padding. Recalculate on typing, word-bank selection and reveal. Keep corrections readable on narrow phones. Respect normal typing, selection and composition.
 - A few warm-ups are welcome. The current rule takes a fixed set of at most two due prompts from previous material once per day before a fresh lesson. It must be possible to skip or finish. A miss, reopen or retry must never refill it.
-- **Skip to checkpoint** belongs inside a retake after the student has walked through the whole module. Hide it on the first run, including partial resumes. Enforce the rule in the entry points and the UI. A placement result, a read flag, or a quiz score alone cannot grant it. The optional challenge after the last step is separate.
+- **Skip to checkpoint** belongs inside a retake after the student has walked through the whole module. Hide it on the first run, including partial resumes. Enforce the rule in the entry points and the UI. A placement result, a read flag, or a quiz score alone cannot grant it. End the walkthrough with short groups of key ideas and an explain-it-back prompt. Keep those steps in the scroll history. Go straight to the checkpoint when ready. Omit the extra blank challenge. Reserve the end screen for results, corrections if needed, next actions and sources.
 - Avoid confidence checkboxes on module tests. Score first attempts. Missed questions can return to teach the answer without inflating that score. Keep the perfect checkpoint requirement for lesson rewards separate from walkthrough completion.
 
+- Offer Restart lesson during an unfinished walkthrough, with confirmation. Keep prior scores and unlocks. Home follows the first unfinished lesson in course order. After a pass, advance from that lesson and wrap around for any gaps. Check the explicit program sequence in Head start. Expanding a glossary term should never repeat its full name in the same step.
+
 ### Decks, tools and progress
+
+- Move a card from its row to an existing or new deck. Preserve its identity, all fact schedules, learned fields and memory hooks. A source pack refresh must respect the move.
+- Use `scheduled81` for daily review counts and launch. A profile card can represent multiple facts. Count the pending facts once each and label optional practice separately. Prioritize upcoming exams within the daily queue. A completed session should stay complete when reopened. The optional final check starts off.
+- **I guessed** is a deliberate recall exercise after revealing an answer. Show the relevant clue or reasoning prompt, cover the answer, let the student recall and check, then commit as Again. The first rating sets the schedule. Same-session retries provide practice.
 
 - Starter decks must never multiply. Treat duplicates as a data integrity issue. Respect intentional copies, edits, custom cards, hidden decks and scheduling history. Fix the source of duplication and verify it stays fixed after reload and sync.
 - Use equal-width deck tiles, three per row on wide screens and fewer when space demands. A last row of one or two should keep the same tile widths. On a deck, lead with Review, Learn and Flashcards when available. Show eligible practice modes directly below. Make locked and empty states explain how to proceed.
@@ -53,7 +59,7 @@ If the request is for a plan or review only, stop before changing files. For an 
 
 ## Current implementation decisions
 
-These details describe the v75.5 code. They can evolve while preserving the behavior above.
+These details describe the v75.6 code. They can evolve while preserving the behavior above.
 
 | Study setup | Home shortcut | Emphasis |
 | --- | --- | --- |
@@ -100,7 +106,7 @@ Use disposable test data. Keep live accounts and personal review histories out o
 1. **Verify the baseline.** Record the version, take a snapshot and preserve unrelated edits. Serve locally with `python3 -m http.server 8000` from the site root. Check both fresh and returning profiles.
 2. **Check lesson integrity.** If `modules.md` changed, run `node tools/check.mjs --sync` to rebuild the offline mirror. Always run `node tools/check.mjs`, `node --check v75/app.js`, `node --check v75/home.js` and `node --check sw.js`. These checks do not measure visual quality or prove live sync.
 3. **Follow a real study session.** Open a first lesson from Home, leave mid-step, reopen, finish, take a checkpoint, retry and return from search. Verify no early skip, no repeating warm-ups, a growing long blank, persistent diagrams and aids, and a working shortcut on retake. Check the older placement-only and score-only records.
-4. **Test daily progress.** Change study setup from both entry points, reload, complete a task and inspect the hero, check mark, order, bar and goals. Check an empty plan, all complete, a scheduled exam and the next day. Use local calendar dates.
+4. **Test daily progress.** Change study setup from both entry points, reload, complete a task and inspect the hero, check mark, order and goals. Check an empty plan, all complete, a scheduled exam and the next day. Use local calendar dates.
 5. **Exercise decks.** Install a starter twice, unlock it from a lesson, reload and restore a backup. Simulate two devices adding the same pack. Check for one starter, preserved edits and history, plus any intentional independent copy. Test a locked, empty, custom, profile and image deck. Reveal, rate, undo and resume.
 6. **Exercise games and tools.** Test an unlocked game, a locked search result and the lesson link. Complete a level, fail, retry, time out, and leave a timed round for another page. Confirm that only the correct game updates. Open Lab shift, timer, cases, explanations, exams, references, Profile studio and mobile settings.
 7. **Inspect layouts and input.** Try 320, 375, 768 and 1280 pixel widths, both themes, long titles, large text and reduced motion. Look for cut-off labels, overflow, blank icons, sticky bars over actions, and content hidden by a keyboard. Test Tab, Space, Enter, number keys, Escape, touch, muted audio and audio resumption after a background tab.
@@ -134,7 +140,43 @@ The optional command `node tools/browser.mjs` requires Playwright and its Chromi
 - Play through advanced levels with students. Watch where reading time, visual clues and feedback make a timed question easier or harder than intended. Refine those interactions before expanding the game catalog.
 
 
+## v75.6 game checks
+
+Local WebKit at 375 pixels with disposable unlocked study data. Every listed level accepted input without horizontal overflow. Separate runs reached a result or field feedback for each level, including failures. The tests used accelerated callbacks for some games and simulated elapsed time for Gram stain speed sort. They do not establish that every level is winnable, validate clinical content, or cover every randomized prompt. Check real touch gestures, difficulty, full success paths and timing on devices. Some modes intentionally retain choices, particularly timed rounds.
+
+| Game | Levels | Tested modes | Interaction to preserve |
+| --- | ---: | --- | --- |
+| Tube trainer | 5 | Full order of draw, Partial draws, Tests to tubes, Troubleshooting, Speed round | Place or remove tubes and clear the rack |
+| Critical values | 4 | Know the limits, Bench calls, From memory, Beat the clock | Swipe either way or tap to decide |
+| Westgard judge | 4 | Accept or reject, Random or systematic, Prove it, What do you do next? | Move the trace guide and mark points |
+| Smear practice | 7 | Find normal cells, Name normal cells, Red cell shapes, Inclusions and parasites, Abnormal and immature white cells, Maturation series, Mini differential | Find cells and classify a field |
+| Anemia | 3 | Size it, Read the iron studies, Solve the case | Eliminate candidate causes |
+| Coagulation | 3 | Which pathway?, Mixing studies, Solve the case | Reveal test results individually |
+| Gram stain | 4 | Read the stain, Clinical correlation, Specimen quality, Speed sort | Scan the stain at different positions |
+| ID flowcharts | 4 | Gram stain first, Walk the chart, Fill the table, Name the unknown | Prune options and fill reaction tables |
+| Bench unknown | 1 | Unknown organism | Keep rejected candidates out after another test |
+| ABO and Rh | 3 | Type it, Who can receive what, Solve the discrepancy | Assemble the blood group and Rh result |
+| Antibody panel | 3 | Identify it, Do the rule-outs, Two antibodies | Strike columns and identify candidates |
+| Acid–base | 4 | Acid or base?, Primary disorder, Compensation, Anion gap | Reveal the gas measurements |
+| Urine sediment | 3 | Identify it, Interpret it, Clinical link | Inspect separate areas of a field |
+| Urinalysis | 3 | Read the dipstick, Do they agree?, Whole picture | Cross off mismatches |
+| Body fluids | 3 | CSF, Joint fluid, Pleural fluid | Choose the next result to reveal |
+| Crossmatch | 3 | Pick a safe unit, Read the crossmatch, Name the reaction | Cycle units and compare the full set |
+| Differential | 3 | Neutrophil or lymphocyte, The full differential, Timed 30-cell diff | Watch the corrected tally |
+| Hemocytometer | 3 | Count the square, The border rule, Do the math | Mark cells and recount |
+| Specimen sort | 3 | Tests to benches, Special handling, Accept or reject | Route a specimen by drag, tap or number |
+| Dilution bench | 3 | Make the dilution, Build a serial dilution, Pick the pipette | Adjust volumes or top up to the target |
+| Procedure order | 3 | Short sequences, Stains, stages and cascades, Full procedures | Reorder and reset the sequence |
+| Protein electrophoresis | 2 | The big three, Every pattern | Move a guide across peaks and compare traces |
+| Memory match | 3 | Abbreviations, Organisms and key reactions, Blood bank antibodies, timed | Flip pairs and navigate by arrow keys |
+| Term builder | 3 | Short terms, Medium terms, The long ones | Build terms and reshuffle tiles |
+| Label check | 2 | Single change, Double check | Select differences and check changed characters |
+
 ## Release log
+
+- **v75.6 · December 31, 2026** · Added card moves, restart, a staged recap, I guessed, checked goal rings and four new microscope fields. Aligned daily review counts, lesson order and glossary handling. Updated review cards, modal edges and gameplay.
+- **Verification for v75.6** · Node checks covered 96 lessons and 848 steps. WebKit checks covered cross-deck retries, a card move, guessing, restart, recap to checkpoint, sequence selection and repeated automatic definitions. The game checks above cover 25 games and 82 levels. Live account sync and physical devices remain unverified.
+
 
 - **v75.5 · December 30, 2026** · Added page and game navigation memory, a shared game menu, optional Sprint, missed-question practice, game selection by subject, figure enlargement, new keyboard controls and visual feedback. Consolidated level selectors and retired several whole-document observers and outdated menu styles. No reset or migration is needed. The update includes the three changed files in `v75`, `sw.js`, and two development checks in `tools`.
 - **Verification for v75.5** · The Node checks and a local WebKit run of the browser test scenarios passed, including opening the first round of all 25 games at phone width, returning to a filtered games list, completing Label check and timing out in Memory match. Settings and deck scroll restoration were verified separately. Cache behavior was tested with fixtures. The Chromium executable was unavailable here, so the Playwright launcher and live offline reload still need a run in Chromium. No production deployment, live account, physical audio or full playthrough of every game level was tested.

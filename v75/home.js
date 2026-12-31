@@ -2,13 +2,13 @@
 function illustration64(shape="",j=0){
  const cells=[[66,69,.79,-29],[111,9,.89,14],[236,21,.63,35],[316,77,1.02,11],[334,171,.79,-36],[252,212,1.06,-15],[118,205,.83,34],[34,151,1.02,28]];
  const granules=Array.from({length:165},(_,i)=>{
-   const a=i*2.39996,r=65*Math.sqrt((i+.5)/165);
+   const a=i*2.39996+.29*Math.sin(i*7+j),r=64*Math.sqrt((i+.5)/165);
    return `<circle cx="${(r*Math.cos(a)+Math.sin(i)*1.7).toFixed(1)}" cy="${(r*Math.sin(a)).toFixed(1)}" r="${.55+(i%5)*.23}" fill="${i%4?"#9071d5":"#ba6f9d"}" opacity=".${i%4+3}"/>`;
  }).join("");
  return `<svg class="art64" viewBox="0 0 360 238" aria-hidden="true" focusable="false">
  <defs>
   <radialGradient id="cell64" cx=".46" cy=".43" r=".57">
-   <stop stop-color="#ffddd4"/><stop offset=".31" stop-color="#ffc3ba"/><stop offset=".55" stop-color="#ff958f"/><stop offset=".78" stop-color="#ff8285"/><stop offset=".96" stop-color="#db5e74"/><stop offset="1" stop-color="#c55a77"/>
+   <stop stop-color="#ffddd4"/><stop offset=".31" stop-color="#ffc3ba"/><stop offset=".55" stop-color="#f69781"/><stop offset=".78" stop-color="#ed7b73"/><stop offset=".96" stop-color="#db5e74"/><stop offset="1" stop-color="#c55a77"/>
   </radialGradient>
   <radialGradient id="glass64" cx=".39" cy=".33" r=".72"><stop stop-color="#fff"/><stop offset=".63" stop-color="#e3dcff"/><stop offset=".91" stop-color="#c6b9f3"/><stop offset="1" stop-color="#a28be6"/></radialGradient>
   <linearGradient id="nuc64" x2=".8" y2="1"><stop stop-color="#9e83eb"/><stop offset=".51" stop-color="#7150cf"/><stop offset="1" stop-color="#472f9d"/></linearGradient>
@@ -26,7 +26,7 @@ function illustration64(shape="",j=0){
    <circle cx="182" cy="117" r="90"/><circle cx="182" cy="117" r="105" stroke-dasharray="1 6" stroke-width="4"/>
    <path d="M81 117H103M261 117H286M182 16V37M182 197V217M25 84h12m-6-6v12m257 53h12m-6-6v12"/>
  </g>
- ${cells.map(([x,y,k,a])=>`<use href="#disc75" transform="translate(${x} ${y}) rotate(${a}) scale(${k})"/>`).join("")}
+ ${cells.map(([x,y,k,a])=>`<use href="#disc75" transform="translate(${x+Math.sin(y+j)*8} ${y+Math.cos(x+j)*11}) rotate(${a+j*7}) scale(${k} ${k*(.94+.13*Math.cos(x+j))})"/>`).join("")}
  <g transform="translate(182 117) rotate(${j*21})"><g class="float64">
    <circle cy="6" r="71" fill="#6d4ecc" opacity=".12"/><circle r="72" fill="url(#glass64)" stroke="#fff" stroke-width="2"/>
    <circle r="67" fill="none" stroke="#fff" opacity=".62"/>${granules}
@@ -118,15 +118,36 @@ function labArt79(n){
 }
 
 // Rotating microscope fields. Keep the same field during background re-renders.
+// Additional microscope fields. Seed by slide so rerenders don't rearrange granules.
+function specimen81(index){
+ let seed=7121+index*419;
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const nuclei=[
+ '<path d="M-49-5C-57-28-30-51-11-36C8-22-5 2-16 10C-31 21-46 9-49-5ZM9 13C12-9 22-27 41-22C63-12 51 24 37 34C17 47 5 37 9 13Z"/><path d="M-23 5Q-2 23 21 5" fill="none" stroke="#7451a8" stroke-width="6"/>',
+ '<path d="M-46-21C-42-49-2-61 29-42S65 15 35 37C17 50 4 55-19 46C-48 35-58 11-46-21Z"/>',
+ '<path d="M-46 22C-65-10-41-52-6-51S54-17 46 14C40 35 24 33 18 11C8-23-14-19-15 14C-15 43-37 40-46 22Z"/>',
+ '<path d="M-37 26C-59-1-36-41-18-41C0-45 1-24-6-18C-16-7-8 1 6-9C27-26 53-17 49 8S18 42 8 26C0 13-14 5-14 23C-14 38-27 39-37 26Z"/>'
+ ];
+ const tones=["#e0734d","#63459c","#458987","#a25e88"];
+ const dust=Array.from({length:260},(_,k)=>{
+   const a=rnd()*6.283,r=Math.sqrt(rnd())*64;
+   const x=(Math.cos(a)*r).toFixed(1),y=(Math.sin(a)*r).toFixed(1);
+   return `<ellipse cx="${x}" cy="${y}" rx="${(rnd()*2+.4).toFixed(1)}" ry="${(rnd()*1.8+.4).toFixed(1)}" fill="${k%5?tones[index]:"#fff9ef"}" opacity="${(.18+rnd()*.53).toFixed(2)}"/>`
+ }).join("");
+ return illustration64(nuclei[index]+dust,index+1)
+}
+
+
 let lastField78="",fieldIndex78=0;
 function fieldArt78(task){
  const key=dayKey()+task;
  if(lastField78!==key){
    lastField78=key;
-   fieldIndex78=(Number(LS.get("field78")||-1)+1)%12;
+   fieldIndex78=(Number(LS.get("field78")||-1)+1)%16;
    LS.set("field78",fieldIndex78)
  }
- const n=[0,8,1,3,9,2,10,4,6,11,5,7][fieldIndex78]??0;
+ const n=[12,8,0,13,3,9,2,14,10,4,6,15,11,5,7,1][fieldIndex78]??0;
+ if(n>=12)return specimen81(n-12);
  if(n>=8)return labArt79(n-8);
  if(n===0)return illustration64();
  if(n===3||n===6)return reviewArt76(n===6);
@@ -216,13 +237,6 @@ const Workspace64=(()=>{
    const l=nextLesson(),history=S.meta.history[dayKey()]||0,goal=GOAL();
    const actions={add:()=>examModal(),newDeck:()=>editDeckModal(),packs:()=>packsModal(),import:()=>pickDeckFile(),setup:()=>startOnboarding(),progress:()=>go("stats"),program:()=>go("program"),weak:()=>startWeakSpots(),games:()=>startGamesHub()};
    const phase=studyPhase79();
-   const shortcuts={
-     pre:["Lesson order",actions.setup],
-     prog:["My program",actions.program],
-     rot:["Bench reference",()=>startBenchRef()],
-     board:["Exam practice",()=>examsPicker()]
-   };
-   const [shortcut,open]=shortcuts[phase];actions.feature79=open;
    // Keep dated commitments and due reviews first. Only change the order of flexible tasks.
    function priority({it}){
       if(it.pri<=2||it.id==="review")return it.pri;
@@ -247,22 +261,26 @@ const Workspace64=(()=>{
    });
    if(!tasks.length)taskList.push(actionRow("packs","layers","Choose a starter deck"));
    const caption=next||!tasks.length?"Up next":"Well done";
-   const pace=tasks.reduce((n,t)=>n+(t.done?1:Math.max(0,Math.min(.99,Number(t.prog)||0))),0);
    const hero=`     <section class="hero64${guided?"":" toolsHero76"}"><div class="copy64">
        <div class="eyebrow75">${icon(guided?"book":"target")}${caption}<span>·</span>${phases79[phase][0]}</div>
        <h1>${esc(title)}</h1><p>${esc(summary)}</p>
-       <div class="heroButtons79"><button data-action64="primary" class="main64" id="today77">${esc(cta)} ${icon("right")}</button>${link("feature79",shortcut)}</div>
+       <div class="heroButtons79"><button data-action64="primary" class="main64" id="today77">${esc(cta)} ${icon("right")}</button></div>
      </div>${fieldArt78(phase+(next?.it.id||"complete"))}</section>`;
    const limit=S.meta.settings.newPerDay??20;
    const data={npd:limit,newDone:S.meta.newDay===dayKey()?S.meta.newCount||0:0,tasks:[daily70.filter(x=>x.v.done).length,daily70.length]};
    const metrics=[["Reviews",history,goal,"#7352de"],["New cards",data.newDone,data.npd,"#26978c"],["Tasks",data.tasks[0],data.tasks[1],"#d47a54"]];
    const goals=section("Daily goals",`<div class="goalgrid stack64">${metrics.map(([name,n,max,tone])=>{
       const val=max>0?Math.min(100,n*100/max):0;
-      return `<div class="meter75" style="--tone:${tone}">
-       <svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${val} 100" transform="rotate(-90 22 22)"/></svg>
+      const complete=val===100;
+      const stamp="goal81"+name;
+      const animate=complete&&LS.get(stamp)!==dayKey();
+      if(animate)LS.set(stamp,dayKey());
+      return `<div class="meter75${complete?" met81":""}${animate?" cheer81":""}" style="--tone:${tone}">
+       ${animate?Array.from({length:12},(_,k)=>`<i aria-hidden="true" style="--a:${k*30}deg;--r:${31+k%4*6}px;--ink81:${["#ed8460","#7354d8","#19a887","#eaa322"][k%4]}"></i>`).join(""):""}
+       <svg aria-hidden="true" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" pathLength="100" stroke-dasharray="${val} 100" transform="rotate(-90 22 22)"/>${complete?`<path d="M14 22l5 5 11-11" stroke="var(--tone)" stroke-linecap="round" stroke-linejoin="round"/>`:""}</svg>
        <b>${n}<small> / ${max}</small></b><span>${name}</span></div>`
    }).join("")}</div>`,link("progress","Progress"));
-   const taskBlock=section("Today’s plan",`${tasks.length?`<progress class="pace78" max="${tasks.length}" value="${pace}" aria-label="Daily task progress"></progress>`:""}<div class="stack64 tasks79">${taskList.join("")}</div>`,tasks.length?`<span class="small muted">${completed} of ${tasks.length}</span>`:"");
+   const taskBlock=section("Today’s plan",`<div class="stack64 tasks79">${taskList.join("")}</div>`,tasks.length?`<span class="small muted">${completed} of ${tasks.length}</span>`:"");
    const lab=section("Lab tools",`<div class="tools78">${tools(actions)}</div>`);
    const decksBlock=section("My decks",`<div data-slot="decks"></div>${decks.length?"":`<div class="stack64">${actionRow("packs","layers","Browse starter decks","Choose a subject to start reviewing")}</div>`}`,`<div class="links67">${decks.length?link("packs","Starters"):""}${link("import","Import")}${link("newDeck","New deck")}</div>`);
    const tabs=[["modules","book","Modules",modules(actions,l)],["decks","layers","Decks",decksBlock],["tools","grid","Lab tools",lab]];
